@@ -1,3 +1,5 @@
+import SimulationPlayer from './simulations/SimulationPlayer.jsx';
+import { isLab } from './simulations/model.js';
 import { useEffect, useRef, useState } from 'react';
 import MathText from '../exams/MathText.jsx';
 import { KINDS, numeric, shuffled, validateGame } from './model.js';
@@ -69,6 +71,7 @@ export default function GamePlayer({ game, title }) {
   const [round, setRound] = useState(0), [playing, setPlaying] = useState(false);
   const error = validateGame(game);
   if (error) return <p role="alert">اللعبة غير جاهزة: {error}</p>;
+  if (isLab(game.kind)) return <SimulationPlayer game={game} title={title} />;
   if (!playing) return <section className={`wm-game theme-${game.settings.theme}`} dir="rtl"><span className="wm-eyebrow">WE MATH PLAY</span><h2>{title || KINDS[game.kind]}</h2><p>{KINDS[game.kind]} · {game.items.length} عناصر</p><p><MathText>{game.instructions}</MathText></p><p>{game.settings.seconds ? `${game.settings.seconds} ثانية` : 'دون مؤقت'} · {game.settings.max_mistakes ? `${game.settings.max_mistakes} أخطاء مسموحة` : 'محاولات غير محدودة'}</p><button type="button" onClick={() => setPlaying(true)}>ابدأ اللعب</button></section>;
   return <Round key={round + JSON.stringify(game)} game={game} title={title} replay={() => setRound(n => n + 1)} />;
 }

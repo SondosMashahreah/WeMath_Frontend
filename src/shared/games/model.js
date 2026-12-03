@@ -1,8 +1,9 @@
-export const KINDS = { matching: 'المطابقة', quiz: 'المسابقة التفاعلية', sorting: 'السحب والإفلات', wheel: 'عجلة الحظ', memory: 'الذاكرة', number_line: 'خط الأعداد', fractions: 'الكسور', maze: 'المتاهة الرياضية', true_false: 'صح أو خطأ' };
+import { LABS, LAB_DEFAULTS, isLab, validateLab } from './simulations/model.js';
+export const KINDS = { ...Object.fromEntries(Object.entries(LABS).map(([key, value]) => [key, value.title])), matching: 'المطابقة', quiz: 'المسابقة التفاعلية', sorting: 'السحب والإفلات', wheel: 'عجلة الحظ', memory: 'الذاكرة', number_line: 'خط الأعداد', fractions: 'الكسور', maze: 'المتاهة الرياضية', true_false: 'صح أو خطأ' };
 export const CHOICE = ['quiz', 'true_false', 'wheel', 'maze'];
 export const PAIRS = ['matching', 'memory'];
 export const emptyItem = (kind) => ({ prompt: '', answer: '', options: kind === 'true_false' ? ['صح', 'خطأ'] : ['', '', '', ''], correct: -1, explanation: '', image_url: '', image_alt: '', group: 0, value: '0', numerator: 1, denominator: 2 });
-export const emptyGame = (kind = 'matching') => ({ schema_version: 1, kind, instructions: '', settings: { theme: 'orange', seconds: 0, max_mistakes: 0, points: 10, sound: false, shuffle: true }, items: [], groups: ['أعداد زوجية', 'أعداد فردية'], minimum: '0', maximum: '10', step: '1' });
+export const emptyGame = (kind = 'fraction_lab') => ({ schema_version: 1, kind, ...(isLab(kind) ? { simulation: { ...LAB_DEFAULTS } } : {}), instructions: '', settings: { theme: 'orange', seconds: 0, max_mistakes: 0, points: 10, sound: false, shuffle: true }, items: [], groups: ['أعداد زوجية', 'أعداد فردية'], minimum: '0', maximum: '10', step: '1' });
 export function numeric(text) {
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+-]?\d+)?$/.test(String(text).trim())) return NaN;
   const parts = String(text).split('/').map(Number); return parts[0] / (parts.length === 2 ? parts[1] : 1);
@@ -10,6 +11,7 @@ export function numeric(text) {
 export function shuffled(items, random = Math.random) { const list = [...items]; for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; }
 export function validateGame(g) {
   if (!g || !KINDS[g.kind]) return 'اختر نوع اللعبة';
+  if (isLab(g.kind)) return validateLab(g);
   const n = g.items.length, pair = PAIRS.includes(g.kind);
   if (n < (pair ? 2 : 1) || n > (pair ? 12 : 20)) return pair ? 'أضف من 2 إلى 12 زوجًا' : 'أضف من 1 إلى 20 سؤالًا';
   if (pair && ['prompt', 'answer'].some(key => new Set(g.items.map(i => i[key].trim())).size !== n || g.items.some(i => !i[key].trim()))) return 'الأزواج تحتاج نصوصًا وإجابات مختلفة وغير فارغة';

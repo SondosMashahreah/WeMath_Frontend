@@ -38,7 +38,7 @@ try {
  g=one('quiz');g.settings.max_mistakes=1;await mount(g);await click($$('.wm-game-options button')[1]);assert(document.body.textContent.includes('انتهت المحاولات'));assert(!document.querySelector('.wm-game-options'));
  g=one('quiz');g.settings.seconds=1;await mount(g);await act(async()=>await new Promise(r=>setTimeout(r,1150)));assert(document.body.textContent.includes('انتهى الوقت'));
  // Editing and changing template use explicit confirmation; preview executes the real player.
- let current;function Editor(){const[value,setValue]=useState(emptyGame());current=value;return h(Builder,{value,onChange:setValue,title:'تجربة'});}
+ let current;function Editor(){const[value,setValue]=useState(emptyGame('matching'));current=value;return h(Builder,{value,onChange:setValue,title:'تجربة'});}
  await act(async()=>root.render(h(Editor)));await click(button('تعبئة مثال قابل للتعديل'));assert.equal(current.items.length,5);await click(button('٤ · معاينة اللعبة'));assert(button('ابدأ اللعب'));await click($$('.wm-kind-grid button')[1]);assert(document.querySelector('[role="alertdialog"]'));assert.equal(current.kind,'matching');await click(button('تغيير النوع وإفراغ العناصر'));assert.equal(current.kind,'quiz');assert.equal(current.items.length,0);await click(button('٤ · معاينة اللعبة'));assert(document.querySelector('[role="alert"]'));
 
  // Real teacher editor routing: save, versioned review, and separate teacher authorization.
@@ -49,10 +49,9 @@ try {
  await act(async()=>root.render(h(CurriculumContext.Provider,{value:{catalog:{books:[]},error:null,retry:()=>{}}},h(RouterProvider,{router}))));
  const name=$$('label').find(n=>n.textContent.startsWith('اسم اللعبة')).querySelector('input');
  await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(name,'لعبة جديدة');name.dispatchEvent(new Event('input',{bubbles:true}));});
- await click(button('تعبئة مثال قابل للتعديل'));
  await act(async()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
  assert.equal(router.state.location.pathname,'/teachers/games/7');
- const creation=calls.find(c=>c.options.method==='POST');assert.equal(creation.options.headers.Authorization,'Bearer teacher-session');assert.equal(JSON.parse(creation.options.body).game.kind,'matching');
+ const creation=calls.find(c=>c.options.method==='POST');assert.equal(creation.options.headers.Authorization,'Bearer teacher-session');assert.equal(JSON.parse(creation.options.body).game.kind,'fraction_lab');
  await click(button('إرسال للمراجعة'));assert.equal(JSON.parse(calls.at(-1).options.body).version,1);assert(!button('نشر للطلاب'));assert(document.body.textContent.includes('بانتظار المراجعة'));
  globalThis.fetch=originalFetch;router.dispose();
  await act(async()=>root.unmount());console.log('PASS: all eight engines + true/false; keyboard/tap and drag sorting; fractional number line; visual fractions; maze progress; wrong answers, attempt limit, timer, replay, import validation, builder confirmation and real preview.');

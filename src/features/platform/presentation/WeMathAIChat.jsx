@@ -1,12 +1,44 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useWeMathAI } from "../application/useWeMathAI.js";
-import PlatformDialog from "./PlatformDialog.jsx";
 import AlgoMascot from "./AlgoMascot.jsx";
 import "./algo-mascot.css";
 
-export default function WeMathAIChat({ onClose }) {
+export default function WeMathAIChat() {
   const { turns, busy, error, send } = useWeMathAI();
   const [message, setMessage] = useState("");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const mascotRef = useRef(null);
+  const conversationRef = useRef(null);
+  const origin = location.state?.algoOrigin;
+
+  useLayoutEffect(() => {
+    const mascot = mascotRef.current;
+    if (!mascot || !origin) return;
+
+    const target = mascot.getBoundingClientRect();
+    const fromX = origin.left + origin.width / 2 - (target.left + target.width / 2);
+    const fromY = origin.top + origin.height / 2 - (target.top + target.height / 2);
+    const animation = mascot.animate(
+      [
+        { opacity: 0.15, transform: `translate(${fromX}px, ${fromY}px) scale(.24) rotate(24deg)` },
+        { opacity: 1, transform: `translate(${fromX * .48}px, ${fromY * .48 - 75}px) scale(.82) rotate(-10deg)`, offset: .62 },
+        { opacity: 1, transform: "translate(0, 0) scale(1) rotate(0deg)" },
+      ],
+      { duration: 1050, easing: "cubic-bezier(.18,.82,.22,1)" }
+    );
+    animation.onfinish = () => {
+      mascot.style.transform = "";
+      mascot.style.opacity = "";
+    };
+    return () => animation.cancel();
+  }, [origin]);
+
+  useLayoutEffect(() => {
+    const node = conversationRef.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [turns, busy]);
 
   async function submit(event) {
     event.preventDefault();
@@ -16,54 +48,75 @@ export default function WeMathAIChat({ onClose }) {
   }
 
   return (
-    <PlatformDialog
-      title="Algo — مساعد WeMath الذكي"
-      subtitle="اسألني عن المنصة وخدماتها ومحتواها التعليمي"
-      onClose={onClose}
-      wide
-    >
-      <div className={`platform-ai-scene${busy ? " is-thinking" : ""}`}>
-        <div className="platform-ai-chat-panel">
-          <div className="platform-ai-conversation" aria-live="polite">
-            {turns.length === 0 && (
-              <div className="platform-ai-welcome">
-                <h3>أهلاً بك في WeMath!</h3>
-                <p>أنا Algo، مساعدك الذكي. اسألني عن المنصة أو خدماتها أو محتواها التعليمي.</p>
-              </div>
-            )}
-            {turns.map((turn, index) => (
-              <div key={index}>
-                <div className="platform-ai-message user">
-                  <strong>أنت:</strong><p>{turn.message}</p>
-                </div>
-                <div className="platform-ai-message assistant">
-                  <strong>Algo:</strong><p>{turn.reply}</p>
-                </div>
-              </div>
-            ))}
-            {busy && <p className="platform-ai-loading">Algo يفكر...</p>}
-          </div>
+    <main className="algo-ai-page" dir="rtl">
+      <header className="algo-ai-topbar">
+        <button className="algo-ai-back" type="button" onClick={() => navigate("/")}>
+          <span aria-hidden="true">→</span> العودة للرئيسية
+        </button>
+        <div className="algo-ai-brand">
+          <span className="algo-ai-brand-mark">A</span>
+          <span>WE MATH <small>SMART LEARNING</small></span>
+        </div>
+      </header>
 
-          <form className="platform-form" onSubmit={submit}>
-            <label>
-              اكتب سؤالك
+      <section className="algo-ai-content">
+        <div className="algo-ai-heading">
+          <span className="algo-ai-eyebrow">رفيقك الذكي في التعلّم</span>
+          <h1>اسأل Algo AI</h1>
+          <p>أنا Algo، موجود حتى أساعدك. اسألني عن منصة WeMath أو أي شيء بدك تفهمه.</p>
+        </div>
+
+        <div className={`algo-ai-workspace${busy ? " is-thinking" : ""}`}>
+          <section className="algo-ai-chat-card" aria-label="محادثة Algo">
+            <div className="algo-ai-chat-card-head">
+              <div className="algo-ai-status-dot" />
+              <div><strong>محادثتك مع Algo</strong><small>{busy ? "Algo بجهّز الإجابة..." : "متصل وجاهز لمساعدتك"}</small></div>
+            </div>
+
+            <div className="platform-ai-conversation algo-ai-conversation" ref={conversationRef} aria-live="polite">
+              {turns.length === 0 && (
+                <div className="platform-ai-welcome algo-ai-welcome">
+                  <span className="algo-ai-welcome-icon">✦</span>
+                  <h3>أهلاً فيك! كيف بقدر أساعدك؟</h3>
+                  <p>اكتب سؤالك هون، ومنبلّش سوا خطوة بخطوة.</p>
+                  <div className="algo-ai-suggestions">
+                    <span>كيف أستخدم WeMath؟</span>
+                    <span>وين بلاقي المحتوى التعليمي؟</span>
+                  </div>
+                </div>
+              )}
+              {turns.map((turn, index) => (
+                <article className="algo-ai-turn" key={index}>
+                  <div className="platform-ai-message user"><strong>أنت</strong><p>{turn.message}</p></div>
+                  <div className="platform-ai-message assistant"><strong>Algo</strong><p>{turn.reply}</p></div>
+                </article>
+              ))}
+              {busy && <p className="platform-ai-loading">Algo يفكّر شوي... ✨</p>}
+            </div>
+
+            <form className="algo-ai-composer" onSubmit={submit}>
               <textarea
                 value={message}
                 onChange={event => setMessage(event.target.value)}
-                placeholder="كيف بقدر أستخدم منصة WeMath؟"
+                placeholder="اكتب سؤالك لـ Algo..."
                 maxLength={2000}
-                rows={3}
+                rows={2}
                 required
+                aria-label="اكتب سؤالك"
               />
-            </label>
-            {error && <p role="alert">{error}</p>}
-            <button className="student-primary-button" disabled={busy || !message.trim()}>
-              {busy ? "جاري التفكير..." : "إرسال"}
-            </button>
-          </form>
+              <button type="submit" disabled={busy || !message.trim()} aria-label="إرسال السؤال">
+                {busy ? "..." : "إرسال ↑"}
+              </button>
+              {error && <p role="alert">{error}</p>}
+            </form>
+            <p className="algo-ai-footnote">قد يخطئ Algo أحيانًا؛ راجع المعلومات المهمة دائمًا.</p>
+          </section>
+
+          <div className="algo-ai-mascot-stage">
+            <AlgoMascot mascotRef={mascotRef} busy={busy} hasTurns={turns.length > 0} />
+          </div>
         </div>
-        <AlgoMascot busy={busy} hasTurns={turns.length > 0} />
-      </div>
-    </PlatformDialog>
+      </section>
+    </main>
   );
 }

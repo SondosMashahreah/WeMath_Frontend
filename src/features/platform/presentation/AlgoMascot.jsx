@@ -1,6 +1,6 @@
-export default function AlgoMascot({ busy, hasTurns }) {
+export default function AlgoMascot({ busy, hasTurns, mascotRef }) {
   return (
-    <aside className="platform-ai-mascot" aria-label="شخصية Algo">
+    <aside ref={mascotRef} className="platform-ai-mascot" aria-label="شخصية Algo">
       <div className="platform-ai-mascot-bubble" aria-live="polite">
         {busy ? "عم بفكّر..." : hasTurns ? "حلو! كمل، أنا معك ✨" : "أهلاً! أنا Algo 👋"}
       </div>
@@ -14,7 +14,6 @@ export default function AlgoMascot({ busy, hasTurns }) {
         <g className="algo-mascot-body">
           <path d="M96 225l-9 45q-8 23 8 27h18q10-8 5-22l10-42m17-8l14 46q8 22-8 27h-18q-10-8-5-22l-11-43" fill="#39333b"/>
           <path d="M82 270q22-10 42 4l-2 24q-24 13-49 0-9-15 9-28m61 4q21-14 42-4 18 13 9 28-25 13-49 0z" fill="url(#algo-shell)" stroke="#b7a48e" strokeWidth="3"/>
-          <path d="M74 291q26 10 50 1v11q-25 12-53 0zm69 1q25 9 51-1l4 12q-28 12-53 0z" fill="url(#algo-orange)"/>
           <path d="M91 281h20m39 0h20" stroke="#9ceaff" strokeWidth="4" strokeLinecap="round"/>
           <path d="M76 174l-30 49m118-49 32 44" stroke="#39333b" strokeWidth="24" strokeLinecap="round"/>
           <path d="M76 174l-30 49m118-49 32 44" stroke="url(#algo-shell)" strokeWidth="16" strokeLinecap="round"/>
@@ -33,7 +32,7 @@ export default function AlgoMascot({ busy, hasTurns }) {
           <ellipse cx="87" cy="105" rx="13" ry="18" fill="#fff"/><ellipse cx="153" cy="105" rx="13" ry="18" fill="#fff"/>
           <ellipse cx="90" cy="108" rx="8" ry="13" fill="#101522"/><ellipse cx="150" cy="108" rx="8" ry="13" fill="#101522"/>
           <circle cx="94" cy="101" r="3.5" fill="#fff"/><circle cx="154" cy="101" r="3.5" fill="#fff"/>
-          <path d="M104 137q16 15 32 0" stroke="#ff9462" strokeWidth="7" fill="none" strokeLinecap="round"/><path d="M105 136q15 9 30 0" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+          <path d="M104 137q16 15 32 0" stroke="#ff9462" strokeWidth="7" fill="none" strokeLinecap="round"/>
           <path d="M61 45q59-24 118 0" stroke="#fff" strokeWidth="5" fill="none" opacity=".8" strokeLinecap="round"/>
         </g>
       </svg>

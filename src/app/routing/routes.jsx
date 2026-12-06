@@ -80,7 +80,19 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
       ] },
     ] },
     ...["workshops", "competitions", "initiatives"].map(section => ({ path: section, children: contentRoutes(section) })),
-    { path: "assistant", children: [{ index: true, element: <AssistantPage /> }, ...["calculate", "search"].map(mode => ({ path: mode, element: <AssistantPage mode={mode} /> }))] },
+  {
+  path: "assistant",
+  children: [
+    {
+      index: true,
+      element: <AssistantPage />
+    },
+    ...["calculate", "search", "ai"].map(mode => ({
+      path: mode,
+      element: <AssistantPage mode={mode} />
+    }))
+  ]
+},
     { path: "*", element: <RouteFeedback /> },
   ],
 }];

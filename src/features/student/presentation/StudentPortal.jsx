@@ -66,7 +66,7 @@ export default function StudentPortal({ curriculum, profile, onHome, onLogout, r
   }, [back]);
   const displayView = useMemo(() => ({ ...view, items: [ ...view.items.filter(item => !readOnlyChildId || item.id !== "@completed"),
     ...(!readOnlyChildId && !state.lesson ? [{ id: "@account", label: "حسابي", lines: ["حسابي"], kind: "account" }] : []),
-  ] }), [view, state.semester, readOnlyChildId, state.lesson]);
+  ] }), [view, readOnlyChildId, state.lesson]);
 function pick(id) {
   if (!id.startsWith("@")) return select(id);
 
@@ -80,18 +80,18 @@ function pick(id) {
   }
 }
   if (!valid) return <RouteFeedback back={basePath} message="هذا الدرس أو النشاط لا يتبع المنهاج المتاح لهذا الحساب." />;
+  if (activity) return <><LessonResourceDialog key={`${state.lesson}-${activity}`} lessonId={state.lesson} activity={activity} title={view.title} readOnlyChildId={readOnlyChildId} activities={view.items.filter(item => item.id.startsWith("@"))} onSelectActivity={pick} onVideoPlay={() => saveActivity(activity)} onClose={() => close(studentPath(state, basePath))} />{notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}</>;
   return <main className="student-portal" dir="rtl" ref={scroll}>
     <h1 className="sr-only" ref={heading} tabIndex={-1}>{view.title} — {view.hint}</h1>
-    <StudentHive view={displayView} selectedLesson={state.lesson} onSelect={id => {
+    {!activity && <StudentHive view={displayView} selectedLesson={state.lesson} onSelect={id => {
       if (id === "@account") {
         go(`${basePath}/account`);
         return;
       }
 
       pick(id);
-    }} onBack={back} />
-    {readOnlyChildId && <span className="parent-preview-label">معاينة منهج {profile.full_name} · لا تُسجَّل كإنجاز للطفل</span>}
-    {activity && <LessonResourceDialog key={`${state.lesson}-${activity}`} lessonId={state.lesson} activity={activity} title={view.title} readOnlyChildId={readOnlyChildId} onVideoPlay={() => saveActivity(activity)} onClose={() => close(studentPath(state, basePath))} />}
+    }} onBack={back} />}
+    {!activity && readOnlyChildId && <span className="parent-preview-label">معاينة منهج {profile.full_name} · لا تُسجَّل كإنجاز للطفل</span>}
     {accountOpen && <AccountDialog profile={profile} onClose={() => close(basePath)} onLogout={onLogout} />}
     {notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}
   </main>;

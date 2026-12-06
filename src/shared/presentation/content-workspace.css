@@ -1,0 +1,32 @@
+.content-workspace { position: absolute; inset: 0; z-index: 5; overflow: auto; background: var(--background); color: var(--ink); font-family: "Amiri", "Manrope Variable", serif; }
+.content-workspace-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid #bba999; font-size: 1rem; }
+.content-workspace-brand { display: flex; align-items: center; gap: .6rem; font-family: "Manrope Variable", sans-serif; font-weight: 800; letter-spacing: -.04em; }
+.content-workspace-brand span { display: grid; place-items: center; width: 2rem; height: 2rem; background: #d0a95f; color: var(--ink); clip-path: polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.content-workspace-layout { display: flex; min-height: calc(100% - 4.5rem); }
+.content-workspace-sidebar { flex: 0 0 15rem; padding: 2.5rem 1.5rem; border-left: 1px solid #bba999; color: #6b4f3a; }
+.content-workspace-sidebar p { line-height: 1.6; }
+.content-workspace-eyebrow { margin: 0 0 .5rem; color: #6b4f3a; font-weight: 700; }
+.content-workspace-note { border-top: 1px solid #bba999; padding-top: 1rem; margin-top: 1.5rem; }
+.content-workspace-main { flex: 1; min-width: 0; max-width: 75rem; padding: clamp(1.25rem, 4vw, 3rem); }
+.content-workspace-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 2rem; }
+.content-workspace-title h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.3; }
+.content-workspace-title h1:focus { outline: none; }
+.content-workspace-title p:not(.content-workspace-eyebrow) { color: #6b4f3a; line-height: 1.6; margin: .4rem 0 0; }
+.content-workspace-card { background: #f6f0e8; color: var(--ink); border: 1px solid #bba999; border-radius: 1rem; padding: clamp(1.2rem, 3vw, 2.5rem); line-height: 1.7; overflow-wrap: anywhere; }
+.content-workspace-card p, .content-workspace-card li { font-size: 1rem; line-height: 1.7; }
+.content-workspace-card video, .content-workspace-card img { max-width: 100%; height: auto; }
+.content-workspace-card video { width: 100%; }
+.content-workspace-card a:not(.student-primary-button):not(.student-secondary-button) { color: #6b4f3a; text-underline-offset: 4px; }
+.content-workspace button, .content-workspace a.student-primary-button, .content-workspace a.student-secondary-button { min-height: 3rem; padding: .6rem 1.8rem; border: 0; border-radius: 0; clip-path: polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%); background: #6b4f3a; color: #f6f0e8; cursor: pointer; font: inherit; font-weight: 700; text-decoration: none; }
+.content-workspace button:focus-visible, .content-workspace a:focus-visible, .content-workspace input:focus-visible { outline: 3px solid #2b211b; outline-offset: 3px; filter: drop-shadow(0 0 3px #2b211b); }
+.content-workspace button:disabled { opacity: .55; cursor: not-allowed; }
+.content-workspace .workspace-back { background: #f6f0e8; color: #2b211b; flex-shrink: 0; }
+.content-workspace-navigation { display: flex; flex-direction: column; align-items: stretch; gap: .4rem; }
+.content-workspace-navigation button { text-align: right; background: transparent; color: #6b4f3a; padding: .5rem 1.4rem; }
+.content-workspace-navigation button[aria-current="page"] { background: #f6f0e8; color: #2b211b; }
+.content-workspace .lesson-resource { text-align: right; }
+.content-workspace .cms-published-resource + .cms-published-resource { border-top: 1px solid #bba999; margin-top: 1.5rem; padding-top: 1rem; }
+.content-workspace .platform-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.content-workspace .platform-actions button { width: auto; }
+.content-workspace .content-workspace-mobile-note { display: none; }
+@media (max-width: 700px) { .content-workspace-layout { display: block; } .content-workspace-sidebar { display: none; } .content-workspace-main { padding: 1.25rem; } .content-workspace-title { flex-wrap: wrap; margin-bottom: 1.25rem; } .content-workspace .content-workspace-mobile-note { display: block; color: #6b4f3a; line-height: 1.6; } }

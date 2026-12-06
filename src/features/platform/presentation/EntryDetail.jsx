@@ -1,10 +1,11 @@
 import MediaGallery from "../../../shared/media/MediaGallery.jsx";
 import { externalURL } from "../domain/navigation.js";
 import PlatformDialog from "./PlatformDialog.jsx";
+import ContentWorkspace from "../../../shared/presentation/ContentWorkspace.jsx";
 import PracticeActivity from "./PracticeActivity.jsx";
-export default function EntryDetail({ entry, onClose }) {
+export default function EntryDetail({ entry, onClose, fullPage = false }) {
   const source = externalURL(entry.source_url), details = entry.details || {};
-  return <PlatformDialog title={entry.title} subtitle={entry.summary} onClose={onClose} wide>
+  const content = <>
     {entry.is_demo && <p className="platform-demo">محتوى تجريبي — ليس إعلانًا أو خبرًا موثّقًا.</p>}
     {entry.event_date && <p>التاريخ: <time dateTime={entry.event_date}>{entry.event_date}</time>{entry.is_demo && " (للتجربة)"}</p>}
     {["competitions", "workshops"].includes(entry.section) && <dl className="competition-details">
@@ -20,5 +21,6 @@ export default function EntryDetail({ entry, onClose }) {
     {details.results && <p className="platform-prose"><strong>النتائج:</strong> {details.results}</p>}
     {source && <a className="student-secondary-button" href={source} target="_blank" rel="noopener noreferrer">فتح المصدر الخارجي ↗</a>}
     {entry.activity && <PracticeActivity activity={entry.activity} />}
-  </PlatformDialog>;
+  </>;
+  return fullPage ? <ContentWorkspace role="مساحة المعلم" title={entry.title} subtitle={entry.summary} onBack={onClose}>{content}</ContentWorkspace> : <PlatformDialog title={entry.title} subtitle={entry.summary} onClose={onClose} wide>{content}</PlatformDialog>;
 }

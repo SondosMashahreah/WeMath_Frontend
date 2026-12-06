@@ -8,6 +8,7 @@ import RouteFeedback from "../../../../shared/presentation/RouteFeedback.jsx";
 import HivePage from "../HivePage.jsx";
 import LoadDialog from "../LoadDialog.jsx";
 import PlatformDialog from "../PlatformDialog.jsx";
+import ContentWorkspace from "../../../../shared/presentation/ContentWorkspace.jsx";
 export default function TeacherCurriculumPage() {
   const state = useCurriculum(), params = useParams(), { go, close, location } = usePageNavigation(), search = useQueryNavigation();
   const { grade: gradeId, bookId, unitId, lessonId } = params, grade = Number(gradeId), page = readListQuery(location.search).page, offset = (page - 1) * PAGE_SIZE;
@@ -24,10 +25,8 @@ export default function TeacherCurriculumPage() {
   }
   const back = () => go(lesson ? teacherCurriculumPath({ ...params, lessonId: null }) : unit ? teacherCurriculumPath({ ...params, unitId: null }) : book ? teacherCurriculumPath({ grade }) : gradeId ? "/teachers/curriculum" : "/teachers");
   const newDocument = kind => go(`${documentPath(kind, "new")}?${query({ grade, book: book.id, lesson: lesson.id })}`);
+  if (lesson) return <ContentWorkspace role="مساحة المعلم" title={lesson.title} subtitle={`${unit.title} · الصف ${grade}`} onBack={() => close(teacherCurriculumPath({ ...params, lessonId: null }))} note="أدوات الدرس المتاحة في حسابك."><h2>أدوات الدرس</h2><p>اختر ما تريد إعداده لهذا الدرس.</p><div className="platform-actions"><button onClick={() => newDocument("plan")}>حضّر هذا الدرس</button><button onClick={() => go("/teachers/resources/activities")}>أنشطة وألعاب</button><button onClick={() => newDocument("assessment")}>أنشئ اختبارًا</button></div></ContentWorkspace>;
   return <HivePage title={unit?.title || (book && bookLabel(book)) || (gradeId ? `الصف ${grade}` : "منهاج المعلّم")} items={items} onBack={back} onSelect={select}>
     {book && search.params.get("panel") === "book" && <PlatformDialog title={book.title} subtitle={bookLabel(book)} onClose={() => search.update({ panel: null }, true)}>{externalURL(book.source_url) ? <a className="student-primary-button" href={externalURL(book.source_url)} target="_blank" rel="noopener noreferrer">فتح الكتاب من المصدر ↗</a> : <p>رابط الكتاب غير متاح.</p>}</PlatformDialog>}
-    {lesson && <PlatformDialog title={lesson.title} subtitle={`${unit.title} · الصف ${grade}`} onClose={() => close(teacherCurriculumPath({ ...params, lessonId: null }))}>
-      <div className="platform-actions"><button className="student-primary-button" onClick={() => newDocument("plan")}>حضّر هذا الدرس</button><button className="student-secondary-button" onClick={() => go("/teachers/resources/activities")}>أنشطة وألعاب</button><button className="student-secondary-button" onClick={() => newDocument("assessment")}>أنشئ اختبارًا</button></div>
-    </PlatformDialog>}
   </HivePage>;
 }

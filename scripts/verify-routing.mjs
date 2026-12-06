@@ -74,8 +74,9 @@ try{
   const lesson='/student/books/book1/units/unit1/lessons/lesson1-1';assert.equal(url(),lesson);
   await click(label('أوراق عمل إلكترونية'));assert.equal(url(),`${lesson}/activities/worksheet`);assert(text().includes('مورد تجريبي'));
   await history(-1);assert.equal(url(),lesson);assert(!$('dialog'));
-  await history(1);assert.equal(url(),`${lesson}/activities/worksheet`);assert($('dialog'));
-  await click(label('إغلاق'));assert.equal(url(),lesson);
+  await history(1);assert.equal(url(),`${lesson}/activities/worksheet`);assert($('.content-workspace'));assert(!$('dialog'));
+  await click(button('ألعاب'));assert.equal(url(),`${lesson}/activities/game`);assert($('#polygon-sides'));
+  await click(button('العودة ←'));assert.equal(url(),lesson);
   await go('/');assert.equal($('.bee-canvas'),canvas);assert.equal($('.bee-experience').dataset.menu,'open');
   let external;window.open=(...args)=>{external=args;};await click($('[data-cell="steam"]'));assert.deepEqual(external,['https://steam.ps/','_blank','noopener,noreferrer']);assert.equal(url(),'/');
   assert(!window.location.href.includes('StudentPassword'));
@@ -94,7 +95,7 @@ try{
   await click(label('تقدّمه'));assert.equal(url(),'/parent/children/2/progress');assert(text().includes('دروس أنجزها'));
   await click(label('إغلاق'));await click(label('منهجه'));assert.equal(url(),'/parent/children/2/curriculum/books/book1');
   const beforePreview=api.calls.filter(call=>call.method==='PUT').length;
-  await go('/parent/children/2/curriculum/books/book1/units/unit1/lessons/lesson1-1/activities/game');assert($('#polygon-sides'));assert(!label('أنهيت الدرس'));assert.equal(api.calls.filter(call=>call.method==='PUT').length,beforePreview);
+  await go('/parent/children/2/curriculum/books/book1/units/unit1/lessons/lesson1-1/activities/game');assert($('#polygon-sides'));assert($('.content-workspace'));assert(text().includes('معاينة فقط'));assert(!label('أنهيت الدرس'));assert.equal(api.calls.filter(call=>call.method==='PUT').length,beforePreview);
   const beforeUnknown=api.calls.length;await go('/parent/children/999/progress');assert(text().includes('غير مرتبط'));assert(!api.calls.slice(beforeUnknown).some(call=>call.path.includes('/999/')));
   await go('/parent/children/2/password');await fill($('[name="password"]'),'NewPassword123!');await submit();assert(text().includes('تم تغيير كلمة المرور'));
   await go('/parent/children/3/password');assert($('[name="password"]'));
@@ -110,8 +111,8 @@ try{
   await click(button('تجاهل المسودة والبدء من جديد'));await fill($('dialog input'),'تحضير محدّث');await submit();assert.equal(url(),'/teachers/plans/1');
   await click(button('نقل إلى الأرشيف'));assert.equal(url(),'/teachers/plans?archived=1');
   await go('/teachers/plans/1');await click(button('استعادة من الأرشيف'));assert.equal(url(),'/teachers/plans');
-  await go('/teachers/resources/activities/teacher_resources-7');assert(text().includes('مادة teacher_resources 7'));assert(api.calls.some(call=>call.path.endsWith('/teachers/library/teacher_resources-7')&&call.token==='teacher-token'));
-  await go('/teachers/curriculum/grades/1/books/book1/units/unit1/lessons/lesson1-1');await click(button('أنشئ اختبارًا'));assert(url().startsWith('/teachers/assessments/new?'));assert.equal($$('dialog select')[2].value,'lesson1-1');
+  await go('/teachers/resources/activities/teacher_resources-7');assert(text().includes('مادة teacher_resources 7'));assert($('.content-workspace'));assert(!$('dialog'));assert(api.calls.some(call=>call.path.endsWith('/teachers/library/teacher_resources-7')&&call.token==='teacher-token'));
+  await go('/teachers/curriculum/grades/1/books/book1/units/unit1/lessons/lesson1-1');assert($('.content-workspace'));assert(!$('dialog'));await click(button('أنشئ اختبارًا'));assert(url().startsWith('/teachers/assessments/new?'));assert.equal($$('dialog select')[2].value,'lesson1-1');
   await go('/teachers/plans/new');await fill($('dialog input'),'لا تبق بعد الخروج');await go('/teachers/account');await click(button('تسجيل خروج المعلّم'));
   assert.equal(url(),'/');assert.equal(sessionStorage.getItem('wemath.session.v1'),'parent-token');
   await go('/teachers/plans/new');assert(url().startsWith('/teachers/login'));

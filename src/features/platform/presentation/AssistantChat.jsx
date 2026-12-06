@@ -1,6 +1,5 @@
 
-import WeMathAIChat from "../WeMathAIChat.jsx";
-
+import WeMathAIChat from "./WeMathAIChat.jsx";
 export default function AssistantPage() {
   return <WeMathAIChat />;
 }

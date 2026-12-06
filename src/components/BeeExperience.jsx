@@ -92,7 +92,19 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
             className={`bee-hit bee-cell${item.lines.length > 1 ? " bee-cell-multiline" : ""}`}
             data-cell={item.id} data-hover-id={item.id} aria-label={item.label}
             onPointerEnter={hover} onPointerLeave={clearHover} onFocus={hover} onBlur={clearHover}
-            onClick={item.id === "students" ? onStudentRequest : item.id === "parents" ? onParentRequest : item.id === "steam" ? () => openExternal(STEAM_URL) : item.id === "research" ? () => openExternal(PARP_URL) : item.id === "museum" ? () => openExternal(MUSEUM_URL) : item.id === "alquds" ? () => openExternal(ALQUDS_URL) : () => onSectionRequest?.(item.id)}
+
+onClick={event => {
+  if (item.id === "students") onStudentRequest?.();
+  else if (item.id === "parents") onParentRequest?.();
+  else if (item.id === "steam") openExternal(STEAM_URL);
+  else if (item.id === "research") openExternal(PARP_URL);
+  else if (item.id === "museum") openExternal(MUSEUM_URL);
+  else if (item.id === "alquds") openExternal(ALQUDS_URL);
+  else onSectionRequest?.(
+    item.id,
+    event.currentTarget.getBoundingClientRect()
+  );
+}}
           >
             <span className="bee-cell-content bee-mobile-content" dir={item.id === "steam" || item.id === "museum" ? "ltr" : "rtl"} aria-hidden="true">
               <HiveIcon name={item.id} />

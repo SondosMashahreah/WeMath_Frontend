@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useWeMathAI } from "../application/useWeMathAI.js";
+import { useAlgoMood } from "../application/useAlgoMood.js";
 import AlgoMascot from "./AlgoMascot.jsx";
 import "./algo-mascot.css";
 
 export default function WeMathAIChat() {
   const { turns, busy, error, send } = useWeMathAI();
+  const { mood, react, poke } = useAlgoMood(busy);
   const [message, setMessage] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
@@ -44,7 +46,11 @@ export default function WeMathAIChat() {
     event.preventDefault();
     const value = message.trim();
     if (!value || busy) return;
-    if (await send(value)) setMessage("");
+    const turn = await send(value);
+    if (turn) {
+      setMessage("");
+      react(turn.verdict);
+    }
   }
 
   return (
@@ -113,7 +119,7 @@ export default function WeMathAIChat() {
           </section>
 
           <div className="algo-ai-mascot-stage">
-            <AlgoMascot mascotRef={mascotRef} busy={busy} hasTurns={turns.length > 0} />
+            <AlgoMascot mascotRef={mascotRef} mood={mood} onActivate={poke} hasTurns={turns.length > 0} />
           </div>
         </div>
       </section>

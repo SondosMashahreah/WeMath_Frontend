@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { detectVerdict } from "../domain/algoVerdict.js";
 import { apiRequest } from "../../../shared/api/client.js";
 
 export function useWeMathAI() {
@@ -36,15 +37,15 @@ export function useWeMathAI() {
         }
       );
 
-      setTurns(previous => [
-        ...previous,
-        {
-          message: message.trim(),
-          reply: result.reply,
-        },
-      ].slice(-5));
+      const turn = {
+        message: message.trim(),
+        reply: result.reply,
+        verdict: detectVerdict(result.reply, result.verdict),
+      };
 
-      return true;
+      setTurns(previous => [...previous, turn].slice(-5));
+
+      return turn;
 
     } catch (failure) {
       setError(failure.message);

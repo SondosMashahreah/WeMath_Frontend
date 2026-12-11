@@ -5,7 +5,7 @@ export function todayInJerusalem(now = new Date()) {
   return ['year', 'month', 'day'].map(key => parts.find(p => p.type === key).value).join('-');
 }
 export function dateObject(value) { return new Date(`${value}T12:00:00Z`); }
-export function dateLabel(value, options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) { return new Intl.DateTimeFormat('ar-PS', { ...options, timeZone: 'UTC' }).format(dateObject(value)); }
+export function dateLabel(value, options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) { return new Intl.DateTimeFormat('ar-PS-u-nu-arab', { ...options, timeZone: 'UTC' }).format(dateObject(value)); }
 export function dayValid(value) { return /^\d{4}-\d{2}-\d{2}$/.test(value || '') && !Number.isNaN(dateObject(value).valueOf()) && dateObject(value).toISOString().slice(0, 10) === value; }
 export function shiftMonth(month, delta) {
   const [year, number] = month.split('-').map(Number), date = new Date(Date.UTC(year, number - 1 + delta, 1));

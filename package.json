@@ -18,7 +18,8 @@
     "test:calendar": "node scripts/verify-workshop-calendar.mjs",
     "test:media": "node scripts/verify-media.mjs",
     "test:games": "node scripts/verify-games.mjs",
-    "test:simulations": "node scripts/verify-simulations.mjs"
+    "test:simulations": "node scripts/verify-simulations.mjs",
+    "test:activity": "node scripts/verify-activity-workspace.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

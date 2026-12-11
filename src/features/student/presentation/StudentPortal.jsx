@@ -1,3 +1,4 @@
+import ResumeActivity from "./activity/ResumeActivity.jsx";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useStudentJourney } from "../application/useStudentJourney.js";
 import StudentHive from "../../../shared/hive/StudentHive.jsx";
@@ -91,6 +92,7 @@ function pick(id) {
 
       pick(id);
     }} onBack={back} />}
+    {!activity && !readOnlyChildId && !state.lesson && !accountOpen && <ResumeActivity />}
     {!activity && readOnlyChildId && <span className="parent-preview-label">معاينة منهج {profile.full_name} · لا تُسجَّل كإنجاز للطفل</span>}
     {accountOpen && <AccountDialog profile={profile} onClose={() => close(basePath)} onLogout={onLogout} />}
     {notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}

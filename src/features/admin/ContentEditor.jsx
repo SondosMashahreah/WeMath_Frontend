@@ -1,3 +1,4 @@
+import ActivityMetadataEditor from '../../shared/activity/ActivityMetadataEditor.jsx';
 import GameBuilder from "../../shared/games/GameBuilder.jsx";
 import { emptyGame } from "../../shared/games/model.js";
 import MediaEditor from './MediaEditor.jsx';
@@ -50,6 +51,7 @@ export default function ContentEditor({ me }) {
       {error && <p role="alert" className="cms-error">{error}</p>}{notice && <p role="status" className="cms-success">{notice}</p>}
       <label>عنوان المادة *<input required minLength={2} maxLength={180} value={form.title} onChange={e => patch({ title: e.target.value })} placeholder="اكتبي عنوانًا واضحًا للمادة" /></label>
       {config.resource ? <div className="cms-grid two"><label>الكتاب والصف<select value={chosenBook?.id || ''} onChange={e => { const book = books.find(b => b.id === e.target.value); field('lesson_id', book?.units?.[0]?.lessons?.[0]?.id || ''); }}><option value="">اختاري الكتاب</option>{books.map(b => <option key={b.id} value={b.id}>الصف {b.grade} · {b.classification_label || ''} · {b.title}</option>)}</select></label><label>الدرس<select value={form.payload.lesson_id} onChange={e => field('lesson_id', e.target.value)}><option value="">اختاري الدرس</option>{chosenBook?.units?.map(u => <optgroup key={u.id} label={u.title}>{u.lessons.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>)}</select></label>{catalog.error && <p role="alert">تعذّر تحميل المنهاج: {catalog.error}</p>}</div> : <label>التصنيف<select value={form.payload.category} onChange={e => field('category', e.target.value)}><option value="">اختاري التصنيف</option>{Object.entries(config.categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
+      {config.resource && form.module !== 'game' && <ActivityMetadataEditor value={form.payload} onChange={payload=>patch({payload})}/>}
       <label>وصف مختصر<textarea rows={2} maxLength={500} value={form.payload.summary} onChange={e => field('summary', e.target.value)} placeholder="عن ماذا تتحدث هذه المادة؟" /></label>
       <label>التفاصيل / التعليمات<textarea rows={7} maxLength={30000} value={form.payload.body} onChange={e => field('body', e.target.value)} placeholder="أضيفي المحتوى والتعليمات هنا" /></label>
       <label>رابط المورد أو التسجيل (HTTPS)<input type="url" dir="ltr" value={form.payload.source_url} onChange={e => field('source_url', e.target.value)} placeholder="https://" /></label>

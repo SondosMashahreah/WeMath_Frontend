@@ -1,0 +1,40 @@
+.activity-workspace { color:#203d35; }
+.activity-heading { padding:24px; border-radius:18px; background:#203d35; color:#fff; }
+.activity-heading>span { font-size:.7rem; letter-spacing:.12em; color:#c5dccd; }
+.activity-heading h2 { color:#fff; font-size:clamp(1.4rem,3vw,2rem); margin:12px 0; }
+.activity-heading p { line-height:1.9; margin:8px 0; }
+.activity-breadcrumbs { display:flex; flex-wrap:wrap; gap:8px; font-size:.8rem; color:#50685c; margin:0 0 22px; }
+.activity-breadcrumbs span::after { content:' /'; color:#9eafa3; padding:0 4px; }
+.activity-steps { display:flex; list-style:none; justify-content:space-between; padding:0; gap:12px; margin:24px 0; }
+.activity-steps li { display:flex; align-items:center; gap:8px; color:#62766a; font-size:.85rem; }
+.activity-steps b { display:grid; place-items:center; border:1px solid #c3d1c8; border-radius:50%; width:32px; height:32px; flex:none; }
+.activity-steps [aria-current=step] { color:#a34613; font-weight:700; }
+.activity-steps [aria-current=step] b { background:#f78b44; color:#203d35; border-color:#f78b44; }
+.activity-workspace button:not(:where(.wm-lab *, .wm-game *)),.activity-blocker button,.activity-error button { min-height:44px; cursor:pointer; border:1px solid #aabfb2; padding:10px 16px; border-radius:9px; background:#fff; color:#203d35; font:inherit; }
+.activity-workspace button:not(:where(.wm-lab *, .wm-game *)):disabled { opacity:.5; cursor:default; }
+.activity-workspace button:not(:where(.wm-lab *, .wm-game *)):focus-visible,.activity-blocker button:focus-visible { outline:3px solid #dc782f; outline-offset:3px; }
+.activity-intro,.activity-hints,.activity-next,.activity-finish,.activity-empty { margin:22px 0; padding:24px; border:1px solid #d1ded4; border-radius:15px; line-height:1.9; }
+.activity-intro>span { color:#a64e1e; font-size:.75rem; }
+.activity-intro button,.activity-next button,.activity-actions button:first-child { background:#ed813b; border-color:#ed813b; color:#203d35; font-weight:700; }
+.activity-hints { background:#f1f5ed; }
+.activity-savebar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:15px 0; border-top:1px solid #c7d6cb; }
+.activity-savebar>span { margin-inline-end:auto; color:#456352; font-size:.8rem; }
+.activity-error,.activity-blocker { background:#fff0e7; border:1px solid #dbb39b; border-radius:12px; padding:18px; margin:18px 0; }
+.activity-blocker { position:sticky; top:8px; z-index:20; box-shadow:0 5px 30px #203d3530; }
+.activity-blocker button { margin:5px; }
+.activity-finish { text-align:center; background:radial-gradient(ellipse at top,#fff0df,#fff 70%); }
+.activity-star { display:block; font-size:70px; color:#d06b28; line-height:1.2; }
+.activity-finish h3 { font-size:1.8rem; }
+.activity-metrics { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; margin:24px 0; }
+.activity-metrics>div { border:1px solid #d4dfd3; padding:18px; border-radius:12px; min-width:130px; }
+.activity-metrics strong,.activity-metrics span { display:block; }
+.activity-metrics strong { font-size:1.7rem; color:#a24b1a; }
+.activity-metrics span { font-size:.75rem; }
+.activity-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+.activity-review { text-align:start; pointer-events:none; opacity:.9; }
+.activity-item-picker { display:flex; align-items:center; gap:18px; padding:15px 0; }
+.activity-item-picker label { display:grid; gap:6px; flex:1; }
+.activity-item-picker select { padding:12px; width:100%; border-radius:8px; border:1px solid #bccfc2; font:inherit; background:#fff; }
+.activity-resume { position:absolute; bottom:22px; right:20px; left:20px; z-index:4; max-width:440px; margin:auto; border-radius:15px; background:#fffaf0; border:1px solid #d3bf9e; box-shadow:0 8px 25px #203d3520; padding:16px; color:#203d35; }
+.activity-resume a { display:block; color:#9f4816; font-weight:700; margin-top:8px; }
+@media(max-width:600px) { .activity-steps { gap:5px; } .activity-steps li { flex-direction:column; text-align:center; font-size:.7rem; flex:1; } .activity-intro,.activity-hints,.activity-next,.activity-finish { padding:18px; } .activity-metrics>div { min-width:100px; padding:12px; } }

@@ -169,11 +169,11 @@ button.student-dialog-close svg {
   font-size: 13px;
 }
 
-/* WE MATH: featured local competition logos */
+/* WE MATH: featured local competition logos - clean transparent icon treatment */
 .platform-portal .student-competition-logo-face {
-  width: 86%;
-  max-width: 86%;
-  height: 82%;
+  width: 70%;
+  max-width: 70%;
+  height: 68%;
   overflow: visible;
 }
 .platform-portal .student-competition-logo {
@@ -183,16 +183,22 @@ button.student-dialog-close svg {
   object-fit: contain;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 2px 3px rgba(70, 46, 28, .13));
+  filter: none !important;
+  box-shadow: none !important;
 }
 .platform-portal .student-cell-competition-logo .student-cell-caption {
-  font-size: clamp(10px, calc(var(--cell-size) * .12), 26px);
-  line-height: 1.4;
-  overflow-wrap: normal;
+  font-size: clamp(11px, calc(var(--cell-size) * .112), 25px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 @media (max-width: 799px) {
+  .platform-portal .student-competition-logo-face { width: 66%; max-width: 66%; height: 66%; }
   .platform-portal .student-cell-competition-logo .student-cell-caption {
-    font-size: clamp(10px, calc(var(--cell-size) * .108), 18px);
-    line-height: 1.3;
+    font-size: clamp(9px, calc(var(--cell-size) * .1), 17px);
+    line-height: 1.25;
   }
 }
+/* Competition calendar borrows the existing workshop visual language only. */
+.wm-competitions-page .wm-competition-calendar .wm-calendar-heading h1 { overflow-wrap: anywhere; }
+.wm-competitions-page .wm-competition-calendar .wm-calendar-empty { border-color: #e4d4bd; }

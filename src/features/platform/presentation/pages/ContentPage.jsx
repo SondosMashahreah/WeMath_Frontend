@@ -30,14 +30,35 @@ if (!category) {
 }
 
   if (section === "competitions") {
-    const competitionPlaceholders = [
+    // The three featured local competitions are presentation-only for now.
+    // Keep the existing international placeholders and backend catalog intact.
+    const competitionItems = category === "scientific" ? [
+      hiveItem("local-inclusive-math-tools", "مسابقة إنتاج وسائل الرياضيات التعليمية لذوي الإعاقة", {
+        kind: "competition-logo",
+        logo: "/competitions/inclusive-math-tools.png",
+        frontLines: [],
+        backLines: ["مسابقة إنتاج وسائل", "الرياضيات التعليمية", "لذوي الإعاقة"],
+      }),
+      hiveItem("local-math-tools", "مسابقة إنتاج وسائل الرياضيات التعليمية", {
+        kind: "competition-logo",
+        logo: "/competitions/math-tools.png",
+        frontLines: [],
+        backLines: ["مسابقة إنتاج وسائل", "الرياضيات التعليمية"],
+      }),
+      hiveItem("local-super-pi", "سوبر باي فلسطين", {
+        kind: "competition-logo",
+        logo: "/competitions/super-pi-palestine.png",
+        frontLines: [],
+        backLines: ["سوبر باي فلسطين"],
+      }),
+    ] : [
       hiveItem("$archive-placeholder", "الأرشيف"),
       hiveItem("$calendar-placeholder", "التقويم"),
     ];
     return <HivePage
       title={CATEGORIES[section][category]}
-      hint="خيارات المسابقات"
-      items={competitionPlaceholders}
+      hint={category === "scientific" ? "شعارات المسابقات المحلية وأسماؤها على الوجه الآخر" : "خيارات المسابقات"}
+      items={competitionItems}
       onSelect={() => {}}
       onBack={() => go(base)}
     />;

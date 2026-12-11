@@ -32,6 +32,14 @@ function CellContent({ item, back = false }) {
 
   const labelText = faceLines.join(" ") || item.label || "";
 
+  if (item.logo && !back) {
+    return (
+      <span className="student-cell-content student-competition-logo-face">
+        <img className="student-competition-logo" src={item.logo} alt="" draggable="false" />
+      </span>
+    );
+  }
+
   if (ResourceIcon && !back) {
     return (
       <span className={`student-cell-content student-cell-${item.kind} student-resource-icon-face`}>

@@ -25,3 +25,6 @@ dist-ssr
 
 *.patch
 *.diff
+
+# Local admin backups
+AdminApp.jsx.admin-backup

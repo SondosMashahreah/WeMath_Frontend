@@ -15,7 +15,7 @@ export function useStudentJourney(curriculum, grade, track = null, base = "/stud
   const state = useMemo(() => ({ grade, semester: bookId || null, unit: unitId || null, lesson: lessonId || null }), [grade, bookId, unitId, lessonId]);
   useEffect(() => {
     // Auto-open a sole book only at the curriculum root, never on /account.
-    if (location.pathname.replace(/\/+$/, "") !== base || bookId || unitId || lessonId) return;
+    if (location.pathname.replace(/\/+$/, "") !== (base === "/student" ? "/student/curriculum" : base) || bookId || unitId || lessonId) return;
     const books = scoped.listBooks(grade);
     if (books.length === 1) go(studentPath({ grade, semester: books[0].id }, base), { replace: true });
   }, [bookId, unitId, lessonId, grade, scoped, base, go, location.pathname]);

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import ResumeActivity from "./activity/ResumeActivity.jsx";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useStudentJourney } from "../application/useStudentJourney.js";
@@ -38,10 +39,11 @@ export default function StudentPortal({ curriculum, profile, onHome, onLogout, r
     // A sole book auto-opens at the root, so exit the curriculum directly.
     if (/\/books\/[^/]+$/.test(pathname)) {
       if (curriculum.listBooks(profile.grade, profile.track).length === 1) {
-        onHome();
+        if (readOnlyChildId) onHome();
+        else go(basePath, { replace: true });
         return;
       }
-      go(basePath, { replace: true });
+      go(readOnlyChildId ? basePath : "/student/curriculum", { replace: true });
       return;
     }
 
@@ -59,7 +61,7 @@ export default function StudentPortal({ curriculum, profile, onHome, onLogout, r
 
     // safety fallback
     go(basePath, { replace: true });
-  }, [location.pathname, go, basePath, onHome, curriculum, profile.grade, profile.track]);
+  }, [location.pathname, go, basePath, onHome, readOnlyChildId, curriculum, profile.grade, profile.track]);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); scroll.current?.scrollTo({ top: 0, behavior: "instant" }); }, [view.key]);
   useEffect(() => {
     const onKey = event => { if (event.key === "Escape" && !document.querySelector("dialog[open]")) { event.preventDefault(); back(); } };
@@ -93,8 +95,10 @@ function pick(id) {
       pick(id);
     }} onBack={back} />}
     {!activity && !readOnlyChildId && !state.lesson && !accountOpen && <ResumeActivity />}
+    {!activity && !readOnlyChildId && !accountOpen && <Link className="student-dashboard-link" to="/student">مساحة تعلّمي ←</Link>}
+    {state.lesson && !readOnlyChildId && !accountOpen && <button className="sd-finish" onClick={()=>saveActivity("completed")}>أنهيت الدرس ✓</button>}
     {!activity && readOnlyChildId && <span className="parent-preview-label">معاينة منهج {profile.full_name} · لا تُسجَّل كإنجاز للطفل</span>}
-    {accountOpen && <AccountDialog profile={profile} onClose={() => close(basePath)} onLogout={onLogout} />}
+    {accountOpen && <AccountDialog profile={profile} onClose={() => close(location.state?.from?.startsWith("/student/books/") ? location.state.from : basePath)} onLogout={onLogout} />}
     {notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}
   </main>;
 }

@@ -1,3 +1,5 @@
+import AccountDialog from "../../../account/presentation/AccountDialog.jsx";
+import StudentDashboard from '../dashboard/StudentDashboard.jsx';
 import { Navigate, useLocation } from "react-router-dom";
 import { useAccount } from "../../../account/application/accountContext.js";
 import { useCurriculum } from "../../application/curriculumContext.js";
@@ -8,11 +10,12 @@ export default function StudentPage({ account = false }) {
   const { profile, clear } = useAccount(), curriculum = useCurriculum(), location = useLocation(), { go } = usePageNavigation();
   const profileIncomplete = !profile.grade || [11, 12].includes(Number(profile.grade)) && !profile.track;
   if (profileIncomplete) return <Navigate replace to={`/student/profile?next=${encodeURIComponent(location.pathname + location.search)}`} />;
-  if (!curriculum.repository) return <RouteFeedback title="المنهاج" message={curriculum.error?.message || "جاري تحميل المنهاج…"} retry={curriculum.error ? curriculum.retry : undefined} />;
-  return <StudentPortal key={`${profile.id}-${profile.grade}-${profile.track || "common"}`} profile={profile} curriculum={curriculum.repository} accountOpen={account} onHome={() => go("/")} onLogout={() => {
-    // Leave the protected route before clearing account state. Otherwise its
-    // auth guard can race this navigation and send the user back to login.
+  if (!account && ["/student", "/student/dashboard"].includes(location.pathname.replace(/\/+$/, ""))) return <StudentDashboard profile={profile} onHome={()=>go("/")} />;
+  function logout() {
     go("/", { replace: true, flushSync: true });
     clear();
-  }} />;
+  }
+  if (account && !curriculum.repository) return <AccountDialog profile={profile} onClose={()=>go("/student",{replace:true})} onLogout={logout}/>;
+  if (!curriculum.repository) return <RouteFeedback title="المنهاج" message={curriculum.error?.message || "جاري تحميل المنهاج…"} retry={curriculum.error ? curriculum.retry : undefined} />;
+  return <StudentPortal key={`${profile.id}-${profile.grade}-${profile.track || "common"}`} profile={profile} curriculum={curriculum.repository} accountOpen={account} onHome={() => go("/")} onLogout={logout} />;
 }

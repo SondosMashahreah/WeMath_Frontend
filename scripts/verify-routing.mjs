@@ -68,6 +68,17 @@ try{
   await click($('.bee-center-hit'));await click($('[data-cell="students"]'));
   assert(url().startsWith('/student/login'));assert.equal($$('dialog input').length,2);assert(!text().includes('إضافة طفل'));
   await fill($('[name="username"]'),'student.one');await fill($('[name="password"]'),'StudentPassword123!');await submit();
+  assert($('.student-dashboard'));
+  assert.equal($('.sd-unit progress').value,1);
+  assert($('.sd-topics').textContent.includes('أجمع عددين'));
+  assert($('#sd-achievements').textContent.includes('٢ / ٣'));
+  await click($('.sd-unit details a'));
+  assert.equal(url(),'/student/books/book1/units/unit1/lessons/lesson1-1');
+  await click($('.sd-finish'));
+  assert(api.calls.some(c=>c.method==='PUT' && c.body?.activity==='completed'));
+  await click(button('متابعة'));
+  await click($('.student-dashboard-link'));
+  await click($('.sd-nav a'));
   assert.equal(url(),'/student/books/book1');assert(label('وحدة الأعداد'));assert(!label('الصف 2'));
   assert.equal($('a.student-cell').href,'https://example.org/book1.pdf');
   await click(label('وحدة الأعداد'));await click(label('درس 1-1'));

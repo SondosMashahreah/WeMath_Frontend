@@ -1,6 +1,6 @@
 import TeacherGamesPage from "../../features/platform/presentation/pages/TeacherGamesPage.jsx";
-import { lazy, Suspense } from "react";
-const AdminApp = lazy(() => import("../../features/admin/AdminApp.jsx"));
+import { Suspense } from "react";
+import AdminApp from "./LazyAdmin.jsx";
 import AppLayout from "../layouts/AppLayout.jsx";
 import RequireAccount from "./RequireAccount.jsx";
 import RouteErrorPage from "./RouteErrorPage.jsx";
@@ -46,6 +46,8 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
       { element: <RequireAccount role="student" />, children: [
         { path: "profile", element: <CompleteProfilePage /> },
         { path: "account", element: <StudentPage account /> },
+        { path: "dashboard", element: <StudentPage /> },
+        { path: "curriculum", element: <StudentPage /> },
         ...journeyRoutes(<StudentPage />),
       ] },
     ] },
@@ -80,9 +82,7 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
       ] },
     ] },
     ...["workshops", "competitions", "initiatives"].map(section => ({ path: section, children: contentRoutes(section) })),
-  
-{ path: "assistant", element: <AssistantPage /> },
-,
+    { path: "assistant", element: <AssistantPage /> },
     { path: "*", element: <RouteFeedback /> },
   ],
 }];

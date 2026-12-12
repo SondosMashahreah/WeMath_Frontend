@@ -14,6 +14,13 @@ export function installRoutingAPI({ studentProfile = student, catalog = books } 
     const url = new URL(address), path = url.pathname, method = options.method || 'GET', body = options.body ? JSON.parse(options.body) : null, token = options.headers?.Authorization?.replace('Bearer ', '');
     calls.push({ path, search: url.search, method, body, token });
     if (path === '/api/curriculum/catalog') return ok({ books: catalog });
+    if (path === '/api/learning/activities/dashboard') return ok({
+      grade:studentProfile.grade,summary:{completed:1,in_progress:1,lessons_completed:0,active_seconds:90},
+      resume:[{title:'تجربة الجمع',activity:'game',lesson_id:'lesson1-1',book_id:'book1',unit_id:'unit1',resource_key:'teacher-game-3',status:'started'}],
+      units:[{id:'unit1',book_id:'book1',title:'وحدة الأعداد',published:2,completed:1,lessons_completed:0,lessons:1,items:[{id:'lesson1-1',title:'درس الجمع',status:'started'}]}],
+      achievements:[{activity:'worksheet',resource_key:'22',book_id:'book1',unit_id:'unit1',lesson_id:'lesson1-1',title:'ورقة الجمع',status:'completed',result:{kind:'practice',score:2,max_score:3}}],
+      topics:[{lesson_title:'درس الجمع',goal:'أجمع عددين',completed:1,total:2}],suggested:[]
+    });
     if (path === '/api/auth/me') return ok(token === 'parent-token' ? parent : studentProfile);
     if (path === '/api/auth/login') return ok({ access_token: body.username.startsWith('parent') ? 'parent-token' : 'student-token' });
     if (path === '/api/auth/logout') return ok({ ok: true });

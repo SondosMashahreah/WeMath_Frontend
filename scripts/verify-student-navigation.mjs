@@ -68,6 +68,12 @@ try{
     scientific.grade = grade;
     const book = `/student/books/science${grade}`;
     await boot('/student', 'student-token');
+    assert($('.student-dashboard'));
+    assert($('.sd-hero a').href.endsWith('/activities/game?resource=teacher-game-3'));
+    await click($('.sd-mobile a[href="/student/account"]'));
+    assert(button('تسجيل الخروج'));
+    await click(label('إغلاق'));
+    await click($('.sd-nav a'));
     assert.equal(url(), book);
     await click(label('حسابي'));
     assert.equal(url(), '/student/account');
@@ -81,7 +87,9 @@ try{
     await click($('.student-center'));
     assert.equal(url(), book);
     await click($('.student-center'));
-    assert.equal(url(), '/', 'Back from a sole book must leave the curriculum');
+    assert.equal(url(), '/student');
+    await click($('.workspace-back'));
+    assert.equal(url(), '/');
     await boot('/student/account', 'student-token');
     assert(button('تسجيل الخروج'), 'direct account URL stays open');
     await click(button('تسجيل الخروج'));
@@ -96,14 +104,17 @@ try{
   catalog.push({ ...catalog[1], id: 'science12-second', period_label: 'الفصل الثاني' });
   await boot('/student', 'student-token');
   assert.equal(url(), '/student');
+  await click($('.sd-nav a'));
   await go('/student/books/science12');
   await click($('.student-center'));
-  assert.equal(url(), '/student');
+  assert.equal(url(), '/student/curriculum');
   await click($('.student-center'));
+  assert.equal(url(), '/student');
+  await click($('.workspace-back'));
   assert.equal(url(), '/');
   // Browser history must not reopen/close the account automatically.
   catalog.pop();
-  await boot('/student', 'student-token');
+  await boot('/student/curriculum', 'student-token');
   await click(label('حسابي'));
   await history(-1); assert.equal(url(), '/student/books/science12');
   await history(1); assert.equal(url(), '/student/account');

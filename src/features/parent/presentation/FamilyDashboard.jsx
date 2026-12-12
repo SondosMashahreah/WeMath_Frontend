@@ -1,3 +1,5 @@
+import Insights from '../../insights/Insights.jsx';
+import { FamilySignals, Presence } from '../../insights/Presence.jsx';
 import Tasks from '../../studio/Tasks.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -39,10 +41,10 @@ function Metrics({data}) {
   </div>;
 }
 
-function ChildCard({child}) {
+function ChildCard({child,signal}) {
   const result = useRemote(incomplete(child)?null:`/api/parents/children/${child.id}/learning?view=summary`);
   return <article className="fd-box">
-    <small>{grade(child)}</small>
+    <small>{grade(child)}</small><Presence value={signal}/>
     <h2><Link aria-label={child.full_name} to={childPath(child.id)}>{child.full_name} ←</Link></h2>
     {incomplete(child)?<Link to={childPath(child.id,'edit')}>أكمل الصف والمسار لعرض التقرير</Link>:<>
       <FetchState result={result}/>
@@ -96,6 +98,7 @@ function ChildReport({child}) {
     </nav>
     {incomplete(child)?<Link to={childPath(id,'edit')}>أكمل بيانات الصف والمسار لعرض التقرير</Link>:<FetchState result={result}/>}
     {data && <>
+      <Insights childId={id}/>
       <Tasks childId={id}/>
       <div className="fd-tools"><button onClick={result.reload}>تحديث التقرير</button> <button onClick={()=>window.print()}>طباعة التقرير</button></div>
       <section className="fd-box fd-summary"><div><small>آخر حدث تعليمي مسجّل</small><Latest event={data.last}/></div><Metrics data={data}/>
@@ -112,7 +115,7 @@ function ChildReport({child}) {
             {unit.items.map(l=><p key={l.id}><Link to={preview(id,{book_id:unit.book_id,unit_id:unit.id,lesson_id:l.id})}>{l.title}</Link> · {status[l.status]}</p>)}
           </details>)}
         </section>
-        <section className="fd-box"><h2>سجل الأنشطة</h2>
+        <section id="family-history" className="fd-box"><h2>سجل الأنشطة</h2>
           {!data.history.length && <p>لا توجد أحداث مسجّلة بعد.</p>}
           <ol>{data.history.map((event,i)=><li key={i}><Link to={preview(id,event)}>{eventNames[event.kind]} · {event.title}</Link><br/><time dateTime={event.at}>{formatter.format(new Date(event.at))}</time></li>)}</ol>
         </section>
@@ -137,9 +140,9 @@ export default function FamilyDashboard({childrenList,child,onBack}) {
     {child && childrenList.length>1 && <nav className="fd-links fd-switch" aria-label="اختيار الطفل">
       {childrenList.map(c=><Link key={c.id} aria-current={child.id===c.id?'page':undefined} to={childPath(c.id)}>{c.full_name}</Link>)}
     </nav>}
-    {child?<ChildReport key={child.id} child={child}/>:<div className="fd-grid">
-      {childrenList.map(c=><ChildCard key={c.id} child={c}/>)}
+    <FamilySignals>{signals=>child?<><Presence value={signals[child.id]}/><ChildReport key={child.id} child={child}/></>:<div className="fd-grid">
+      {childrenList.map(c=><ChildCard key={c.id} child={c} signal={signals[c.id]}/>)}
       {!childrenList.length && <section className="fd-box"><h2>ابدأ بربط حساب طفلك</h2><p>يمكنك ربط حساب موجود أو إنشاء حساب جديد.</p><Link className="fd-action" to="/parent/children/add">إضافة طفل ←</Link></section>}
-    </div>}
+    </div>}</FamilySignals>
   </div></main>;
 }

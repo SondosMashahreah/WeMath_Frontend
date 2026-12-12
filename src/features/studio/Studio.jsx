@@ -1,3 +1,4 @@
+import Insights from '../insights/Insights.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTeacher } from '../platform/application/teacherContext.js';
@@ -145,6 +146,7 @@ export default function Studio() {
     <nav>{tools.map(([to,label])=><Link key={to} to={'/teachers/'+to}>{label}</Link>)}</nav>
     {error?<p role="alert">{error.message} <button onClick={retry}>إعادة المحاولة</button></p>:!data?<p>تحميل الاستوديو…</p>:null}
     {message&&<p className="st-message" role="status">{message}</p>}
+    {!roomId&&<Insights teacher key={user.id}/>}
     {data&&<fieldset className="st-body" disabled={busy}>
       {!roomId?<Overview rooms={data.rooms} run={run}/>:<>
         <div className="st-row"><strong>الصف {data.grade} · {data.book} · {data.period} {data.track}</strong><button onClick={retry}>تحديث</button>

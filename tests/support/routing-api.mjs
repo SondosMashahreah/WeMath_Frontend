@@ -13,6 +13,13 @@ export function installRoutingAPI({ studentProfile = student, catalog = books } 
     options.signal?.throwIfAborted();
     const url = new URL(address), path = url.pathname, method = options.method || 'GET', body = options.body ? JSON.parse(options.body) : null, token = options.headers?.Authorization?.replace('Bearer ', '');
     calls.push({ path, search: url.search, method, body, token });
+    if (path==='/api/insights/signal') return ok({ok:true});
+    if (path==='/api/insights/presence') return ok({2:{seconds:80,last_signal:'2026-12-12T09:00:00Z'}});
+    if (path.startsWith('/api/insights/')) {
+      const period={start:'2026-12-06',end:'2026-12-12',submitted:1};
+      return ok({weekly:{current:period,previous:{...period,submitted:0}},tips:['خطوة من التقرير'],
+        notices:[{key:'test',kind:'today',text:'واجب تجريبي',target:'#task-8',read:body?.keys?.includes('test')||false}]});
+    }
     if (path === '/api/curriculum/catalog') return ok({ books: catalog });
     if (path === '/api/learning/activities/dashboard') return ok({
       grade:studentProfile.grade,summary:{completed:1,in_progress:1,lessons_completed:0,active_seconds:90},

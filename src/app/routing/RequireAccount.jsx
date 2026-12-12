@@ -1,3 +1,4 @@
+import { StudentSignal } from '../../features/insights/Presence.jsx';
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAccount } from "../../features/account/application/accountContext.js";
 import { canEnterPortal } from "../../features/account/domain/portalAccess.js";
@@ -9,5 +10,5 @@ export default function RequireAccount({ role }) {
   const root = role === "teacher" ? "/teachers" : `/${role}`;
   if (session.loading || session.error) return <RouteFeedback title="حسابك" message={session.error?.message || "جاري استعادة الجلسة…"} retry={session.error ? session.restore : undefined} />;
   if (role === "teacher" ? !profile : !canEnterPortal(profile, role)) return <Navigate replace to={`${root}/${role === "parent" ? "access" : "login"}?next=${encodeURIComponent(location.pathname + location.search)}`} />;
-  return <Outlet />;
+  return <>{role==="student"&&<StudentSignal key={profile.id}/>}<Outlet /></>;
 }

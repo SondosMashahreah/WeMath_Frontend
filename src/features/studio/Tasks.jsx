@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../../shared/api/client.js';
 import { useRemote } from '../../shared/api/useRemote.js';
@@ -16,13 +17,25 @@ export function Status({task}){
 export default function Tasks({childId}) {
   const {data,error,reload}=useRemote('/api/studio/'+(childId?'children/'+childId:'mine'));
   const [invite,setInvite]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const pendingLink=useRef(null);
+  useEffect(()=>{
+    const find=e=>{pendingLink.current=e.detail;reload();};
+    window.addEventListener('wemath:find-task',find);
+    return ()=>window.removeEventListener('wemath:find-task',find);
+  },[reload]);
+  useEffect(()=>{
+    if(!data||!pendingLink.current)return;
+    const node=document.getElementById(pendingLink.current)||document.querySelector('.st-tasks');
+    pendingLink.current=null;
+    node?.scrollIntoView?.({block:'center'});
+  },[data]);
   async function send(path,body,notice) {
     if(busy)return;
     setBusy(true);setMessage('');
     try {
       const result=await apiRequest('/api/studio/'+path,{method:'POST',body});
       if(path==='join/preview')setInvite({...result,code:body.code});
-      else {setInvite(null);setMessage(notice);reload();}
+      else {window.dispatchEvent(new Event("wemath:studio-change"));setInvite(null);setMessage(notice);reload();}
     } catch(e){setMessage(e.message);}
     finally {setBusy(false);}
   }
@@ -44,7 +57,7 @@ export default function Tasks({childId}) {
       {!data.tasks.length?<p>لا توجد واجبات مسندة حاليًا.</p>:<p>الموعد حتى نهاية اليوم بتوقيت القدس. يُسمح بالتسليم المتأخر.</p>}
       {data.tasks.map(t=>{
         const path=studentPath({semester:t.book_id,unit:t.unit_id,lesson:t.lesson,activity:t.activity},childId?childPath(childId,'curriculum'):'/student');
-        return <article key={t.id} className="st-line"><small>{t.room} · {t.teacher} · {t.due}</small><h3>{t.title}</h3>
+        return <article id={'task-'+t.id} key={t.id} className="st-line"><small>{t.room} · {t.teacher} · {t.due}</small><h3>{t.title}</h3>
           <Status task={t}/><p>{t.goal}</p><p>{t.instructions}</p>
           {t.available&&<Link to={path+'?resource='+encodeURIComponent(t.resource_key)}>{childId?'معاينة الواجب':'فتح النشاط'} ←</Link>}
           {!childId&&t.available&&!t.submitted&&(t.candidate?<div>

@@ -66,6 +66,8 @@ async function boot(to,family=null,teacher=false){
 try{
   if(process.argv.includes('--studio-only')){
     await boot('/teachers','parent-token',true);
+    assert($('.wm-insights').textContent.includes('خطوة من التقرير'));
+    assert(api.calls.some(c=>c.path==='/api/insights/teacher' && c.token==='teacher-token'));
     await click($('.st-card'));
     assert.equal(url(),'/teachers/classes/9');
     await fill($$('.st-shell select')[2],'0');
@@ -79,6 +81,12 @@ try{
     assert.deepEqual(sent.body.learners,[2]);
     assert.equal(sent.body.revision,'abc');
     await boot('/student','student-token');
+    assert(api.calls.some(c=>c.path==='/api/insights/signal' && c.token==='student-token'));
+    await click($('.wm-insights summary'));
+    assert($('.wi-event a').hash==='#task-8' && $('#task-8'));
+    await click(button('تمّت القراءة'));
+    assert(!button('تمّت القراءة'));
+    assert(api.calls.some(c=>c.path==='/api/insights/student/read' && c.body.keys[0]==='test'));
     await fill($('input[name="code"]'),'abcd1234abcd1234');
     await click(button('تحقّق من الرمز'));
     await click(button('طلب الانضمام'));
@@ -87,6 +95,9 @@ try{
     assert.equal(submission.token,'student-token');
     assert.deepEqual(submission.body,{attempt:'saved'});
     await boot('/parent/children/2','parent-token');
+    assert($('.wm-presence').textContent.includes('متصل مؤخرًا'));
+    assert(api.calls.some(c=>c.path==='/api/insights/children/2' && c.token==='parent-token'));
+    assert(api.calls.filter(c=>c.path==='/api/insights/signal').every(c=>c.token==='student-token'));
     assert($('.st-tasks').textContent.includes('تدريب الجبر'));
     assert(!button('تسليم الواجب للمعلّم'));
     assert($('.st-tasks a').href.includes('/parent/children/2/curriculum/'));

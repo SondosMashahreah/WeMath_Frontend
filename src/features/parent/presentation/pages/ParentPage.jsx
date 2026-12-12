@@ -5,6 +5,7 @@ import { familyRepository } from "../../infrastructure/familyRepository.js";
 import { useAccount } from "../../../account/application/accountContext.js";
 import AccountForm from "../../../account/presentation/AccountForm.jsx";
 import AccountDialog from "../../../account/presentation/AccountDialog.jsx";
+import FamilyDashboard from "../FamilyDashboard.jsx";
 import ProgressDialog from "../ProgressDialog.jsx";
 import ResultsDialog from "../ResultsDialog.jsx";
 import StudentHive from "../../../../shared/hive/StudentHive.jsx";
@@ -43,8 +44,9 @@ export default function ParentPage({ page = "home" }) {
   function saved() { reload(); go(base, { replace: true }); }
   if (childId && !child) return <RouteFeedback back="/parent" message="حساب الطفل غير مرتبط بحسابك أو لم يعد متاحًا." />;
   if (["add", "create", "link"].includes(page) && data.children.length >= 5) return <RouteFeedback title="اكتمل عدد الأطفال" message="يمكن ربط خمسة أطفال كحد أقصى بهذا الحساب." back="/parent" />;
+  if (page === "home") return <FamilyDashboard childrenList={data.children} child={child} onBack={()=>go(child ? "/parent" : "/")} />;
   return <main className="student-portal" dir="rtl"><h1 className="sr-only">مساحة الأهل</h1><StudentHive view={view} onSelect={pick} onBack={() => go(child ? "/parent" : "/")} />
-    {page === "account" && <AccountDialog profile={profile} onClose={() => close(base)} onLogout={() => { clear(); go("/", { replace: true }); }} />}
+    {page === "account" && <AccountDialog profile={profile} onClose={() => close(base)} onLogout={() => { go("/", { replace: true, flushSync: true }); clear(); }} />}
     {page === "add" && <HexDialog title="إضافة طفل" subtitle={`${data.children.length} من 5 أطفال`} onClose={() => close(base)}><div className="student-access-choices"><button className="student-primary-button" onClick={() => go("/parent/children/create")}>إنشاء حساب للطفل</button><button className="student-secondary-button" onClick={() => go("/parent/children/link")}>ربط حساب موجود</button></div></HexDialog>}
     {(page === "create" || page === "link") && <HexDialog wide={page === "create"} title={page === "create" ? "حساب طفلك" : "ربط حساب الطالب"} subtitle={page === "create" ? "سيدخل طفلك باسم المستخدم وكلمة المرور اللذين تختارهما له." : "أدخل بيانات حساب الطفل لربطه بحسابك. يمكن ربطه بولي أمر واحد."} onClose={() => close(base)}>
       <AccountForm key={page} mode={page === "create" ? "register" : "link"} onSubmit={familyRepository[page]} onComplete={saved} submitLabel={page === "create" ? "إنشاء حساب الطفل" : "ربط الحساب"} />

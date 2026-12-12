@@ -1,0 +1,49 @@
+.family-dashboard{position:absolute;inset:0;overflow:auto;z-index:5;background:#f7f4ed;color:#233e35;line-height:1.65;font-family:"Amiri",serif;overflow-wrap:anywhere}
+.fd-wrap{max-width:1140px;margin:auto;padding:18px clamp(14px,4vw,46px) 64px}
+.fd-wrap>header,.fd-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fd-wrap>header{justify-content:space-between}
+.fd-wrap>header>b{font:800 20px "Manrope Variable",sans-serif;letter-spacing:-.05em}
+.family-dashboard a{color:#894019;text-underline-offset:4px}
+.family-dashboard button,.fd-links a,.family-dashboard .fd-action{display:inline-block;cursor:pointer;text-decoration:none;font:inherit;color:#193d33;border-radius:12px;background:#fff;border:1px solid #c9d4cb;padding:9px 18px;min-height:44px}
+.family-dashboard button[aria-pressed=true],.family-dashboard .fd-action{background:#f28c4d;border-color:#f28c4d;color:#1e332b;font-weight:bold}
+.family-dashboard :is(a,button,summary):focus-visible{outline:3px solid #b84c12;outline-offset:3px}
+.family-dashboard :is(a,button,summary):hover{text-decoration:underline}
+.fd-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;margin:22px 0;padding:clamp(22px,4vw,42px);background:#213e35;color:#fff}
+.fd-hero:before,.fd-hero:after{content:"";position:absolute;z-index:-1;left:5%;top:-20%;width:200px;aspect-ratio:1;background:#f28c4d;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);transform:rotate(-14deg)}
+.fd-hero:after{left:10%;top:18%;background:#87ab96aa}
+.fd-hero span{color:#ffc699}
+.fd-hero h1{font-size:clamp(2rem,4vw,3rem);line-height:1.4;margin:6px 0}
+.fd-hero p{margin:0}.fd-hero>*{max-width:68%}
+.fd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:18px;align-items:start}
+.fd-box{padding:clamp(17px,3vw,28px);border:1px solid #d3ded5;background:white;border-radius:20px;min-width:0;box-shadow:0 5px 15px #243e3506}
+.fd-box h2{margin:0 0 12px;font-size:1.52rem}
+.fd-box h2 a{text-decoration:none;color:#234339}
+.fd-box :is(time,small){font-size:.92rem;color:#52685e}
+.fd-last{border-inline-start:3px solid #ed874a;padding-inline-start:14px;margin:12px 0}
+.fd-summary{display:grid;grid-template-columns:2fr 3fr;align-items:center;margin:18px 0;gap:16px}
+.fd-summary p{margin:0;grid-column:1/-1}
+.fd-metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 6px;background:#eff4ee;border-radius:14px;margin:18px 0;text-align:center;font-size:.92rem}
+.fd-metrics>div{padding:0 5px}.fd-metrics>div+div{border-inline-start:1px solid #d0dcd3}
+.fd-metrics b{display:block;font:800 clamp(1.25rem,2vw,1.65rem) "Manrope Variable",sans-serif;margin-bottom:5px}
+.fd-compare{margin:15px 0}
+.fd-compare>div{display:grid;grid-template-columns:58px 1fr 32px;gap:8px;align-items:center}
+.fd-compare progress{width:100%;height:14px;accent-color:#28745b}
+.fd-compare>div+div progress{accent-color:#cd692c}
+.fd-box details,.fd-box li{border-top:1px solid #e2e7df;padding:12px 0}
+.fd-box summary{cursor:pointer;font-weight:700}.fd-box ol{padding-inline-start:22px;max-height:420px;overflow:auto}
+.fd-support{background:#fffaf2}.fd-support details{margin-top:14px}
+@media(max-width:760px){.fd-summary{display:block}.fd-hero:before,.fd-hero:after{opacity:.12}.fd-hero>*{max-width:100%}.fd-links{gap:6px}.fd-links a,.family-dashboard button{padding:9px 12px}}
+
+.fd-switch{margin-bottom:12px}
+.fd-switch a[aria-current=page]{background:#213e35;color:white}
+.fd-tools{margin-top:12px}
+@media print {
+  html,body,#root,.student-experience-root,.family-dashboard {position:static!important;height:auto!important;max-height:none!important;overflow:visible!important;background:white!important}
+  .student-experience-root:has(.family-dashboard) > :not(.family-dashboard):not(:has(.family-dashboard)),.family-dashboard :is(header,.fd-tools,.fd-links,.fd-action),.fd-hero:before,.fd-hero:after{display:none!important}
+  .fd-hero{background:none;color:black;padding:0}
+  .fd-hero span,.family-dashboard a{color:black}
+  .fd-grid,.fd-summary{display:block}
+  .fd-box{box-shadow:none;margin:10px 0;padding:12px}
+  .fd-box ol{overflow:visible;max-height:none}
+  .fd-compare,.fd-box li,.fd-box details,.fd-metrics{break-inside:avoid}
+}

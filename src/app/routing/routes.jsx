@@ -57,6 +57,8 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
       { path: "register", element: <AccessPage role="parent" mode="register" /> },
       { element: <RequireAccount role="parent" />, children: [{ element: <ParentLayout />, children: [
         { index: true, element: <ParentPage /> },
+        { path: "menu", element: <ParentPage page="menu" /> },
+        { path: "children/:childId/menu", element: <ParentPage page="menu" /> },
         { path: "account", element: <ParentPage key="account" page="account" /> },
         ...["add", "create", "link"].map(page => ({ path: `children/${page}`, element: <ParentPage key={page} page={page} /> })),
         { path: "children/:childId", element: <ParentPage /> },

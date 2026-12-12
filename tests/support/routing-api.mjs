@@ -24,6 +24,14 @@ export function installRoutingAPI({ studentProfile = student, catalog = books } 
     if (path === '/api/auth/me') return ok(token === 'parent-token' ? parent : studentProfile);
     if (path === '/api/auth/login') return ok({ access_token: body.username.startsWith('parent') ? 'parent-token' : 'student-token' });
     if (path === '/api/auth/logout') return ok({ ok: true });
+    if (/^\/api\/parents\/children\/\d+\/learning$/.test(path)) {
+      const period={start:'2026-12-06',end:'2026-12-12',days:1,starts:2,completions:1,lessons:0};
+      const previous={...period,days:0,starts:0,completions:0};
+      const last={title:'نشاط الميزان',kind:'finish',activity:'game',unit:'الجبر',lesson:'المعادلات',lesson_id:'lesson1-1',unit_id:'unit1',book_id:'book1',resource_key:'teacher-game-3',at:'2026-12-11T13:20:00Z'};
+      return ok({completed:1,published:2,days:1,seconds:45,lessons_completed:0,lessons:2,last,
+        history:[last],review:[{...last,score:1,maximum:2}],successful:[],goals:[],units:[],
+        periods:{7:{current:period,previous},30:{current:{...period,starts:8},previous}}});
+    }
     if (path === '/api/parents/children') return ok({ children: capacity === 2 ? children : Array.from({ length: 5 }, (_, i) => ({ ...student, id: i + 2, full_name: `طفل ${i}` })), max_children: 5 });
     if (/^\/api\/parents\/children\/\d+\/password$/.test(path)) return ok({ ok: true });
     if (/^\/api\/parents\/children\/\d+\/progress$/.test(path)) return ok({ visited: 0, completed: 0, lessons: [] });

@@ -103,6 +103,18 @@ try{
   await fill($('[name="username"]'),'student.one');await submit();assert.equal(url(),`${lesson}/activities/worksheet`);
   checks.push('Parent account cannot enter student portal; correct login resumes the exact protected page');
   await boot('/parent','parent-token');await click(label('الطالب الأول'));assert.equal(url(),'/parent/children/2');
+  assert($('.family-dashboard'));
+  assert(text().includes('نشاط الميزان') && text().includes('فرصة للمراجعة'));
+  assert.equal($$('.fd-compare progress')[2].value,2);
+  await click(button('آخر ٣٠ يومًا'));
+  assert.equal($$('.fd-compare progress')[2].value,8);
+  assert($('.fd-support a').href.endsWith('/parent/children/2/curriculum/books/book1/units/unit1/lessons/lesson1-1/activities/game?resource=teacher-game-3'));
+  assert(api.calls.filter(c=>c.path.endsWith('/learning')).every(c=>c.token==='parent-token' && c.method==='GET'));
+  await click($$('.fd-switch a')[1]);
+  assert.equal(url(),'/parent/children/3');
+  assert.equal($('.fd-hero h1').textContent,'الطالب الثاني');
+  assert.equal($('.fd-compare progress').value,1);
+  await click($('.fd-switch a'));
   await click(label('تقدّمه'));assert.equal(url(),'/parent/children/2/progress');assert(text().includes('دروس أنجزها'));
   await click(label('إغلاق'));await click(label('منهجه'));assert.equal(url(),'/parent/children/2/curriculum/books/book1');
   const beforePreview=api.calls.filter(call=>call.method==='PUT').length;
@@ -112,6 +124,10 @@ try{
   await go('/parent/children/3/password');assert($('[name="password"]'));
   api.setCapacity(5);await boot('/parent/children/create','parent-token');assert(text().includes('خمسة أطفال'));assert(!$('form'));api.setCapacity(2);
   checks.push('Parent child/progress/password routes, ownership, five-child limit and read-only preview');
+  if (process.argv.includes('--family-only')) {
+    console.log('PASS: family overview, detail, periods, preview, navigation, ownership, password and account limit');
+    process.exitCode=0;
+  } else {
   await boot('/teachers/plans/new','parent-token',true);await fill($('dialog input'),'مسودة التحضير');
   await fill($$('dialog select')[1],'book1');await fill($$('dialog select')[2],'lesson1-1');
   for(const[i,value]of ['هدف الحصة','خطوات الحصة','تقويم الحصة'].entries())await fill($$('dialog textarea')[i],value);
@@ -140,6 +156,7 @@ try{
   checks.push('Public search/page/archive/calendar/detail URLs, PARP external handoff and assistant history');
   assert(api.calls.filter(call=>/^\/api\/(curriculum|platform\/(entries|assistant))/.test(call.path)).every(call=>!call.token));
   console.log(JSON.stringify({passed:true,checks,limitation:'DOM integration uses mocked HTTP and GPU, not a native-browser visual review.'},null,2));
+  }
 }finally{
   if(root)await act(async()=>root.unmount());router?.dispose();api.restore();dom.window.close();await rm(temp,{recursive:true,force:true});assert.equal(frames.size,0);
 }

@@ -1,3 +1,4 @@
+import Tasks from '../../studio/Tasks.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useRemote } from '../../../shared/api/useRemote.js';
@@ -95,6 +96,7 @@ function ChildReport({child}) {
     </nav>
     {incomplete(child)?<Link to={childPath(id,'edit')}>أكمل بيانات الصف والمسار لعرض التقرير</Link>:<FetchState result={result}/>}
     {data && <>
+      <Tasks childId={id}/>
       <div className="fd-tools"><button onClick={result.reload}>تحديث التقرير</button> <button onClick={()=>window.print()}>طباعة التقرير</button></div>
       <section className="fd-box fd-summary"><div><small>آخر حدث تعليمي مسجّل</small><Latest event={data.last}/></div><Metrics data={data}/>
         <p>الدروس المكتملة {n(data.lessons_completed)} من {n(data.lessons)} · وقت التفاعل التقريبي {n(Math.floor(data.seconds/60))} د و{n(data.seconds%60)} ث</p>

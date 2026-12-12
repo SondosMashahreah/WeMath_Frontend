@@ -1,3 +1,4 @@
+import Studio from '../../features/studio/Studio.jsx';
 import TeacherGamesPage from "../../features/platform/presentation/pages/TeacherGamesPage.jsx";
 import { Suspense } from "react";
 import AdminApp from "./LazyAdmin.jsx";
@@ -70,7 +71,9 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
       { path: "login", element: <TeacherAccessPage key="login" mode="login" /> },
       { path: "register", element: <TeacherAccessPage key="register" mode="register" /> },
       { element: <RequireAccount role="teacher" />, children: [
-        { index: true, element: <TeacherHomePage /> },
+        { index: true, element: <Studio /> },
+        { path: "classes/:roomId", element: <Studio /> },
+        { path: "menu", element: <TeacherHomePage /> },
         { path: "account", element: <TeacherHomePage account /> },
         ...["games", "games/new", "games/:gameId"].map(path => ({ path, element: <TeacherGamesPage /> })),
         { path: "curriculum", children: [

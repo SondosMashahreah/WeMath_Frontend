@@ -64,6 +64,34 @@ async function boot(to,family=null,teacher=false){
   await act(async()=>root.render(createElement(App,{router})));await settle();
 }
 try{
+  if(process.argv.includes('--studio-only')){
+    await boot('/teachers','parent-token',true);
+    await click($('.st-card'));
+    assert.equal(url(),'/teachers/classes/9');
+    await fill($$('.st-shell select')[2],'0');
+    await click(button('معاينة تجربة الطالب'));
+    assert(text().includes('تعليمات التدريب'));
+    await click(button('فريق أ'));
+    await fill($('input[name="due"]'),'2030-01-01');
+    await click($$('button').find(b=>b.textContent.startsWith('إسناد النشاط إلى')));
+    const sent=api.calls.find(c=>c.path.endsWith('/9/tasks'));
+    assert.equal(sent.token,'teacher-token');
+    assert.deepEqual(sent.body.learners,[2]);
+    assert.equal(sent.body.revision,'abc');
+    await boot('/student','student-token');
+    await fill($('input[name="code"]'),'abcd1234abcd1234');
+    await click(button('تحقّق من الرمز'));
+    await click(button('طلب الانضمام'));
+    await click(button('تسليم الواجب للمعلّم'));
+    const submission=api.calls.find(c=>c.path.endsWith('/submit/8'));
+    assert.equal(submission.token,'student-token');
+    assert.deepEqual(submission.body,{attempt:'saved'});
+    await boot('/parent/children/2','parent-token');
+    assert($('.st-tasks').textContent.includes('تدريب الجبر'));
+    assert(!button('تسليم الواجب للمعلّم'));
+    assert($('.st-tasks a').href.includes('/parent/children/2/curriculum/'));
+    console.log('PASS: teacher assignment, group targeting, student join and submission, parent read-only preview');
+  } else {
   await boot('/');const canvas=$('.bee-canvas');
   await click($('.bee-center-hit'));await click($('[data-cell="students"]'));
   assert(url().startsWith('/student/login'));assert.equal($$('dialog input').length,2);assert(!text().includes('إضافة طفل'));
@@ -156,6 +184,7 @@ try{
   checks.push('Public search/page/archive/calendar/detail URLs, PARP external handoff and assistant history');
   assert(api.calls.filter(call=>/^\/api\/(curriculum|platform\/(entries|assistant))/.test(call.path)).every(call=>!call.token));
   console.log(JSON.stringify({passed:true,checks,limitation:'DOM integration uses mocked HTTP and GPU, not a native-browser visual review.'},null,2));
+  }
   }
 }finally{
   if(root)await act(async()=>root.unmount());router?.dispose();api.restore();dom.window.close();await rm(temp,{recursive:true,force:true});assert.equal(frames.size,0);

@@ -40,6 +40,19 @@ export function installRoutingAPI({ studentProfile = student, catalog = books } 
       if (method === 'PUT') return ok({ status: body.activity === 'completed' ? 'completed' : 'in_progress' });
       return ok({ book: books[0], resources: ['quiz', 'worksheet', 'film', 'activity', 'game', 'story_video'].map(id => ({ id, label: id, demo: true, text: 'مورد تجريبي', url: ['film', 'story_video'].includes(id) ? 'https://example.org/video.mp4' : null })) });
     }
+    if(path.startsWith('/api/studio/')){
+      const room={id:9,name:'شعبة الجبر',teacher:'معلم الرياضيات',grade:1,students:1,waiting:0,tasks:1,book:'الجبر',book_id:'book1'};
+      const task={id:8,title:'تدريب الجبر',goal:'الجمع',lesson:'lesson1-1',activity:'worksheet',book_id:'book1',unit_id:'unit1',resource_key:'22',available:true,due:'2030-01-01',status:'pending'};
+      if(path==='/api/studio/classes')return ok({rooms:[room]});
+      if(path==='/api/studio/classes/9/preview')return ok({title:task.title,text:'تعليمات التدريب'});
+      if(path==='/api/studio/classes/9')return ok({...room,code:'abcd1234abcd1234',taught:[],goals:[],members:[{id:2,approved:true,eligible:true,name:'الطالب الأول',team:'فريق أ'}],
+        lessons:[{id:task.lesson,title:'الجمع',unit:'الأعداد',items:[{...task,revision:'abc'}]}],
+        tasks:[{...task,results:[]}]});
+      if(path==='/api/studio/mine')return ok({rooms:[],tasks:[{...task,candidate:{score:2,max_score:3},attempt:'saved'}]});
+      if(path==='/api/studio/join/preview')return ok(room);
+      if(path.includes('/children/'))return ok({tasks:[task]});
+      return ok({ok:true});
+    }
     if (path === '/api/platform/teachers/me') return ok(teacher);
     if (/\/teachers\/(login|register)$/.test(path)) return ok({ access_token: 'teacher-token', user: teacher });
     if (path === '/api/platform/teachers/logout') return ok({ ok: true });

@@ -1,3 +1,4 @@
+import LessonDesk from './lesson/LessonDesk.jsx';
 import { Link } from 'react-router-dom';
 import ResumeActivity from "./activity/ResumeActivity.jsx";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -13,7 +14,7 @@ import RouteFeedback from "../../../shared/presentation/RouteFeedback.jsx";
 export default function StudentPortal({ curriculum, profile, onHome, onLogout, readOnlyChildId, basePath = "/student", accountOpen = false }) {
   const { state, view, select, activity, valid } = useStudentJourney(curriculum, profile.grade, profile.track, basePath);
   const { go, close, location } = usePageNavigation();
-  const { notice, save: saveActivity, dismiss } = useStudentProgress(valid ? state.lesson : null, activity, Boolean(readOnlyChildId));
+  const { notice, save: saveActivity, dismiss, saving } = useStudentProgress(valid ? state.lesson : null, activity, Boolean(readOnlyChildId));
   const heading = useRef(null), scroll = useRef(null);
   const back = useCallback(() => {
     const pathname = location.pathname.replace(/\/+$/, "");
@@ -83,6 +84,11 @@ function pick(id) {
   }
 }
   if (!valid) return <RouteFeedback back={basePath} message="هذا الدرس أو النشاط لا يتبع المنهاج المتاح لهذا الحساب." />;
+  if (state.lesson && !readOnlyChildId && !accountOpen) return <>
+    <LessonDesk key={state.lesson} state={state} activity={activity} profile={profile} title={view.title}
+      onVideoPlay={saveActivity} onComplete={()=>saveActivity('completed')} saving={saving}/>
+    {notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}
+  </>;
   if (activity) return <><LessonResourceDialog key={`${state.lesson}-${activity}`} lessonId={state.lesson} activity={activity} title={view.title} readOnlyChildId={readOnlyChildId} activities={view.items.filter(item => item.id.startsWith("@"))} onSelectActivity={pick} onVideoPlay={() => saveActivity(activity)} onClose={() => close(studentPath(state, basePath))} />{notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}</>;
   return <main className="student-portal" dir="rtl" ref={scroll}>
     <h1 className="sr-only" ref={heading} tabIndex={-1}>{view.title} — {view.hint}</h1>
@@ -96,7 +102,6 @@ function pick(id) {
     }} onBack={back} />}
     {!activity && !readOnlyChildId && !state.lesson && !accountOpen && <ResumeActivity />}
     {!activity && !readOnlyChildId && !accountOpen && <Link className="student-dashboard-link" to="/student">مساحة تعلّمي ←</Link>}
-    {state.lesson && !readOnlyChildId && !accountOpen && <button className="sd-finish" onClick={()=>saveActivity("completed")}>أنهيت الدرس ✓</button>}
     {!activity && readOnlyChildId && <span className="parent-preview-label">معاينة منهج {profile.full_name} · لا تُسجَّل كإنجاز للطفل</span>}
     {accountOpen && <AccountDialog profile={profile} onClose={() => close(location.state?.from?.startsWith("/student/books/") ? location.state.from : basePath)} onLogout={onLogout} />}
     {notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}

@@ -15,8 +15,9 @@ export function useStudentProgress(lessonId, activity, readOnly) {
     try {
       await learningRepository.record(lessonId, kind);
       if (kind === "completed") setNotice({ title: "أحسنت!", text: "حُفظ إنجازك لهذا الدرس. يمكنك الرجوع إليه في أي وقت." });
+      return true;
     } catch (error) { setNotice({ title: "لم يُحفظ التقدّم", text: error.message }); }
     finally { setSaving(false); }
   }, [lessonId, readOnly, saving]);
-  return { notice, save, dismiss: () => setNotice(null) };
+  return { notice, save, saving, dismiss: () => setNotice(null) };
 }

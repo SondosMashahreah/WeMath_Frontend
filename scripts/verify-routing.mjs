@@ -64,6 +64,49 @@ async function boot(to,family=null,teacher=false){
   await act(async()=>root.render(createElement(App,{router})));await settle();
 }
 try{
+  if(process.argv.includes('--lesson-only')){
+    const base='/student/books/book1/units/unit1/lessons/lesson1-1';
+    const fallback=globalThis.fetch, rows=new Map();
+    let fail=true;
+    const resources=[
+      {id:'film',items:[{content_id:1,title:'فيلم',url:'https://example.org/video.mp4'}]},
+      {id:'worksheet',items:[{content_id:2,title:'ورقة',questions:[1,2].map(n=>({prompt:String(n),options:['أ','ب'],correct:0}))}]},
+      {id:'story_video',items:[{content_id:3,title:'قصة',text:'محتوى القصة'}]},
+      {id:'quiz',demo:true,text:'تجريبي'},
+    ];
+    const ok=value=>new Response(JSON.stringify(value));
+    globalThis.fetch=async(url,opts={})=>{
+      const body=JSON.parse(opts.body||'{}');
+      if(url.endsWith('/lessons/lesson1-1'))return ok({resources,attempts:[...rows.values()]});
+      if(url.endsWith('/activities/start')){
+        if(!rows.has(body.activity))rows.set(body.activity,{...body,id:body.activity,version:1,status:'started',
+          checkpoint:{},active_seconds:0,hints_used:0,interactions:0,percent:0});
+        return ok(rows.get(body.activity));
+      }
+      if(opts.method==='PUT' && url.includes('/learning/activities/')){
+        if(fail){fail=false;return new Response('{}',{status:503});}
+        const row=rows.get(url.split('/').pop());
+        Object.assign(row,body,{version:body.version+1,status:body.complete?'completed':'started',
+          percent:body.complete?100:Object.keys(body.checkpoint.answers||{}).length*50});
+        return ok(row);
+      }
+      return fallback(url,opts);
+    };
+    await boot(base,'student-token');
+    assert($('.ld-panel video'));assert.equal($$('.ld-cell').length,5);
+    await click(button('ورقة العمل'));await click($('.ld-panel input'));
+    await click(button('القصة'));assert($('.activity-error'));assert($('.ld-panel input').checked);
+    await click(button('القصة'));assert(text().includes('محتوى القصة'));
+    assert.equal(button('ورقة العمل').style.getPropertyValue('--fill'),'50%');
+    assert.equal($('.ld-bar').style.getPropertyValue('--fill'),'16%');
+    await click(button('ورقة العمل'));assert($('.ld-panel input').checked);
+    await click(button('أنهيت النشاط — احفظ إنجازي'));
+    assert.equal($('.ld-bar').style.getPropertyValue('--fill'),'33%');
+    await click($('.ld-bar'));assert($('.ld-panel video'));
+    assert.equal(button('ورقة العمل').dataset.done,'true');
+    assert.equal(rows.size,3);
+    console.log('PASS: inline video, failed switch, resume, swaps, published denominator, completion');
+  } else
   if(process.argv.includes('--studio-only')){
     await boot('/teachers','parent-token',true);
     assert($('.wm-insights').textContent.includes('خطوة من التقرير'));
@@ -113,20 +156,21 @@ try{
   assert($('#sd-achievements').textContent.includes('٢ / ٣'));
   await click($('.sd-unit details a'));
   assert.equal(url(),'/student/books/book1/units/unit1/lessons/lesson1-1');
-  await click($('.sd-finish'));
+  assert.equal($$('.ld-cell').length,5);assert.equal($$('.ld-stats>div').length,4);
+  await click($('.ld-foot button'));
   assert(api.calls.some(c=>c.method==='PUT' && c.body?.activity==='completed'));
   await click(button('متابعة'));
-  await click($('.student-dashboard-link'));
+  await click($('.ld-top nav a'));
   await click($('.sd-nav a'));
   assert.equal(url(),'/student/books/book1');assert(label('وحدة الأعداد'));assert(!label('الصف 2'));
   assert.equal($('a.student-cell').href,'https://example.org/book1.pdf');
   await click(label('وحدة الأعداد'));await click(label('درس 1-1'));
   const lesson='/student/books/book1/units/unit1/lessons/lesson1-1';assert.equal(url(),lesson);
-  await click(label('أوراق عمل إلكترونية'));assert.equal(url(),`${lesson}/activities/worksheet`);assert(text().includes('مورد تجريبي'));
+  await click(button('ورقة العمل'));assert.equal(url(),`${lesson}/activities/worksheet`);assert(text().includes('مورد تجريبي'));
   await history(-1);assert.equal(url(),lesson);assert(!$('dialog'));
-  await history(1);assert.equal(url(),`${lesson}/activities/worksheet`);assert($('.content-workspace'));assert(!$('dialog'));
-  await click(button('ألعاب'));assert.equal(url(),`${lesson}/activities/game`);assert(text().includes('المحتوى المعتمد قادم'));assert(!api.calls.some(call=>call.path==='/api/learning/activities/start'));
-  await click(button('العودة ←'));assert.equal(url(),lesson);
+  await history(1);assert.equal(url(),`${lesson}/activities/worksheet`);assert($('.lesson-desk'));assert(!$('dialog'));
+  await click(button('اللعبة'));assert.equal(url(),`${lesson}/activities/game`);assert(text().includes('المحتوى المعتمد قادم'));assert(!api.calls.some(call=>call.path==='/api/learning/activities/start'));
+  await click($('.ld-foot a'));assert.equal(url(),'/student/books/book1/units/unit1');
   await go('/');assert.equal($('.bee-canvas'),canvas);assert.equal($('.bee-experience').dataset.menu,'open');
   let external;window.open=(...args)=>{external=args;};await click($('[data-cell="steam"]'));assert.deepEqual(external,['https://steam.ps/','_blank','noopener,noreferrer']);assert.equal(url(),'/');
   assert(!window.location.href.includes('StudentPassword'));

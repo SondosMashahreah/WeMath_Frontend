@@ -1,6 +1,7 @@
 import Insights from '../../../insights/Insights.jsx';
 import Tasks from '../../../studio/Tasks.jsx';
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useRemote } from '../../../../shared/api/useRemote.js';
 import { easternDigits } from '../../../../shared/i18n/easternDigits.js';
 import ContentWorkspace from '../../../../shared/presentation/ContentWorkspace.jsx';
@@ -12,6 +13,23 @@ function Card({row,completed=false}){return <article className="sd-resource"><sp
 function Empty({children}){return <p className="sd-empty">{children}</p>;}
 export default function StudentDashboard({profile,onHome}){
  const {data,loading,error,reload}=useRemote('/api/learning/activities/dashboard');
+ const {hash}=useLocation();
+ useEffect(()=>{
+   if(!data || !['#sd-units','#sd-achievements','#sd-notices'].includes(hash))return;
+   const section=document.getElementById(hash.slice(1));
+   if(!section)return;
+   const reveal=()=>{
+     const details=section.querySelector('details');
+     if(details && hash==='#sd-notices')details.open=true;
+     (hash==='#sd-notices' && details || section).scrollIntoView?.({block:'start'});
+     return details;
+   };
+   if(!reveal() && hash==='#sd-notices'){
+     const observer=new MutationObserver(()=>{if(reveal())observer.disconnect();});
+     observer.observe(section,{childList:true,subtree:true});
+     return ()=>observer.disconnect();
+   }
+ },[hash,data]);
  return <ContentWorkspace role="مساحة تعلّمي" title={`أهلًا ${profile.full_name || profile.username}`} subtitle="خطوة صغيرة اليوم، وفهم أعمق كل يوم." onBack={onHome} note="إنجازك يعكس ما أكملته من الأنشطة، ولا يعني وحده إتقان المهارة." navigation={<nav className="sd-nav" aria-label="روابط لوحة الطالب"><Link to="/student/curriculum">المنهاج والكتب ↗</Link><a href="#sd-resume">أكمل تعلّمي</a><a href="#sd-units">تقدّمي في المنهاج</a><a href="#sd-achievements">إنجازاتي</a><a href="#sd-topics">مهاراتي وأهداف التعلّم</a><Link to="/student/account">حسابي</Link></nav>}>
   <div className="student-dashboard">
    <nav className="sd-mobile" aria-label="اختصارات الطالب"><Link to="/student/curriculum">المنهاج والكتب</Link><Link to="/student/account">حسابي والخروج</Link></nav>
@@ -21,7 +39,7 @@ export default function StudentDashboard({profile,onHome}){
     <section className="sd-hero"><div><span>WE MATH / رحلتي التعليمية</span><h2>جاهز للاكتشاف التالي؟</h2><p>الصف {easternDigits(data.grade)}{data.track?` · ${data.track}`:''}</p><Link to={data.resume[0]?activityLink(data.resume[0]):'/student/curriculum'}>{data.resume.length?'أكمل نشاطك الأخير ←':'استكشف منهاجك ←'}</Link></div><div className="sd-orbit" aria-hidden="true"><span>π</span><span>×</span><span>½</span><b>✦</b></div></section>
     <section className="sd-stats" aria-label="ملخص تقدمي">{[[data.summary.completed,'مواد أكملتها'],[data.summary.in_progress,'مواد أتابعها'],[data.summary.lessons_completed,'دروس سجلت إكمالها'],[Math.floor(data.summary.active_seconds/60),'دقائق تفاعل تقريبية']].map(([value,label])=><div key={label}><strong>{easternDigits(value)}</strong><span>{label}</span></div>)}</section>
     <p className="sd-note">الإحصاءات تخص المحتوى المنشور المتاح في صفك ومسارك الحالي. إعادة المحاولة لا تُضاعف عدد المواد المكتملة. الوقت يشمل محاولاتك لهذه المواد.</p>
-    <Insights key={profile.id}/>
+    <div id="sd-notices"><Insights key={profile.id}/></div>
     <Tasks/>
     <section id="sd-resume" className="sd-section"><header><span>٠١ / خطوتك التالية</span><h2>أكمل من حيث توقفت</h2></header>{data.resume.length?<div className="sd-grid">{data.resume.map(row=><Card key={`${row.activity}-${row.resource_key}`} row={row}/>)}</div>:<Empty>لا يوجد نشاط غير مكتمل حاليًا. اختر مادة من منهاجك وابدأ رحلتك.</Empty>}</section>
     <section id="sd-units" className="sd-section"><header><span>٠٢ / خريطة التعلّم</span><h2>تقدّمي في الوحدات</h2></header>{data.units.length?<div className="sd-grid">{data.units.map(unit=><article className="sd-unit" key={unit.id}><small>{unit.book_title} · {unit.period_label}</small><h3>{unit.title}</h3>{unit.published?<><progress aria-label={`المواد المكتملة في ${unit.title}`} max={unit.published} value={unit.completed}/><p>{easternDigits(unit.completed)} من {easternDigits(unit.published)} مادة منشورة مكتملة</p></>:<p>لم تُنشر مواد تفاعلية لهذه الوحدة بعد.</p>}<small>الدروس التي سجلت إكمالها: {easternDigits(unit.lessons_completed)} من {easternDigits(unit.lessons)}</small><Link to={`/student/books/${encodeURIComponent(unit.book_id)}/units/${encodeURIComponent(unit.id)}`}>افتح الوحدة ←</Link>

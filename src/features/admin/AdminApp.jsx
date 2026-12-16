@@ -1,8 +1,9 @@
+import AdminChoices from './AdminChoices.jsx';
 import TeacherGamesReview from "./TeacherGamesReview.jsx";
 import WorkshopCalendarPage from "./WorkshopCalendarPage.jsx";
 import ExamBank from './ExamBank.jsx';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, useNavigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { cmsRequest, getAdminToken, setAdminToken } from './api.js';
 import { useCmsData } from './useCmsData.js';
 import ContentList from './ContentList.jsx';
@@ -16,9 +17,14 @@ function AuditLog() {
 }
 function ContentRoute({ me }) { const location = useLocation(); return <ContentEditor key={location.pathname + location.search} me={me} />; }
 export default function AdminApp() {
+  const location=useLocation(), navigate=useNavigate();
   const [me, setMe] = useState(null), [loading, setLoading] = useState(() => Boolean(getAdminToken())), [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const refresh = useCallback(async () => { const profile = await cmsRequest('/api/cms/me'); setMe(profile); }, []);
+  const refresh = useCallback(async signal => {
+    const token = getAdminToken();
+    const profile = await cmsRequest('/api/cms/me', {signal, token});
+    if (!signal?.aborted && token && token === getAdminToken()) setMe(profile);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     if (getAdminToken()) cmsRequest('/api/cms/me', { signal: controller.signal }).then(setMe).catch(e => { if (!controller.signal.aborted) setError(e.message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
@@ -29,7 +35,7 @@ export default function AdminApp() {
   async function login(e) {
     e.preventDefault(); setBusy(true); setError('');
     const body = Object.fromEntries(new FormData(e.currentTarget));
-    try { const session = await cmsRequest('/api/auth/login', { method: 'POST', body, token: null }); const profile = await cmsRequest('/api/cms/me', { token: session.access_token }); setAdminToken(session.access_token); setMe(profile); }
+    try { const session = await cmsRequest('/api/auth/login', { method: 'POST', body, token: null }); const profile = await cmsRequest('/api/cms/me', { token: session.access_token }); setAdminToken(session.access_token); navigate("/admin",{replace:true}); setMe(profile); }
     catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   async function logout() {
@@ -55,5 +61,74 @@ export default function AdminApp() {
         {showPassword ? "\u0625\u062e\u0641\u0627\u0621" : "\u0625\u0638\u0647\u0627\u0631"}
       </button>
     </span></label><button className="cms-primary" disabled={busy}>{busy ? 'جاري الدخول…' : 'الدخول إلى لوحة العمل ←'}</button><Link to="/">العودة إلى المنصة</Link></form></main>;
-  return <div className="cms-root cms-shell" dir="rtl"><aside className="cms-sidebar"><Link className="cms-brand" dir="ltr" to="/admin">WE MATH<span>CONTENT STUDIO</span></Link><div className="cms-side-label">مساحة الإدارة</div><nav>{me.workspaces.some(w => w.active && w.modules.includes("workshops")) && <NavLink to="/admin/workshops">◷ <span>تقويم الورشات</span></NavLink>}<NavLink to="/admin" end>▦ <span>محتوى المنصة</span></NavLink>{(me.is_admin || me.workspaces.some(w => w.active && w.modules.includes('quiz'))) && <NavLink to="/admin/exam-bank">▤ <span>بنك الاختبارات</span></NavLink>}{me.is_admin && <><NavLink to="/admin/teacher-games">✦ <span>ألعاب المعلمين</span></NavLink><NavLink to="/admin/workspaces">◈ <span>اللوحات الفرعية</span></NavLink><NavLink to="/admin/team">♧ <span>فريق إدخال البيانات</span></NavLink><NavLink to="/admin/legacy">▤ <span>المحتوى السابق</span></NavLink><NavLink to="/admin/audit">◷ <span>سجل العمليات</span></NavLink></>}</nav><div className="cms-sidebar-note"><span>مساحة منظّمة، أثر أكبر</span><p>{me.is_admin ? 'أنت تديرين الأقسام والفِرق وصلاحيات النشر.' : 'تظهر هنا فقط اللوحات والأقسام المسندة إليك.'}</p></div><Link className="cms-back" to="/">↗ فتح المنصة</Link></aside><div className="cms-work"><header className="cms-topbar"><span>لوحة إدارة المحتوى <small>/ WE MATH</small></span><div className="cms-row"><span className="cms-avatar">{me.name?.slice(0, 1)}</span><strong>{me.name}</strong><button className="cms-quiet" onClick={logout}>تسجيل الخروج</button></div></header><main className="cms-main"><Routes><Route index element={<ContentList me={me} />} /><Route path="workshops" element={<WorkshopCalendarPage me={me} />} /><Route path="exam-bank" element={<ExamBank me={me} />} /><Route path="content/new" element={<ContentRoute me={me} />} /><Route path="content/:id" element={<ContentRoute me={me} />} /><Route path="team" element={<Team key="team" me={me} refresh={refresh} />} /><Route path="workspaces" element={<Team key="workspaces" me={me} refresh={refresh} workspaces />} />{me.is_admin && <><Route path="teacher-games" element={<TeacherGamesReview />} /><Route path="audit" element={<AuditLog />} /><Route path="legacy" element={<Legacy me={me} />} /></>}<Route path="*" element={<p>الصفحة غير متاحة. <Link to="/admin">العودة للوحة</Link></p>} /></Routes></main></div></div>;
+  const path = location.pathname.replace(/\/+$/, '');
+  if (me.is_admin && (path === '/admin' || path === '/admin/create')) {
+    return <AdminChoices creating={path === '/admin/create'} logout={logout}/>;
+  }
+  const management = me.is_admin && ['/admin/team','/admin/workspaces'].includes(path);
+  const canUse = key => me.is_admin || me.workspaces.some(w => w.active && w.modules.includes(key));
+  const home = me.is_admin ? '/admin/mine' : '/admin';
+  return <div className="cms-root cms-shell" dir="rtl">
+    <aside className="cms-sidebar">
+      <Link className="cms-brand" dir="ltr" to="/admin">WE MATH<span>CONTENT STUDIO</span></Link>
+      <nav>
+        {management ? <>
+          <Link to="/admin/create">→ رجوع</Link>
+          <NavLink to="/admin/workspaces">◈ اللوحات الفرعية</NavLink>
+          <NavLink to="/admin/team">♧ فريق إدخال البيانات</NavLink>
+        </> : <>
+          {me.is_admin && <Link to="/admin">→ الرئيسية</Link>}
+          <NavLink to={home} end>▦ محتوى المنصة</NavLink>
+          {canUse('workshops') && <NavLink to="/admin/workshops">◷ تقويم الورشات</NavLink>}
+          {canUse('quiz') && <NavLink to="/admin/exam-bank">▤ بنك الاختبارات</NavLink>}
+          {me.is_admin && <>
+            <NavLink to="/admin/teacher-games">✦ ألعاب المعلمين</NavLink>
+            <NavLink to="/admin/legacy">▤ المحتوى السابق</NavLink>
+            <NavLink to="/admin/audit">◷ سجل العمليات</NavLink>
+          </>}
+        </>}
+      </nav>
+      <Link className="cms-back" to="/">↗ فتح المنصة</Link>
+    </aside>
+    <div className="cms-work">
+      <header className="cms-topbar">
+        <Link to={management ? '/admin/create' : '/admin'}>{management ? 'إنشاء لوحة جديدة' : 'إدارة المحتوى'}</Link>
+        <div className="cms-row"><span className="cms-avatar">{me.name?.slice(0, 1)}</span>
+          <strong>{me.name}</strong><button className="cms-quiet" onClick={logout}>تسجيل الخروج</button>
+        </div>
+      </header>
+      <main className="cms-main"><Routes>
+        {me.is_admin ? <>
+          <Route path="mine" element={<MainBoard me={me} refresh={refresh}/>}/>
+          <Route path="team" element={<Team key="team" me={me} refresh={refresh}/>}/>
+          <Route path="workspaces" element={<Team key="workspaces" me={me} refresh={refresh} workspaces/>}/>
+          <Route path="teacher-games" element={<TeacherGamesReview/>}/>
+          <Route path="audit" element={<AuditLog/>}/>
+          <Route path="legacy" element={<Legacy me={me}/>}/>
+        </> : <Route index element={<ContentList me={me}/>}/>}
+        {canUse('workshops') && <Route path="workshops" element={<WorkshopCalendarPage me={me}/>}/>}
+        {canUse('quiz') && <Route path="exam-bank" element={<ExamBank me={me}/>}/>}
+        <Route path="content/new" element={<ContentRoute me={me}/>}/>
+        <Route path="content/:id" element={<ContentRoute me={me}/>}/>
+        <Route path="*" element={<Navigate to="/admin" replace/>}/>
+      </Routes></main>
+    </div>
+  </div>;
+}
+
+// Provision only the private CMS board, never a staff account or membership.
+function MainBoard({ me, refresh }) {
+  const exists = me.workspaces.some(w => w.team_type === 'admin');
+  const [error, setError] = useState(''), [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (exists) return;
+    const controller = new AbortController();
+    cmsRequest('/api/cms/main-workspace', {method:'POST', signal:controller.signal})
+      .then(() => { if (!controller.signal.aborted) return refresh(controller.signal); })
+      .catch(e => { if (!controller.signal.aborted) setError(e.message); });
+    return () => controller.abort();
+  }, [exists, refresh, retry]);
+  if (exists) return <ContentList me={me}/>;
+  if (error) return <p role="alert">{error} <button onClick={()=>{setError('');setRetry(n=>n+1);}}>إعادة المحاولة</button></p>;
+  return <p role="status">جارٍ تجهيز لوحتي…</p>;
 }

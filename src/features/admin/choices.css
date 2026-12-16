@@ -1,0 +1,52 @@
+.cms-root.cms-gate {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: radial-gradient(ellipse at top right, #ffefdc, transparent 60%), #fcf8f1;
+  color: #382a22;
+}
+.cms-gate header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 20px 5vw;
+}
+.cms-gate header strong {font:900 20px 'Manrope Variable',sans-serif;letter-spacing:-1px}
+.cms-gate header a,.cms-gate header button {display:flex;align-items:center;gap:9px}
+.cms-gate header button {padding:12px;font-size:18px;background:transparent;border-color:#e6dace}
+.cms-gate main {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(16px,3vw,36px);
+  width:min(88%,640px);
+  margin:auto;
+  padding:16px 0 clamp(32px,9vh,96px);
+}
+.cms-gate main a {
+  aspect-ratio:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:24px;
+  font-weight:bold;
+  font-size:clamp(19px,2.2vw,25px);
+  text-align:center;
+  border:1px solid #ebdcca;
+  background:#fff;
+  border-radius:26px;
+  box-shadow:0 10px 32px #6639150b;
+  transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+.cms-gate main span {display:grid;place-items:center;width:80px;height:72px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-size:34px;background:#ffead6;color:#ac4d0c}
+.cms-gate main a:is(:hover,:focus-visible) {border-color:#e97627;background:#fffaf3;box-shadow:0 13px 36px #85410a15;transform:translateY(-3px)}
+.cms-gate :focus-visible {outline:3px solid #a5490c;outline-offset:4px}
+@media(max-width:530px){
+  .cms-gate main {width:min(72%,230px);grid-template-columns:1fr;padding-bottom:32px}
+  .cms-gate main a {gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.cms-gate main a{transition:none}}
+
+.cms-root .cms-entry-cards {margin:0 0 24px}
+.cms-root .cms-entry-cards a {background:white;justify-content:center;gap:14px;border-radius:15px}
+.cms-root .cms-entry-cards a:is(:hover,:focus-visible) {background:#fffbf5;border-color:#e58b45}
+.cms-root details.cms-panel>summary {cursor:pointer;font-size:17px;font-weight:700}

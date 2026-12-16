@@ -2,6 +2,9 @@
 export function installCMSAPI() {
   const original = globalThis.fetch, content = new Map(), workspaces = [], staff = [], calls = [];
   const modules = { quiz: { label: 'الامتحانات', resource: true, categories: {} }, worksheet: { label: 'أوراق العمل', resource: true, categories: {} }, workshops: { label: 'الورشات', resource: false, categories: { scientific: 'ورشات عالمية' } } };
+  const team_modules={students:['quiz','worksheet','film','activity','game','story_video'],other:['workshops','competitions','initiatives']};
+  team_modules.teachers=team_modules.students;
+  for(const key of [...team_modules.students,...team_modules.other])modules[key]??={label:key,resource:team_modules.students.includes(key),categories:{}};
   const books = [{ id: 'book1', grade: 1, title: 'رياضيات الصف الأول', units: [{ id: 'unit1', title: 'الأعداد', lessons: [{ id: 'lesson1', title: 'الجمع' }] }] }];
   const ok = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
   globalThis.fetch = async (url, options = {}) => {
@@ -12,7 +15,12 @@ export function installCMSAPI() {
     if (path === '/api/auth/login') return ok({ access_token: body.username === 'administrator' ? 'admin-token' : 'editor-token' });
     if (path === '/api/auth/logout') return new Response(null, { status: 204 });
     if (path === '/api/curriculum/catalog') return ok({ books });
-    if (path === '/api/cms/me') return ok({ id: admin ? 1 : 2, name: admin ? 'مديرة المنصة' : 'مدخل البيانات', is_admin: admin, modules, workspaces: workspaces.filter(w => admin || w.member_ids.includes(2)) });
+    if (path === '/api/cms/me') return ok({ id: admin ? 1 : 2, name: admin ? 'مديرة المنصة' : 'مدخل البيانات', is_admin: admin, modules, team_modules, workspaces: workspaces.filter(w => admin || w.member_ids.includes(2)) });
+    if (path === '/api/cms/main-workspace' && admin && method==='POST') {
+      const home={id:100,name:'لوحتي',active:true,modules:Object.keys(modules),team_type:'admin',member_ids:[]};
+      if(!workspaces.some(w=>w.id===home.id))workspaces.push(home);
+      return ok(home);
+    }
     if (path === '/api/cms/staff') {
       if (!admin) return ok({ detail: 'غير مسموح' }, 403);
       if (method === 'POST') { const row = { id: 2, name: body.full_name, username: body.username, email: body.email, team_type: body.team_type, active: true }; staff.push(row); if (body.create_workspace) workspaces.push({id:workspaces.length+1,name:body.full_name,team_type:body.team_type,modules:body.modules,member_ids:[2],can_publish:false,active:true,version:1}); return ok(row, 201); }

@@ -1,6 +1,6 @@
 export const types = {
-  film:'الفيلم', worksheet:'ورقة العمل', quiz:'الاختبار',
-  activity:'النشاط', game:'اللعبة', story_video:'القصة',
+  film:'فيديو', worksheet:'ورقة عمل', class_activity:'نشاط صفي', quiz:'بنك الاختبارات',
+  activity:'نشاط', game:'لعبة', story_video:'قصة',
 };
 export function lessonItems(resources) {
   return Object.keys(types).flatMap(activity => {

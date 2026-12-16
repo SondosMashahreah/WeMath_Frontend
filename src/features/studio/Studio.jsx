@@ -9,7 +9,7 @@ import PublishedItem from '../student/presentation/activity/PublishedItem.jsx';
 import { Status } from './Tasks.jsx';
 import './studio.css';
 
-const kinds={worksheet:'ورقة عمل',quiz:'اختبار',game:'لعبة أو مختبر',activity:'نشاط',film:'فيلم',story_video:'قصة'};
+const kinds={class_activity:'نشاط صفي',worksheet:'ورقة عمل',quiz:'اختبار',game:'لعبة أو مختبر',activity:'نشاط',film:'فيديو',story_video:'قصة'};
 const tools=[['curriculum','المنهاج'],['plans','تحضيراتي'],['assessments','اختباراتي'],['games','ألعابي'],['resources','مكتبتي'],['workshops','الورشات'],['menu','الخلايا'],['account','حسابي والخروج']];
 
 function Overview({rooms,run}) {

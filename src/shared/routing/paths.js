@@ -1,7 +1,7 @@
 // Pure URL contracts. No React, network or user credentials.
 const segment = value => encodeURIComponent(String(value));
 export const HOME_PATHS = Object.freeze({ students: "/student", parents: "/parent", teachers: "/teachers", workshops: "/workshops", competitions: "/competitions", initiatives: "/initiatives", assistant: "/assistant" });
-export const ACTIVITY_IDS = Object.freeze(["quiz", "worksheet", "film", "activity", "game", "story_video"]);
+export const ACTIVITY_IDS = Object.freeze(["quiz", "worksheet", "class_activity", "film", "activity", "game", "story_video"]);
 export function studentPath({ semester, unit, lesson, activity } = {}, base = "/student") {
   let path = base;
   if (semester) path += `/books/${segment(semester)}`;

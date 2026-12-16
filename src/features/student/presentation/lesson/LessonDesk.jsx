@@ -9,7 +9,7 @@ import ActivityWorkspace from '../activity/ActivityWorkspace.jsx';
 import { lessonItems, lessonProgress, types } from './model.js';
 import './desk.css';
 
-const icons = {film:FiFilm, worksheet:FiFileText, quiz:FiEdit3, activity:FiActivity, game:FiPlayCircle, story_video:FiHeadphones};
+const icons = {film:FiFilm, worksheet:FiFileText, class_activity:FiLayers, quiz:FiEdit3, activity:FiActivity, game:FiPlayCircle, story_video:FiHeadphones};
 
 function Header({name,state,title}) {
   const {data}=useRemote('/api/insights/student');
@@ -76,7 +76,7 @@ function Desk({lesson,state,activity,name,onVideoPlay,onComplete,saving}) {
   },[]);
   const refresh=()=>{if(dashboard.data)setLastStats(dashboard.data);dashboard.reload();};
   const savedSlots=location.state?.lessonSlots;
-  const slots=Array.isArray(savedSlots) && savedSlots.length===5 &&
+  const slots=Array.isArray(savedSlots) && savedSlots.length===Object.keys(types).length-1 &&
     Object.keys(types).every(id=>id===active || savedSlots.includes(id))
     ? savedSlots : Object.keys(types).filter(id=>id!==active);
   function focusItem(){

@@ -93,17 +93,17 @@ try{
       return fallback(url,opts);
     };
     await boot(base,'student-token');
-    assert($('.ld-panel video'));assert.equal($$('.ld-cell').length,5);
-    await click(button('ورقة العمل'));await click($('.ld-panel input'));
-    await click(button('القصة'));assert($('.activity-error'));assert($('.ld-panel input').checked);
-    await click(button('القصة'));assert(text().includes('محتوى القصة'));
-    assert.equal(button('ورقة العمل').style.getPropertyValue('--fill'),'50%');
+    assert($('.ld-panel video'));assert.equal($$('.ld-cell').length,6);
+    await click(button('ورقة عمل'));await click($('.ld-panel input'));
+    await click(button('قصة'));assert($('.activity-error'));assert($('.ld-panel input').checked);
+    await click(button('قصة'));assert(text().includes('محتوى القصة'));
+    assert.equal(button('ورقة عمل').style.getPropertyValue('--fill'),'50%');
     assert.equal($('.ld-bar').style.getPropertyValue('--fill'),'16%');
-    await click(button('ورقة العمل'));assert($('.ld-panel input').checked);
+    await click(button('ورقة عمل'));assert($('.ld-panel input').checked);
     await click(button('أنهيت النشاط — احفظ إنجازي'));
     assert.equal($('.ld-bar').style.getPropertyValue('--fill'),'33%');
     await click($('.ld-bar'));assert($('.ld-panel video'));
-    assert.equal(button('ورقة العمل').dataset.done,'true');
+    assert.equal(button('ورقة عمل').dataset.done,'true');
     assert.equal(rows.size,3);
     console.log('PASS: inline video, failed switch, resume, swaps, published denominator, completion');
   } else
@@ -156,7 +156,7 @@ try{
   assert($('#sd-achievements').textContent.includes('٢ / ٣'));
   await click($('.sd-unit details a'));
   assert.equal(url(),'/student/books/book1/units/unit1/lessons/lesson1-1');
-  assert.equal($$('.ld-cell').length,5);assert.equal($$('.ld-stats>div').length,4);
+  assert.equal($$('.ld-cell').length,6);assert.equal($$('.ld-stats>div').length,4);
   await click($('.ld-foot button'));
   assert(api.calls.some(c=>c.method==='PUT' && c.body?.activity==='completed'));
   await click(button('متابعة'));
@@ -166,10 +166,11 @@ try{
   assert.equal($('a.student-cell').href,'https://example.org/book1.pdf');
   await click(label('وحدة الأعداد'));await click(label('درس 1-1'));
   const lesson='/student/books/book1/units/unit1/lessons/lesson1-1';assert.equal(url(),lesson);
-  await click(button('ورقة العمل'));assert.equal(url(),`${lesson}/activities/worksheet`);assert(text().includes('مورد تجريبي'));
+  await click(button('نشاط صفي'));assert.equal(url(),`${lesson}/activities/class_activity`);await history(-1);
+  await click(button('ورقة عمل'));assert.equal(url(),`${lesson}/activities/worksheet`);assert(text().includes('مورد تجريبي'));
   await history(-1);assert.equal(url(),lesson);assert(!$('dialog'));
   await history(1);assert.equal(url(),`${lesson}/activities/worksheet`);assert($('.lesson-desk'));assert(!$('dialog'));
-  await click(button('اللعبة'));assert.equal(url(),`${lesson}/activities/game`);assert(text().includes('المحتوى المعتمد قادم'));assert(!api.calls.some(call=>call.path==='/api/learning/activities/start'));
+  await click(button('لعبة'));assert.equal(url(),`${lesson}/activities/game`);assert(text().includes('المحتوى المعتمد قادم'));assert(!api.calls.some(call=>call.path==='/api/learning/activities/start'));
   await click($('.ld-foot a'));assert.equal(url(),'/student/books/book1/units/unit1');
   await go('/');assert.equal($('.bee-canvas'),canvas);assert.equal($('.bee-experience').dataset.menu,'open');
   let external;window.open=(...args)=>{external=args;};await click($('[data-cell="steam"]'));assert.deepEqual(external,['https://steam.ps/','_blank','noopener,noreferrer']);assert.equal(url(),'/');
@@ -222,12 +223,18 @@ try{
   await click(button('نقل إلى الأرشيف'));assert.equal(url(),'/teachers/plans?archived=1');
   await go('/teachers/plans/1');await click(button('استعادة من الأرشيف'));assert.equal(url(),'/teachers/plans');
   await go('/teachers/resources/activities/teacher_resources-7');assert(text().includes('مادة teacher_resources 7'));assert($('.content-workspace'));assert(!$('dialog'));assert(api.calls.some(call=>call.path.endsWith('/teachers/library/teacher_resources-7')&&call.token==='teacher-token'));
-  await go('/teachers/curriculum/grades/1/books/book1/units/unit1/lessons/lesson1-1');assert($('.content-workspace'));assert(!$('dialog'));await click(button('أنشئ اختبارًا'));assert(url().startsWith('/teachers/assessments/new?'));assert.equal($$('dialog select')[2].value,'lesson1-1');
+  await go('/teachers/curriculum/grades/1/books/book1/units/unit1/lessons/lesson1-1');assert($('.content-workspace'));assert(!$('dialog'));assert(text().includes('ورقة المعلم'));
+  await click(button('نشاط صفي (1)'));assert(text().includes('نشاط المجموعة'));assert(!text().includes('ورقة المعلم'));
+  await click(button('ورقة عمل (1)'));assert(text().includes('ورقة المعلم'));
+  await click(button('أنشئ اختبارًا'));assert(url().startsWith('/teachers/assessments/new?'));assert.equal($$('dialog select')[2].value,'lesson1-1');
   await go('/teachers/plans/new');await fill($('dialog input'),'لا تبق بعد الخروج');await go('/teachers/account');await click(button('تسجيل خروج المعلّم'));
   assert.equal(url(),'/');assert.equal(sessionStorage.getItem('wemath.session.v1'),'parent-token');
   await go('/teachers/plans/new');assert(url().startsWith('/teachers/login'));
   await fill($('[name="username"]'),'teacher.one');await fill($('[name="password"]'),'TeacherPassword123!');await submit();assert.equal(url(),'/teachers/plans/new');assert.equal($('dialog input').value,'');
   checks.push('Teacher drafts, version conflict, save/edit/archive/restore, direct private details, lesson prefill and isolated logout');
+  if(process.argv.includes('--lesson-roles')) {
+    console.log('PASS: student and teacher worksheets, class activities and lesson navigation');
+  } else {
   await boot('/workshops/scientific');await click(label('التالي'));assert.equal(url(),'/workshops/scientific?page=2');
   await click(label('مادة workshops 7'));assert.equal(url(),'/workshops/scientific/workshops-7?page=2');await click(label('إغلاق'));assert.equal(url(),'/workshops/scientific?page=2');
   await click(label('بحث'));await fill($('[name="q"]'),'7');await submit();assert.equal(new URLSearchParams(window.location.search).get('q'),'7');
@@ -239,6 +246,7 @@ try{
   checks.push('Public search/page/archive/calendar/detail URLs, PARP external handoff and assistant history');
   assert(api.calls.filter(call=>/^\/api\/(curriculum|platform\/(entries|assistant))/.test(call.path)).every(call=>!call.token));
   console.log(JSON.stringify({passed:true,checks,limitation:'DOM integration uses mocked HTTP and GPU, not a native-browser visual review.'},null,2));
+  }
   }
   }
 }finally{

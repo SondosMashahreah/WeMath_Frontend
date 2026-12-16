@@ -11,6 +11,7 @@ import {
 const LESSON_RESOURCE_ICONS = {
   "@quiz": FaQuestionCircle,
   "@worksheet": FaFileAlt,
+  "@class_activity": FaPuzzlePiece,
   "@film": FaFilm,
   "@activity": FaPuzzlePiece,
   "@game": FaGamepad,

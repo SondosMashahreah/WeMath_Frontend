@@ -43,9 +43,13 @@ export function installRoutingAPI({ studentProfile = student, catalog = books } 
     if (/^\/api\/parents\/children\/\d+\/password$/.test(path)) return ok({ ok: true });
     if (/^\/api\/parents\/children\/\d+\/progress$/.test(path)) return ok({ visited: 0, completed: 0, lessons: [] });
     if (/^\/api\/parents\/children\/\d+\/results$/.test(path)) return ok({ results: [] });
+    if (path === '/api/platform/teachers/lessons/lesson1-1/resources') return ok({resources:[
+      {id:'worksheet',label:'ورقة عمل',items:[{content_id:41,title:'ورقة المعلم'}]},
+      {id:'class_activity',label:'نشاط صفي',items:[{content_id:42,title:'نشاط المجموعة'}]}
+    ]});
     if (/\/lessons\//.test(path)) {
       if (method === 'PUT') return ok({ status: body.activity === 'completed' ? 'completed' : 'in_progress' });
-      return ok({ book: books[0], resources: ['quiz', 'worksheet', 'film', 'activity', 'game', 'story_video'].map(id => ({ id, label: id, demo: true, text: 'مورد تجريبي', url: ['film', 'story_video'].includes(id) ? 'https://example.org/video.mp4' : null })) });
+      return ok({ book: books[0], resources: ['quiz', 'worksheet', 'class_activity', 'film', 'activity', 'game', 'story_video'].map(id => ({ id, label: id, demo: true, text: 'مورد تجريبي', url: ['film', 'story_video'].includes(id) ? 'https://example.org/video.mp4' : null })) });
     }
     if(path.startsWith('/api/studio/')){
       const room={id:9,name:'شعبة الجبر',teacher:'معلم الرياضيات',grade:1,students:1,waiting:0,tasks:1,book:'الجبر',book_id:'book1'};

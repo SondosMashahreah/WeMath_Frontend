@@ -30,7 +30,7 @@
 .ld-crumb a:hover,.ld-user a:hover {color:#ad4800}
 .ld-grid {display:grid;grid-template-columns:clamp(142px,13.4vw,190px) minmax(0,1fr);padding-bottom:36px}
 .ld-column {min-width:0}
-.ld-hive {position:relative;aspect-ratio:1/1.49;width:100%;align-self:start}
+.ld-hive {position:relative;aspect-ratio:1/1.75;width:100%;align-self:start}
 .ld-cell,.ld-bar {position:relative;isolation:isolate;display:flex;align-items:center;border:0;background:var(--accent);font:inherit;font-weight:bold;color:#602c0a}
 .ld-cell,.ld-cell::before,.ld-cell::after,.ld-bar,.ld-bar::before,.ld-bar::after {clip-path:var(--hex)}
 .ld-cell::before,.ld-cell::after,.ld-bar::before,.ld-bar::after {content:"";position:absolute;inset:3px;z-index:-1;background:var(--paper)}
@@ -40,10 +40,12 @@
 .ld-cell:nth-child(odd){right:0}
 .ld-cell:nth-child(even){left:0}
 .ld-cell:nth-child(1){top:0}
-.ld-cell:nth-child(2){top:17%}
-.ld-cell:nth-child(3){top:34%}
-.ld-cell:nth-child(4){top:51%}
-.ld-cell:nth-child(5){top:68%}
+.ld-cell:nth-child(2){top:14.4%}
+.ld-cell:nth-child(3){top:28.8%}
+.ld-cell:nth-child(4){top:43.2%}
+.ld-cell:nth-child(5){top:57.6%}
+.ld-cell:nth-child(6){top:72%}
+.ld-cell span {max-width:82%;text-align:center}
 .ld-cell[data-empty=true]{background:#c8a88a;color:#745c48}
 .ld-cell[data-done=true] svg {stroke-width:3;color:#ad4900}
 .ld-cell:hover,.ld-cell:focus-visible {transform:scale(1.06);background:#853b08}
@@ -100,7 +102,7 @@
  .ld-stats strong {font-size:18px}
  .ld-stats svg {position:static;font-size:16px}
  .ld-hive {aspect-ratio:auto;display:flex;justify-content:center;gap:2px}
- .ld-hive .ld-cell {position:relative;inset:auto;width:min(19%,83px);font-size:13px}
+ .ld-hive .ld-cell {position:relative;inset:auto;width:min(16%,83px);font-size:13px}
  .ld-cell svg {font-size:17px}
  .ld-cell::before,.ld-cell::after {inset:2px}
  .ld-bar {min-height:50px;padding:6px 8%;font-size:18px;gap:5px;--hex:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)}
@@ -118,3 +120,4 @@
  .ld-user a {padding-right:8px}
 }
 @media(prefers-reduced-motion:reduce){.ld-cell,.ld-cell::after,.ld-bar::after{transition:none}}
+@media(max-width:540px){.ld-hive{flex-wrap:wrap}.ld-hive .ld-cell{width:28%;max-width:86px}}

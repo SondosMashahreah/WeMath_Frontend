@@ -6,7 +6,7 @@ import { useRemote } from '../../../../shared/api/useRemote.js';
 import { easternDigits } from '../../../../shared/i18n/easternDigits.js';
 import ContentWorkspace from '../../../../shared/presentation/ContentWorkspace.jsx';
 import './dashboard.css';
-const labels={game:'مختبر ولعبة',quiz:'اختبار تدريبي',worksheet:'ورقة عمل',film:'فيلم تعليمي',story_video:'قصة',activity:'نشاط'};
+const labels={game:'مختبر ولعبة',quiz:'اختبار تدريبي',class_activity:'نشاط صفي',worksheet:'ورقة عمل',film:'فيديو',story_video:'قصة',activity:'نشاط'};
 function activityLink(row){return `/student/books/${encodeURIComponent(row.book_id)}/units/${encodeURIComponent(row.unit_id)}/lessons/${encodeURIComponent(row.lesson_id)}/activities/${encodeURIComponent(row.activity)}?resource=${encodeURIComponent(row.resource_key)}`;}
 function date(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('ar-PS-u-nu-arab',{dateStyle:'medium',timeZone:'Asia/Jerusalem'}).format(d);}
 function Card({row,completed=false}){return <article className="sd-resource"><span className="sd-tag">{labels[row.activity]||'نشاط'}</span><h3>{row.title}</h3><p>{row.lesson_title}</p>{row.status==='updated'&&<p>حدّث المعلم المادة؛ ستبدأ محاولة على النسخة الجديدة.</p>}{completed&&<><small>{date(row.updated_at)}</small>{row.result?.kind==='practice'&&<p>نتيجة تدريبية: {easternDigits(row.result.score)} / {easternDigits(row.result.max_score)}</p>}</>}<Link to={activityLink(row)}>{completed?'فتح النشاط':row.status==='new'?'ابدأ النشاط':'تابع من حيث توقفت'} ←</Link></article>;}

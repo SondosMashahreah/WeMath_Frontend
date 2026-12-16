@@ -1,6 +1,6 @@
 import HexDialog from "../../account/presentation/HexDialog.jsx";
 import { useRemote } from "../../../shared/api/useRemote.js";
-const activities = { opened: "فتح الدرس", book: "فتح الكتاب", worksheet: "ورقة عمل إلكترونية", film: "فلم", activity: "نشاط", game: "لعبة", story_video: "قصة مروية أو فيديو", completed: "أنجز الدرس" };
+const activities = { opened: "فتح الدرس", book: "فتح الكتاب", class_activity:'نشاط صفي',worksheet: "ورقة عمل إلكترونية", film: "فلم", activity: "نشاط", game: "لعبة", story_video: "قصة مروية أو فيديو", completed: "أنجز الدرس" };
 const formatDate = value => new Intl.DateTimeFormat("ar-PS", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 export default function ProgressDialog({ path, name, onClose }) {
   const { data, error, loading, reload } = useRemote(path);

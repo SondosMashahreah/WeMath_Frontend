@@ -35,12 +35,13 @@ export function presentJourney(state, curriculum) {
   if (selectedLesson) return {
     key: `lesson-${selectedLesson.id}`, title: selectedLesson.label, centerLines: [selectedLesson.label], hint: "اختر مورد الدرس", breadcrumbs,
     items: [
-      ["quiz", "اختبار إلكتروني"],
-      ["worksheet", "أوراق عمل إلكترونية"],
-      ["film", "فلم"],
-      ["activity", "أنشطة"],
-      ["game", "ألعاب"],
-      ["story_video", "القصة المروية أو الفيديو"],
+      ["quiz", "بنك الاختبارات"],
+      ["worksheet", "ورقة عمل"],
+      ["class_activity", "نشاط صفي"],
+      ["film", "فيديو"],
+      ["activity", "نشاط"],
+      ["game", "لعبة"],
+      ["story_video", "قصة"],
     ].map(([id, label]) => ({ id: `@${id}`, label, lines: [label], kind: "resource" })),
   };
   return {

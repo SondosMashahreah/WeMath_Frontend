@@ -5,7 +5,7 @@ import { easternDigits } from '../../../../shared/i18n/easternDigits.js';
 import { useActivitySession } from './useActivitySession.js';
 import PublishedItem from './PublishedItem.jsx';
 import './activity.css';
-const GOALS={quiz:'اختبر فهمك، ثم راجع تفسير إجاباتك.',worksheet:'طبّق الفكرة خطوة بخطوة وسجّل إجاباتك.',film:'شاهد الشرح وحدد الفكرة الرياضية الأساسية.',story_video:'اربط أحداث القصة بالفكرة الرياضية.',activity:'نفّذ التعليمات ولاحظ أثر خطواتك.',game:'جرّب وغيّر ولاحظ العلاقة بين الكميات والأشكال.'};
+const GOALS={quiz:'اختبر فهمك، ثم راجع تفسير إجاباتك.',class_activity:'نفّذ خطوات النشاط مع زملائك وناقشوا النتائج.',worksheet:'طبّق الفكرة خطوة بخطوة وسجّل إجاباتك.',film:'شاهد الشرح وحدد الفكرة الرياضية الأساسية.',story_video:'اربط أحداث القصة بالفكرة الرياضية.',activity:'نفّذ التعليمات ولاحظ أثر خطواتك.',game:'جرّب وغيّر ولاحظ العلاقة بين الكميات والأشكال.'};
 function ActivityBody({item,activity,tracking,readOnly,onNext,onBack,hasNext,onVideoPlay,inline}){
   const [stage,setStage]=useCheckpointState('workspace.stage',0),[shown,setShown]=useCheckpointState('workspace.hints',0),[ready]=useCheckpointState('workspace.ready',false),[restartError,setRestartError]=useState('');
   const row=tracking.session.row,metadata=item.game||item,hints=(metadata.hints||[]).filter(Boolean),goal=metadata.learning_goal||GOALS[activity],completed=row?.status==='completed';

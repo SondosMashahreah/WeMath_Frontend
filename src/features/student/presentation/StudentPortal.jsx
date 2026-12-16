@@ -79,7 +79,7 @@ function pick(id) {
   }
 
   const resource = id.slice(1);
-  if (["quiz", "worksheet", "film", "activity", "game", "story_video"].includes(resource)) {
+  if (["quiz", "worksheet", "class_activity", "film", "activity", "game", "story_video"].includes(resource)) {
     return go(studentPath({ ...state, activity: resource }, basePath));
   }
 }

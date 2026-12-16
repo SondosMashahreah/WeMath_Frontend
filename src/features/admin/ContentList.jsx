@@ -1,4 +1,4 @@
-const symbols = {quiz:'▤', worksheet:'▧', film:'▷', activity:'✧', game:'◇', story_video:'▻', workshops:'◷', competitions:'♜', initiatives:'✦'};
+const symbols = {quiz:'▤', plan:'▣',class_activity:'✎',worksheet:'▧', film:'▷', activity:'✧', game:'◇', story_video:'▻', workshops:'◷', competitions:'♜', initiatives:'✦'};
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { cmsRequest, download } from './api.js';

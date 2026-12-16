@@ -63,6 +63,46 @@ try {
   assert.equal(bankQuestion.prompt, '$2>1$');
   await act(async () => root.render(h(App, { key: 'no-bank', bankAllowed: false })));
   assert(!button('توليد نسخ بالأرقام')); assert(!button('إضافة من البنك'));
+  async function drop(source,target) {
+    const dataTransfer={setData(){}};
+    for(const [element,type] of [[source,'dragstart'],[target,'dragover'],[target,'drop'],[source,'dragend']]) {
+      const event=new Event(type,{bubbles:true,cancelable:true});
+      Object.defineProperty(event,'dataTransfer',{value:dataTransfer});
+      await act(async()=>element.dispatchEvent(event));
+    }
+  }
+  await drop(button('صح أو خطأ'),document.querySelector('.wm-blank'));
+  assert.equal(latest[0].type,'true_false');
+  await fill(input('نص السؤال'),'احسب ');
+  await click(document.querySelector('[aria-label="رياضيات · نص السؤال"]'));
+  await click(document.querySelector('.wm-layouts button'));
+  await fill(input('البسط'),'٣');await fill(input('المقام'),'٤');
+  assert(document.querySelector('.wm-formula-live .mfrac'));
+  await click(button('إدراج المعادلة'));
+  assert.equal(latest[0].prompt,'احسب $\\frac{3}{4}$');
+  input('نص السؤال').setSelectionRange(9,9);
+  await click(document.querySelector('[aria-label="رياضيات · نص السؤال"]'));
+  assert.equal(document.querySelector('[aria-label="المعادلة"]').value,'\\frac{3}{4}');
+  await click(button('مسح'));
+  await click(button('عربي'));await click(button('س'));await click(button('أساسيات'));await click(button('²'));
+  assert(document.querySelector('.wm-formula-live .katex'));
+  await click(document.querySelector('[aria-label="إغلاق لوحة الرياضيات"]'));
+  assert.equal(latest[0].prompt,'احسب $\\frac{3}{4}$');
+  await drop(button('اختيار من متعدد'),document.querySelector('[data-gap="0"]'));
+  assert.equal(latest[0].type,'mcq');
+  await drop(document.querySelector('.wm-grip'),document.querySelector('[data-gap="2"]'));
+  assert.equal(latest[0].type,'true_false');
+  assert.equal(latest[1].type,'mcq');
+  await click(document.querySelector('[aria-label="رياضيات · الخيار 1"]'));
+  await click(document.querySelectorAll('.wm-layouts button')[1]);
+  await fill(input('تحت الجذر'),'16');
+  await click(button('إدراج المعادلة'));
+  assert.equal(latest[1].options[0],'$\\sqrt{16}$');
+  await click(button('حذف السؤال'));assert.equal(latest.length,1);
+  await click(button('تراجع عن الحذف'));assert.equal(latest.length,2);
+  await click(input('معاينة نسخة الطالب'));
+  assert(!document.querySelector('.wm-grip'));assert.equal(document.querySelectorAll('.exam-preview').length,2);
+  console.log('PASS: worksheet drops, reordering, Arabic fraction, radical in options, undo and student preview.');
   await act(async () => root.render(h(MathText, null, '$\\href{javascript:alert(1)}{X}$ <script>alert(1)</script>')));
   assert(!document.querySelector('a')); assert(!document.querySelector('script'));
   console.log('PASS: true/false, image + math preview, hidden answers, points, question/exam bank saves, constrained generation request, error handling, bank copy and scoped UI. Real React/DOM; HTTP mocked.');

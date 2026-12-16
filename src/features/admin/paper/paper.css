@@ -1,0 +1,69 @@
+.wm-paper {display:grid;gap:16px;min-width:0;container-type:inline-size;color:#3b3027}
+.wm-paper button {touch-action:manipulation}
+.wm-paper :is(button,input,textarea,select):focus-visible {outline:3px solid #cf610f;outline-offset:2px}
+.wm-toolbar,.wm-block-title,.wm-keyboard header,.wm-keyboard footer,.wm-palettes {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wm-toolbar,.wm-keyboard header {justify-content:space-between}
+.wm-worktable {display:grid;align-items:start;grid-template-columns:180px minmax(0,1fr);gap:18px;padding:20px;background:#f5f1eb;border:1px solid #ece4db;border-radius:16px}
+.wm-worktable[data-preview=true] {grid-template-columns:minmax(0,1fr)}
+.wm-tools {position:sticky;top:16px;display:grid;gap:10px}
+.wm-tools small {color:#685a50;line-height:1.6}
+.cms-root .wm-tools button {display:flex;align-items:center;gap:8px;cursor:grab;font-weight:600;padding:13px 10px}
+.wm-tools svg,.wm-blank svg {color:#c55812;font-size:21px}
+.wm-sheet {width:100%;max-width:850px;min-height:620px;min-width:0;margin:auto;padding:clamp(16px,3cqi,42px);background:white;border:1px solid #e9e2db;box-shadow:0 6px 22px #68300f0d;border-radius:5px;overflow-wrap:anywhere}
+.wm-sheet>header {display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid #f08a41;padding-bottom:10px;margin-bottom:18px}
+.wm-sheet>header small {color:#a44200;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.wm-sheet>header h2 {margin:0}
+.wm-blank {min-height:280px;border:2px dashed #edceae;border-radius:14px;margin:22px auto 0;display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:center;color:#855336;text-align:center}
+.wm-blank svg {font-size:36px}
+.wm-blank span {font-size:13px}
+.wm-drop {position:relative;min-height:24px;border-radius:7px;color:#7f3409;text-align:center}
+.wm-drop[data-over=true],.wm-blank[data-over=true] {background:#ffebd3;outline:2px dashed #ed812f}
+.wm-block {min-width:0;border-top:1px solid #eee4d9;padding:12px 0}
+.wm-block[data-editing=true] {border-color:#dc752f}
+.wm-block-title strong {margin-inline-end:auto}
+.cms-root .wm-block-title button {padding:6px 12px}
+.wm-block-title .wm-grip {cursor:grab;display:grid;place-items:center;min-height:36px;color:#994707}
+.wm-fields,.wm-extra[open] {display:grid;gap:14px;min-width:0;margin:15px 0}
+.wm-extra summary,.wm-photo summary {cursor:pointer;color:#843e13;font-weight:bold}
+.wm-options,.wm-question-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wm-question-meta {grid-template-columns:minmax(0,1fr) 92px}
+.wm-photo .wm-options {margin-top:10px}
+.wm-math-field {min-width:0;position:relative}
+.cms-root .wm-math-field>button {position:absolute;top:36px;left:6px;padding:3px 10px;background:#fff0de;color:#9e4309;border-color:#f4d7be;font:bold italic 19px Georgia,serif;min-height:34px}
+.cms-root .wm-math-field>label :is(input,textarea) {padding-left:56px;min-height:48px;line-height:1.65;resize:vertical}
+.wm-block .exam-preview {padding:12px 0 0;border:none;line-height:1.9}
+.wm-block[data-editing=true] .exam-preview {background:#fffbf5;padding:16px}
+.wm-keyboard {width:min(660px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:20px;border:1px solid #efd9bd;border-radius:19px;color:#382715;background:#fffdf9;box-shadow:0 15px 70px #2d1f1436}
+.wm-keyboard::backdrop {background:#301b114f;backdrop-filter:blur(3px)}
+.wm-keyboard header {font-size:19px}
+.wm-formula-live {display:grid;place-items:center;grid-template-columns:minmax(0,1fr);min-height:83px;font-size:19px;padding:12px;margin:12px 0;background:#fff1df;border-radius:12px;overflow:auto}
+.wm-formula-live .exam-math-text {max-width:100%}
+.wm-keyboard>input {font:16px monospace}
+.wm-layouts,.wm-slots,.wm-math-keys {display:grid;gap:7px;margin:14px 0}
+.wm-layouts {grid-template-columns:repeat(5,minmax(0,1fr))}
+.cms-root .wm-layouts button {display:grid;place-items:center;font-size:12px;padding:6px 1px}
+.wm-layouts b {font:italic 22px Georgia,serif;color:#a7470e}
+.wm-slots {grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.cms-root .wm-palettes button {padding:6px 10px}
+.wm-math-keys {grid-template-columns:repeat(6,minmax(0,1fr))}
+.cms-root .wm-math-keys button {font-size:19px;line-height:1.3;padding:8px 2px;min-height:42px}
+@container (max-width:740px) {
+  .wm-worktable {grid-template-columns:minmax(0,1fr);padding:8px}
+  .wm-tools {position:static;display:flex;align-items:center;flex-wrap:wrap}
+  .wm-tools small:last-of-type {flex-basis:100%}
+  .cms-root .wm-tools button {padding:9px}
+  .wm-sheet {padding:12px;min-height:450px}
+}
+@container (max-width:480px) {
+  .wm-options {grid-template-columns:minmax(0,1fr)}
+  .cms-root .wm-block-title button {padding:5px 8px}
+  .wm-block-title {gap:4px}
+}
+@media(max-width:550px){
+  .wm-keyboard {padding:10px}
+  .wm-palettes {gap:4px}
+  .cms-root .wm-palettes button {padding:5px 8px;font-size:13px}
+  .wm-layouts,.wm-math-keys {gap:4px}
+}
+
+.wm-inline-preview {background:#fffbf6;padding:8px 12px;border-radius:8px;line-height:1.8;overflow-wrap:anywhere}

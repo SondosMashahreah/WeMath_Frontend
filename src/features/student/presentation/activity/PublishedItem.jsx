@@ -9,7 +9,7 @@ export default function PublishedItem({ item, media, onVideoPlay }) {
   const [answers, setAnswers] = useCheckpointState('answers',{}), [checked, setChecked] = useCheckpointState('checked',false);
   const store = useCheckpointStore();
   const url = safeExternalUrl(item.url);
-  return <article className="cms-published-resource"><h3>{item.title}</h3><p style={{ whiteSpace: 'pre-wrap' }}>{item.text}</p>
+  return <article className="cms-published-resource"><h3>{item.title}</h3><p style={{ whiteSpace: 'pre-wrap' }}><MathText>{item.text || ''}</MathText></p>
     {url && <a href={url} target="_blank" rel="noopener noreferrer">فتح المورد ↗</a>}
     {media && url && <TrackedVideo checkpointKey="source" src={url} onPlay={onVideoPlay} />}
     {(item.attachments || []).map((link, i) => safeExternalUrl(link) && <p key={i}><a href={safeExternalUrl(link)} target="_blank" rel="noopener noreferrer">المرفق {i + 1} ↗</a></p>)}

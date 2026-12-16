@@ -1,20 +1,163 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { FiCheckCircle, FiList, FiMove, FiPlus } from 'react-icons/fi';
 import { emptyQuestion } from './examPresets.js';
 import MathGenerator from './MathGenerator.jsx';
 import BankSave from './BankSave.jsx';
 import { BankBrowser } from './ExamBank.jsx';
 import QuestionPreview from '../../shared/exams/QuestionPreview.jsx';
-export default function ExamBuilder({ questions, onChange, workspaceId, bankAllowed, title, instructions }) {
-  const [tab, setTab] = useState('manual'), [template, setTemplate] = useState(null), [save, setSave] = useState(null), [message, setMessage] = useState(''), [preview, setPreview] = useState(false);
-  function add(items) {
-    if (questions.length + items.length > 30) { setMessage('الحد الأقصى 30 سؤالًا. احذف بعض الأسئلة أولًا.'); return; }
-    onChange([...questions, ...structuredClone(items)]); setMessage(`تمت إضافة ${items.length} سؤال. احفظ المسودة للاحتفاظ بالتغييرات.`); setTab('manual');
+import MathText from '../../shared/exams/MathText.jsx';
+import MathField from './paper/MathField.jsx';
+import QuestionFields from './paper/QuestionFields.jsx';
+import './paper/paper.css';
+
+const tools=[['mcq','اختيار من متعدد',FiList],['true_false','صح أو خطأ',FiCheckCircle]];
+const mime='application/x-wemath-question';
+
+export default function ExamBuilder({questions,onChange,workspaceId,bankAllowed,title,instructions,onInstructions,worksheet}) {
+  const [tab,setTab]=useState('manual'),[template,setTemplate]=useState(null),[save,setSave]=useState(null);
+  const [message,setMessage]=useState(''),[preview,setPreview]=useState(false);
+  const [editing,setEditing]=useState(questions.length?0:-1),[over,setOver]=useState(null);
+  const [removed,setRemoved]=useState(null);
+  const sheet=useRef(null),drag=useRef(null),bankPanel=useRef(null);
+  const full=questions.length>=30;
+  function reveal(i){
+    setEditing(i);
+    window.requestAnimationFrame(()=>{
+      const section=sheet.current?.querySelector('[data-question="'+i+'"]');
+      section?.scrollIntoView?.({block:'nearest'});
+      section?.querySelector('textarea')?.focus({preventScroll:true});
+    });
   }
-  const update = (index, values) => onChange(questions.map((q, i) => i === index ? { ...q, ...values } : q));
-  function move(i, delta) { const next = [...questions]; [next[i], next[i + delta]] = [next[i + delta], next[i]]; onChange(next); }
-  function choose(row) {
-    if (row.kind === 'template') { setTemplate({ id: row.id, payload: row.payload }); setTab('generator'); }
-    else add(row.kind === 'exam' ? row.payload.questions : [row.payload]);
+  function add(items,at=questions.length){
+    if(questions.length+items.length>30){setMessage('الحد الأقصى ٣٠ سؤالًا.');return;}
+    const next=[...questions];
+    next.splice(at,0,...structuredClone(items));
+    onChange(next);setMessage('');setTab('manual');setRemoved(null);reveal(at);
   }
-  return <fieldset className="cms-exam-builder"><legend>استوديو الامتحانات</legend><div className="cms-row"><p>{questions.length} / 30 سؤال · مجموع العلامات: {questions.reduce((sum, q) => sum + (q.points || 1), 0)}</p><label className="cms-inline-check"><input type="checkbox" checked={preview} onChange={e => setPreview(e.target.checked)} />معاينة نسخة الطالب</label></div><p className="cms-muted">اكتب الصيغ بين علامتي $ مثل {'$\\frac{1}{2} + x^2$'}. الصور عبر رابط HTTPS مباشر. البنك يحفظ نسخًا مستقلة ولا ينشرها تلقائيًا.</p><div className="cms-actions"><button type="button" aria-pressed={tab === 'manual'} onClick={() => setTab('manual')}>تحرير الأسئلة</button>{bankAllowed && <><button type="button" aria-pressed={tab === 'generator'} onClick={() => setTab('generator')}>توليد نسخ بالأرقام</button><button type="button" aria-pressed={tab === 'bank'} onClick={() => setTab('bank')}>إضافة من البنك</button><button type="button" disabled={!questions.length} onClick={() => setSave({ kind: 'exam', title, payload: { instructions: instructions, questions: structuredClone(questions) } })}>حفظ الامتحان في البنك</button></>}</div>{message && <p role="status">{message}</p>}{save && <BankSave key={JSON.stringify(save)} workspaceId={workspaceId} kind={save.kind} defaultTitle={save.title} payload={save.payload} onClose={() => setSave(null)} />}{tab === 'generator' && <MathGenerator key={template?.id || 'new'} workspaceId={workspaceId} initialTemplate={template?.payload} onAdd={add} remaining={30 - questions.length} />}{tab === 'bank' && <><p>اختيار امتحان هنا يضيف أسئلته إلى الامتحان الحالي. لنسخ امتحان كامل مع تعليماته، افتح صفحة بنك الاختبارات.</p><BankBrowser workspaceId={workspaceId} onChoose={choose} /></>}{tab === 'manual' && <>{questions.length === 0 && <p>ابدأ بسؤال فارغ، أو ولّد مجموعة، أو أضف من البنك.</p>}{questions.map((q, i) => <section className="cms-question" key={i}><div className="cms-row"><strong>السؤال {i + 1}</strong><div className="cms-actions"><button type="button" aria-label={`رفع السؤال ${i + 1}`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button><button type="button" aria-label={`خفض السؤال ${i + 1}`} disabled={i === questions.length - 1} onClick={() => move(i, 1)}>↓</button><button type="button" disabled={questions.length >= 30} onClick={() => add([q])}>نسخ</button>{bankAllowed && <button type="button" onClick={() => setSave({ kind: 'question', title: q.prompt, payload: structuredClone(q) })}>حفظ السؤال بالبنك</button>}<button type="button" onClick={() => onChange(questions.filter((_, j) => j !== i))}>حذف السؤال</button></div></div>{!preview && <><div className="cms-grid two"><label>نوع السؤال<select value={q.type || 'mcq'} onChange={e => update(i, { type: e.target.value, options: e.target.value === 'true_false' ? ['صح', 'خطأ'] : ['', '', '', ''], correct: -1 })}><option value="mcq">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option></select></label><label>العلامة<input type="number" min={1} max={100} value={q.points ?? 1} onChange={e => update(i, { points: Number(e.target.value) })} /></label></div><label>نص السؤال<textarea maxLength={1500} value={q.prompt} onChange={e => update(i, { prompt: e.target.value })} /></label><div className="cms-grid two"><label>رابط صورة السؤال<input dir="ltr" maxLength={2000} value={q.image_url || ''} onChange={e => update(i, { image_url: e.target.value })} placeholder="https://…/image.png" /></label><label>وصف الصورة<input maxLength={300} value={q.image_alt || ''} onChange={e => update(i, { image_alt: e.target.value })} /></label></div>{q.type !== 'true_false' && <><div className="cms-grid two">{q.options.map((option, j) => <label key={j}>الخيار {j + 1}<input maxLength={500} value={option} onChange={e => update(i, { options: q.options.map((v, at) => at === j ? e.target.value : v) })} /></label>)}</div><div className="cms-actions"><button type="button" disabled={q.options.length >= 6} onClick={() => update(i, { options: [...q.options, ''] })}>إضافة خيار</button><button type="button" disabled={q.options.length <= 2} onClick={() => update(i, { options: q.options.slice(0, -1), correct: q.correct >= q.options.length - 1 ? -1 : q.correct })}>حذف آخر خيار</button></div></>}<label>الإجابة الصحيحة<select value={q.correct} onChange={e => update(i, { correct: Number(e.target.value) })}><option value={-1}>اختاري الإجابة الصحيحة</option>{q.options.map((option, j) => <option key={j} value={j}>{q.type === 'true_false' ? option : `الخيار ${j + 1}`}</option>)}</select></label><label>تفسير الإجابة<textarea maxLength={2000} value={q.explanation || ''} onChange={e => update(i, { explanation: e.target.value })} /></label></>}<QuestionPreview question={q} answers={!preview} /></section>)}<button type="button" disabled={questions.length >= 30} onClick={() => add([emptyQuestion()])}>＋ إضافة سؤال فارغ</button></>}</fieldset>;
+  function insert(kind,at){
+    const q=emptyQuestion();
+    if(kind==='true_false'){q.type=kind;q.options=['صح','خطأ'];}
+    add([q],at);
+  }
+  function move(from,to){
+    if(from===to || to<0 || to>=questions.length)return;
+    const next=[...questions];
+    next.splice(to,0,...next.splice(from,1));
+    onChange(next);setRemoved(null);
+    setEditing(editing===from?to:next.indexOf(questions[editing]));
+  }
+  function start(e,token){
+    drag.current=token;
+    e.dataTransfer.setData(mime,token);
+    e.dataTransfer.effectAllowed=token.startsWith('move:')?'move':'copy';
+  }
+  function clear(){drag.current=null;setOver(null);}
+  function insertionPoint(e) {
+    const block=e.target.closest('[data-question]');
+    if(block){
+      const rect=block.getBoundingClientRect();
+      return Number(block.dataset.question)+(e.clientY>rect.top+rect.height/2?1:0);
+    }
+    const gap=e.target.closest('[data-gap]');
+    if(gap)return Number(gap.dataset.gap);
+    if(e.target.closest('.wm-sheet>header,.wm-sheet>.wm-math-field'))return 0;
+    return questions.length;
+  }
+  function dragging(e){
+    if(!drag.current)return;
+    e.preventDefault();
+    setOver(insertionPoint(e));
+  }
+  function drop(e){
+    if(!drag.current)return;
+    e.preventDefault();
+    const token=drag.current,index=insertionPoint(e);
+    clear();
+    if(token.startsWith('move:')){
+      const from=Number(token.slice(5));
+      move(from,index>from?index-1:index);
+    }else insert(token,index);
+  }
+  function choose(row){
+    if(row.kind==='template'){setTemplate({id:row.id,payload:row.payload});setTab('generator');}
+    else add(row.kind==='exam'?row.payload.questions:[row.payload]);
+  }
+  function remove(i){
+    setRemoved({q:questions[i],i});
+    onChange(questions.filter((_,j)=>i!==j));setEditing(-1);
+  }
+  function gap(i){
+    return <div className="wm-drop" data-over={over===i} data-gap={i}>
+      {over===i && <span>أفلتي هنا</span>}
+    </div>;
+  }
+  return <section className="cms-exam-builder wm-paper" aria-label={worksheet?'ورقة العمل':'ورقة الامتحان'}>
+    <div className="wm-toolbar">
+      <strong>{questions.length} / 30 سؤال · {questions.reduce((s,q)=>s+(q.points||1),0)} علامة</strong>
+      <label className="cms-inline-check"><input type="checkbox" checked={preview} onChange={e=>{
+        setPreview(e.target.checked);setTab('manual');setSave(null);
+      }}/>معاينة نسخة الطالب</label>
+    </div>
+    {!preview && <>
+      <div className="cms-actions">
+        {bankAllowed && <>
+          <button type="button" aria-pressed={tab==='manual'} onClick={()=>setTab('manual')}>تحرير الأسئلة</button>
+          <button type="button" aria-pressed={tab==='generator'} onClick={()=>setTab('generator')}>توليد نسخ بالأرقام</button>
+          <button type="button" aria-pressed={tab==='bank'} onClick={()=>setTab('bank')}>إضافة من البنك</button>
+          <button type="button" disabled={!questions.length} onClick={()=>setSave({kind:'exam',title,payload:{instructions,questions:structuredClone(questions)}})}>حفظ الامتحان في البنك</button>
+        </>}
+      </div>
+      {message && <p role="status">{message}</p>}
+      {save && <div ref={bankPanel}><BankSave key={JSON.stringify(save)} workspaceId={workspaceId} kind={save.kind} defaultTitle={save.title} payload={save.payload} onClose={()=>setSave(null)}/></div>}
+      {tab==='generator' && <MathGenerator key={template?.id||'new'} workspaceId={workspaceId} initialTemplate={template?.payload} onAdd={items=>add(items)} remaining={30-questions.length}/>}
+      {tab==='bank' && <BankBrowser workspaceId={workspaceId} onChoose={choose}/>}
+    </>}
+    {tab==='manual' && <div className="wm-worktable" data-preview={preview} onDragEnd={clear}>
+      {!preview && <aside className="wm-tools">
+        <strong>عناصر الورقة</strong><small>اسحبي أو اضغطي للإضافة</small>
+        {tools.map(([kind,label,Icon])=>
+          <button type="button" key={kind} draggable={!full} disabled={full} onDragStart={e=>start(e,kind)} onClick={()=>insert(kind)}>
+            <Icon/>{label}
+          </button>)}
+        <small>للمعادلات اضغطي ƒx بجانب الحقل. لتعديل معادلة ضعي المؤشر داخلها.</small>
+        {removed && <button type="button" onClick={()=>add([removed.q],removed.i)}>تراجع عن الحذف</button>}
+      </aside>}
+      <article ref={sheet} className="wm-sheet" onDragOver={dragging} onDrop={drop}>
+        <header><small dir="ltr">WE MATH</small><h2>{title || (worksheet?'ورقة عمل':'امتحان')}</h2></header>
+        {!preview && onInstructions ?
+          <MathField label="التفاصيل / التعليمات" value={instructions} limit={30000} lines={2} placeholder="تعليمات للطالب (اختياري)" onChange={onInstructions}/> :
+          instructions && <p><MathText>{instructions}</MathText></p>}
+        {!questions.length && <div className="wm-blank" data-over={over===0}>
+          {preview?'لا توجد أسئلة بعد':<><FiPlus/><strong>اسحبي السؤال إلى هنا</strong><span>أو اختاري نوعه من عناصر الورقة</span></>}
+        </div>}
+        {questions.map((q,i)=><div key={i}>
+          {!preview && gap(i)}
+          <section className="wm-block" data-question={i} data-editing={!preview && editing===i}
+            >
+            <div className="wm-block-title">
+              {!preview && <button type="button" draggable onDragStart={e=>start(e,'move:'+i)}
+                className="wm-grip" aria-label={'سحب السؤال '+(i+1)}><FiMove/></button>}
+              <strong>السؤال {i+1}</strong>
+              {!preview && <>
+                <button type="button" aria-label={'رفع السؤال '+(i+1)} disabled={!i} onClick={()=>move(i,i-1)}>↑</button>
+                <button type="button" aria-label={'خفض السؤال '+(i+1)} disabled={i===questions.length-1} onClick={()=>move(i,i+1)}>↓</button>
+                <button type="button" onClick={()=>editing===i?setEditing(-1):reveal(i)}>{editing===i?'تم':'تعديل'}</button>
+              </>}
+            </div>
+            {!preview && editing===i && <div className="wm-fields">
+              <QuestionFields q={q} patch={changes=>onChange(questions.map((old,j)=>j===i?{...old,...changes}:old))}/>
+              <div className="cms-actions">
+                <button type="button" disabled={full} onClick={()=>add([q],i+1)}>نسخ</button>
+                {bankAllowed && <button type="button" onClick={()=>{setSave({kind:'question',title:q.prompt,payload:structuredClone(q)});window.requestAnimationFrame(()=>bankPanel.current?.scrollIntoView?.({block:'start'}));}}>حفظ السؤال بالبنك</button>}
+                <button type="button" onClick={()=>remove(i)}>حذف السؤال</button>
+              </div>
+            </div>}
+            <QuestionPreview question={q} answers={!preview}/>
+          </section>
+        </div>)}
+        {!preview && gap(questions.length)}
+        {!preview && <button type="button" disabled={full} onClick={()=>add([emptyQuestion()])}>＋ إضافة سؤال فارغ</button>}
+      </article>
+    </div>}
+  </section>;
 }

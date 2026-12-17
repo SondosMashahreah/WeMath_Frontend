@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
-import { parentChatScope, selectedWorksheet } from "../domain/agentContext.js";
+import { parentChatScope, selectedResource } from "../domain/agentContext.js";
 import { useWeMathAI } from "../application/useWeMathAI.js";
 import { useAlgoMood } from "../application/useAlgoMood.js";
 import { agentLabels } from "../domain/agentRole.js";
@@ -14,7 +14,7 @@ export default function RoleAlgo({ role, accountName }) {
   const { pathname, search } = useLocation();
   // A parent must not carry chat history from one child to another.
   const scope = role === "parent" ? parentChatScope(pathname) : role;
-  return <RoleAlgoPanel key={scope} role={role} contextPath={pathname} resourceKey={selectedWorksheet(pathname, search)} accountName={accountName} />;
+  return <RoleAlgoPanel key={scope} role={role} contextPath={pathname} resourceKey={selectedResource(pathname, search)} accountName={accountName} />;
 }
 
 function RoleAlgoPanel({ role, contextPath, resourceKey, accountName }) {

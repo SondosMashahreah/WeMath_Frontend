@@ -23,3 +23,14 @@ test("own-name responses remain in local UI and out of provider history", () => 
   assert.equal(ownNameReply("شو اسم صاحبي؟", "سندس"), null);
   assert.deepEqual(conversationHistory([{message:"شو اسمي",reply:"اسمك سندس.",localOnly:true}]), []);
 });
+
+import { selectedResource } from "../src/features/platform/domain/agentContext.js";
+test("resource selection supports verified lesson route shapes and game keys", () => {
+  const base = "/books/book1/units/u/lessons/l/activities/";
+  assert.equal(selectedResource("/student"+base+"game", "?resource=teacher-game-12&token=secret"), "teacher-game-12");
+  assert.equal(selectedResource("/student"+base+"film", "?resource=42"), "42");
+  assert.equal(selectedResource("/student"+base+"worksheet", "?resource=teacher-game-12"), undefined);
+  assert.equal(selectedResource("/parent/children/8/curriculum"+base+"activity", "?resource=resource"), "resource");
+  assert.equal(selectedResource("/teachers/curriculum/grades/1"+base+"plan", "?resource=12"), "12");
+  assert.equal(selectedResource("/student/activities/game", "?resource=42"), undefined);
+});

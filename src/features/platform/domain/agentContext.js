@@ -5,10 +5,18 @@ export function parentChatScope(pathname) {
   return match ? `child:${match[1]}` : "parent";
 }
 
-export function selectedWorksheet(pathname, search) {
-  if (!/^\/student\/.*\/activities\/worksheet\/?$/.test(pathname)) return undefined;
+export function selectedResource(pathname, search) {
+  const match = /^\/(?:student|parent\/children\/[1-9][0-9]*\/curriculum|teachers\/curriculum\/grades\/(?:[1-9]|1[0-2]))\/books\/[^/]+\/units\/[^/]+\/lessons\/[^/]+\/activities\/(worksheet|class_activity|activity|film|story_video|game|quiz|plan)\/?$/.exec(pathname);
+  if (!match) return undefined;
   const key = new URLSearchParams(search).get("resource");
-  return /^(?:resource|[1-9][0-9]{0,9})$/.test(key || "") ? key : undefined;
+  if (/^(?:resource|[1-9][0-9]{0,9})$/.test(key || "")) return key;
+  if (match[1] === "game" && /^teacher-game-[1-9][0-9]{0,9}$/.test(key || "")) return key;
+  return undefined;
+}
+
+// Compatibility for earlier callers/tests.
+export function selectedWorksheet(pathname, search) {
+  return /^\/student\/.*\/activities\/worksheet\/?$/.test(pathname) ? selectedResource(pathname, search) : undefined;
 }
 
 export function ownNameReply(message, accountName) {

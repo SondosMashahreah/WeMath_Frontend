@@ -1,65 +1,54 @@
-
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { detectVerdict } from "../domain/algoVerdict.js";
 import { apiRequest } from "../../../shared/api/client.js";
+import { request as teacherRequest } from "../infrastructure/client.js";
+import { agentEndpoint, conversationHistory } from "../domain/agentRole.js";
 
-export function useWeMathAI() {
+export function useWeMathAI(role = "visitor") {
   const [turns, setTurns] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const pending = useRef(null);
+
+  useEffect(() => () => pending.current?.abort(), []);
 
   async function send(message) {
-    if (!message.trim() || busy) return false;
+    const value = message.trim();
+    if (!value || pending.current) return false;
 
+    const controller = new AbortController();
+    pending.current = controller;
     setBusy(true);
     setError("");
 
-    const history = turns.flatMap(turn => [
-      {
-        role: "user",
-        content: turn.message,
-      },
-      {
-        role: "assistant",
-        content: turn.reply,
-      },
-    ]).slice(-10);
+    const endpoint = agentEndpoint(role);
+    const options = {
+      method: "POST",
+      body: { message: value, history: conversationHistory(turns) },
+      signal: controller.signal,
+    };
 
     try {
-      const result = await apiRequest(
-        "/api/ai/chat",
-        {
-          method: "POST",
-          body: {
-            message: message.trim(),
-            history,
-          },
-        }
-      );
-
-      const turn = {
-        message: message.trim(),
-        reply: result.reply,
-        verdict: detectVerdict(result.reply, result.verdict),
-      };
-
+      const result = role === "teacher"
+        ? await teacherRequest(endpoint, { ...options, teacher: true })
+        : await apiRequest(endpoint, { ...options, auth: role !== "visitor" });
+      if (controller.signal.aborted) return false;
+      if (typeof result?.reply !== "string" || !result.reply.trim()) {
+        throw new Error("لم يصل رد صالح من Algo. حاول مرة أخرى.");
+      }
+      const turn = { message: value, reply: result.reply, verdict: detectVerdict(result.reply, result.verdict) };
       setTurns(previous => [...previous, turn].slice(-5));
-
       return turn;
-
     } catch (failure) {
-      setError(failure.message);
+      if (!controller.signal.aborted) setError(failure.message);
       return false;
-
     } finally {
-      setBusy(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        if (!controller.signal.aborted) setBusy(false);
+      }
     }
   }
 
-  return {
-    turns,
-    busy,
-    error,
-    send,
-  };
+  return { turns, busy, error, send };
 }

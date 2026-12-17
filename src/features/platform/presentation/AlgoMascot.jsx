@@ -35,12 +35,12 @@ function Eye({ cx }) {
   );
 }
 
-export default function AlgoMascot({ mood = "idle", hasTurns, mascotRef, onActivate }) {
+export default function AlgoMascot({ mood = "idle", hasTurns, mascotRef, onActivate, buttonLabel = "اضغط على Algo ليقفز ويمشي", expanded }) {
   const text = (BUBBLE[mood] || BUBBLE.idle)(hasTurns);
   return (
     <aside ref={mascotRef} className="platform-ai-mascot" data-mood={mood} aria-label="شخصية Algo">
       <div className="platform-ai-mascot-bubble" aria-live="polite" key={mood}>{text}</div>
-      <button type="button" className="algo-mascot-button" onClick={onActivate} aria-label="اضغط على Algo ليقفز ويمشي">
+      <button type="button" className="algo-mascot-button" onClick={onActivate} aria-label={buttonLabel} aria-expanded={expanded}>
         <div className="algo-mascot-walker">
           <svg className="algo-mascot-art" viewBox="0 0 260 340" role="img" aria-label="روبوت Algo ثلاثي الأبعاد">
             <defs>

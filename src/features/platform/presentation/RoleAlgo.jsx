@@ -7,6 +7,7 @@ import { useAlgoMood } from "../application/useAlgoMood.js";
 import { agentLabels } from "../domain/agentRole.js";
 import AlgoMascot from "./AlgoMascot.jsx";
 import AlgoAnswer from "./AlgoAnswer.jsx";
+import StudyPlanCard from "./StudyPlanCard.jsx";
 import "./algo-mascot.css";
 import "./role-algo.css";
 
@@ -74,7 +75,7 @@ function RoleAlgoPanel({ role, contextPath, resourceKey, accountName }) {
           </div>}
           {turns.map((turn, index) => <article key={index} className="role-algo-turn">
             <p className="role-algo-user"><strong>أنت</strong>{turn.message}</p>
-            <div className="role-algo-answer"><strong>Algo</strong><AlgoAnswer text={turn.reply} /></div>
+            <div className="role-algo-answer"><strong>Algo</strong>{turn.studyPlan ? <StudyPlanCard plan={turn.studyPlan} role={role} contextPath={contextPath} onOpen={close} fallback={<AlgoAnswer text={turn.reply} />} /> : <AlgoAnswer text={turn.reply} />}</div>
           </article>)}
           {busy && <p className="role-algo-wait">Algo يفكّر…</p>}
         </div>

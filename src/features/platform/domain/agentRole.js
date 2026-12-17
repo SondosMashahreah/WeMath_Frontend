@@ -6,9 +6,9 @@ const endpoints = Object.freeze({
 });
 
 export const agentLabels = Object.freeze({
-  student: { title: "Algo • مساعد الطالب", intro: "كيف أقدر أساعدك في الرياضيات؟", suggestions: ["اشرح لي جمع الكسور", "شو تقدمي الدراسي؟", "شو لازم أراجع؟"] },
+  student: { title: "Algo • مساعد الطالب", intro: "كيف أقدر أساعدك في الرياضيات؟", suggestions: ["اشرح لي جمع الكسور", "شو تقدمي الدراسي؟", "شو لازم أراجع؟", "اعمللي خطة دراسة"] },
   teacher: { title: "Algo • مساعد المعلّم", intro: "خلّينا نجهّز أفكارًا لدروس الرياضيات.", suggestions: ["اقترح نشاطًا صفيًا عن الكسور", "ساعدني في إعداد ورقة عمل"] },
-  parent: { title: "Algo • مساعد الأهل", intro: "كيف أقدر أساعدك في متابعة تعلّم أبنائك؟", suggestions: ["شو تقدم ابني؟", "كيف أساعد طفلي في الرياضيات؟"] },
+  parent: { title: "Algo • مساعد الأهل", intro: "كيف أقدر أساعدك في متابعة تعلّم أبنائك؟", suggestions: ["شو تقدم ابني؟", "اعمللي خطة لابني", "كيف أساعد طفلي في الرياضيات؟"] },
 });
 
 export function agentEndpoint(role) {
@@ -25,5 +25,6 @@ export function conversationHistory(turns) {
 
 // Private learning replies are rendered in chat but never copied to provider history.
 export function replyTurn(message, result, verdict) {
-  return { message, reply: result.reply, verdict, localOnly: result.private_reply === true };
+  return { message, reply: result.reply, verdict, localOnly: result.private_reply === true,
+    ...(result.private_reply === true && result.study_plan ? { studyPlan: result.study_plan } : {}) };
 }

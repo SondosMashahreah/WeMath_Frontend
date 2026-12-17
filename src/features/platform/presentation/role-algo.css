@@ -39,3 +39,17 @@
 .role-algo-error { color: #a12626; }
 @media (prefers-reduced-motion: reduce) { .role-algo-launcher { animation: none !important; } }
 @media (max-height: 400px) { .role-algo-launcher { width: 58px; } .role-algo .algo-mascot-button { width: 58px; } .role-algo-panel { height: calc(100dvh - 100px); } }
+
+.algo-study-plan { display: grid; gap: 10px; font-size: 13px; line-height: 1.6; }
+.algo-plan-header, .algo-plan-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.algo-plan-header { font-weight: 800; font-size: 15px; }
+.algo-plan-duration { color: #694320; background: #ffead1; border-radius: 8px; padding: 2px 8px; white-space: nowrap; font-size: 12px; }
+.algo-plan-steps { margin: 0; list-style: none; padding: 0; display: grid; gap: 9px; counter-reset: algo-plan; }
+.algo-plan-step { counter-increment: algo-plan; background: #fff; border: 1px solid #e6d9c8; border-radius: 10px; padding: 10px; display: grid; gap: 5px; }
+.algo-plan-meta { color: #735238; font-size: 11px; font-weight: 700; }
+.algo-plan-meta > span:first-child::before { content: counter(algo-plan) ". "; }
+.algo-plan-title { font-weight: 800; color: #332316; overflow-wrap: anywhere; }
+.algo-plan-reason { color: #634b35; }
+.algo-plan-link { display: flex; justify-content: space-between; gap: 6px; text-decoration: none; color: #83400e; border: 1px solid #e0c5a5; border-radius: 7px; padding: 5px 8px; margin-top: 4px; font-weight: 700; }
+.algo-plan-link:focus-visible { outline: 2px solid #b06016; outline-offset: 2px; }
+.algo-study-plan > small { color: #715b46; font-size: 11px; }

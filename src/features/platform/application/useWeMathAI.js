@@ -3,7 +3,7 @@ import { detectVerdict } from "../domain/algoVerdict.js";
 import { apiRequest } from "../../../shared/api/client.js";
 import { request as teacherRequest } from "../infrastructure/client.js";
 import { ownNameReply } from "../domain/agentContext.js";
-import { agentEndpoint, conversationHistory } from "../domain/agentRole.js";
+import { agentEndpoint, conversationHistory, replyTurn } from "../domain/agentRole.js";
 
 export function useWeMathAI(role = "visitor") {
   const [turns, setTurns] = useState([]);
@@ -45,7 +45,7 @@ export function useWeMathAI(role = "visitor") {
       if (typeof result?.reply !== "string" || !result.reply.trim()) {
         throw new Error("لم يصل رد صالح من Algo. حاول مرة أخرى.");
       }
-      const turn = { message: value, reply: result.reply, verdict: detectVerdict(result.reply, result.verdict) };
+      const turn = replyTurn(value, result, detectVerdict(result.reply, result.verdict));
       setTurns(previous => [...previous, turn].slice(-5));
       return turn;
     } catch (failure) {

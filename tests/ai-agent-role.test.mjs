@@ -20,3 +20,14 @@ test("history respects backend length and turn limits", () => {
   assert.ok(history.every(item => item.content.length <= 1500));
   assert.equal(history[1].role, "assistant");
 });
+
+import { replyTurn } from "../src/features/platform/domain/agentRole.js";
+test("private learning results are displayed but excluded from subsequent model history", () => {
+  const privateTurn = replyTurn("شو علامتي؟", {reply:"8 / 10", private_reply:true});
+  const publicTurn = replyTurn("اشرحلي الجمع", {reply:"الجمع هو..."});
+  assert.equal(privateTurn.reply, "8 / 10");
+  assert.equal(privateTurn.localOnly, true);
+  assert.deepEqual(conversationHistory([privateTurn, publicTurn]), [
+    {role:"user",content:"اشرحلي الجمع"}, {role:"assistant",content:"الجمع هو..."}
+  ]);
+});

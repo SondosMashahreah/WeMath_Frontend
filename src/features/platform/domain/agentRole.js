@@ -6,9 +6,9 @@ const endpoints = Object.freeze({
 });
 
 export const agentLabels = Object.freeze({
-  student: { title: "Algo • مساعد الطالب", intro: "كيف أقدر أساعدك في الرياضيات؟", suggestions: ["اشرح لي جمع الكسور", "كيف أفتح الأنشطة التعليمية؟"] },
+  student: { title: "Algo • مساعد الطالب", intro: "كيف أقدر أساعدك في الرياضيات؟", suggestions: ["اشرح لي جمع الكسور", "شو تقدمي الدراسي؟", "شو لازم أراجع؟"] },
   teacher: { title: "Algo • مساعد المعلّم", intro: "خلّينا نجهّز أفكارًا لدروس الرياضيات.", suggestions: ["اقترح نشاطًا صفيًا عن الكسور", "ساعدني في إعداد ورقة عمل"] },
-  parent: { title: "Algo • مساعد الأهل", intro: "كيف أقدر أساعدك في متابعة تعلّم أبنائك؟", suggestions: ["كيف أتابع تقدّم ابني؟", "كيف أساعد طفلي في الرياضيات؟"] },
+  parent: { title: "Algo • مساعد الأهل", intro: "كيف أقدر أساعدك في متابعة تعلّم أبنائك؟", suggestions: ["شو تقدم ابني؟", "كيف أساعد طفلي في الرياضيات؟"] },
 });
 
 export function agentEndpoint(role) {
@@ -21,4 +21,9 @@ export function conversationHistory(turns) {
     { role: "user", content: turn.message.trim().slice(0, 1500) },
     { role: "assistant", content: turn.reply.trim().slice(0, 1500) },
   ]).filter(turn => turn.content);
+}
+
+// Private learning replies are rendered in chat but never copied to provider history.
+export function replyTurn(message, result, verdict) {
+  return { message, reply: result.reply, verdict, localOnly: result.private_reply === true };
 }

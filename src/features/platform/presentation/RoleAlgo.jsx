@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLocation } from "react-router-dom";
+import { parentChatScope } from "../domain/agentContext.js";
 import { useWeMathAI } from "../application/useWeMathAI.js";
 import { useAlgoMood } from "../application/useAlgoMood.js";
 import { agentLabels } from "../domain/agentRole.js";
@@ -8,6 +10,13 @@ import "./algo-mascot.css";
 import "./role-algo.css";
 
 export default function RoleAlgo({ role }) {
+  const { pathname } = useLocation();
+  // A parent must not carry chat history from one child to another.
+  const scope = role === "parent" ? parentChatScope(pathname) : role;
+  return <RoleAlgoPanel key={scope} role={role} contextPath={pathname} />;
+}
+
+function RoleAlgoPanel({ role, contextPath }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const { turns, busy, error, send } = useWeMathAI(role);
@@ -46,7 +55,7 @@ export default function RoleAlgo({ role }) {
   async function submit(event) {
     event.preventDefault();
     if (!message.trim() || busy) return;
-    const turn = await send(message);
+    const turn = await send(message, contextPath);
     if (turn) { setMessage(""); react(turn.verdict); }
   }
 

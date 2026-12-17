@@ -46,7 +46,7 @@ export default function WeMathAIChat() {
     event.preventDefault();
     const value = message.trim();
     if (!value || busy) return;
-    const turn = await send(value);
+    const turn = await send(value, location.pathname);
     if (turn) {
       setMessage("");
       react(turn.verdict);

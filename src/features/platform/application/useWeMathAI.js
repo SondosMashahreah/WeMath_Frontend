@@ -12,7 +12,7 @@ export function useWeMathAI(role = "visitor") {
 
   useEffect(() => () => pending.current?.abort(), []);
 
-  async function send(message) {
+  async function send(message, contextPath) {
     const value = message.trim();
     if (!value || pending.current) return false;
 
@@ -24,7 +24,7 @@ export function useWeMathAI(role = "visitor") {
     const endpoint = agentEndpoint(role);
     const options = {
       method: "POST",
-      body: { message: value, history: conversationHistory(turns) },
+      body: { message: value, history: conversationHistory(turns), ...(contextPath ? { context_path: contextPath } : {}) },
       signal: controller.signal,
     };
 

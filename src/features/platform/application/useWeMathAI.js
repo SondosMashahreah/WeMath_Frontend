@@ -3,6 +3,7 @@ import { detectVerdict } from "../domain/algoVerdict.js";
 import { apiRequest } from "../../../shared/api/client.js";
 import { request as teacherRequest } from "../infrastructure/client.js";
 import { ownNameReply } from "../domain/agentContext.js";
+import { navigationTurn } from "../domain/agentActions.js";
 import { agentEndpoint, conversationHistory, replyTurn } from "../domain/agentRole.js";
 
 export function useWeMathAI(role = "visitor") {
@@ -16,6 +17,13 @@ export function useWeMathAI(role = "visitor") {
   async function send(message, contextPath, resourceKey, accountName) {
     const value = message.trim();
     if (!value || pending.current) return false;
+
+    const navigation = navigationTurn(value, role, contextPath || "");
+    if (navigation) {
+      setTurns(previous => [...previous, navigation].slice(-5));
+      setError("");
+      return navigation;
+    }
 
     const local = role !== "visitor" && ownNameReply(value, accountName);
     if (local) {

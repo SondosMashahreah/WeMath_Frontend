@@ -1,0 +1,9 @@
+.algo-navigation-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid #dcb78d; border-radius: 9px; padding: 8px 11px; margin-top: 8px;
+  background: #fff6e9; color: #83400e; font-size: 13px; font-weight: 700; text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.algo-navigation-link:hover { background: #ffecd3; }
+.algo-navigation-link:focus-visible { outline: 2px solid #b06016; outline-offset: 2px; }
+.algo-navigation-expired { display: block; margin-top: 6px; color: #715b46; }

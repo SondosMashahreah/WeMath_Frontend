@@ -53,7 +53,7 @@ export function useWeMathAI(role = "visitor") {
       if (typeof result?.reply !== "string" || !result.reply.trim()) {
         throw new Error("لم يصل رد صالح من Algo. حاول مرة أخرى.");
       }
-      const turn = replyTurn(value, result, detectVerdict(result.reply, result.verdict));
+      const turn = replyTurn(value, result, detectVerdict(result.reply, result.verdict), role, contextPath);
       setTurns(previous => [...previous, turn].slice(-5));
       return turn;
     } catch (failure) {

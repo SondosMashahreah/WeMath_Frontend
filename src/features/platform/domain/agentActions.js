@@ -104,8 +104,41 @@ export function navigationTurn(message, role, pathname) {
 // Recompute the destination at render time; reject stale context or tampering.
 // This is a UI allow-list, not a substitute for backend authorization.
 export function activeNavigation(turn, role, pathname) {
-  if (turn?.localOnly !== true || turn.navigation?.from !== pathname) return null;
+  if (turn?.localOnly !== true || !turn.navigation) return null;
+  // Static destinations remain usable after a redirect. Context-dependent
+  // actions must still resolve to the same destination from the new location.
+  if (role === "parent" && parentChatScope(turn.navigation.from || "") !== parentChatScope(pathname)) return null;
   const expected = navigationAction(turn.message, role, pathname);
   return expected && expected.path === turn.navigation.path && expected.label === turn.navigation.label
     ? expected : null;
+}
+
+// Catalog options are issued by the authenticated backend, never by the model.
+// Accept only book/unit/lesson route shapes for the active role and child.
+export function catalogOptions(turn, role, pathname) {
+  if (turn?.localOnly !== true || !Array.isArray(turn.navigationOptions) ||
+      turn.navigationOrigin?.role !== role || turn.navigationOptions.length > 5) return [];
+  if (role === "parent" && parentChatScope(turn.navigationOrigin.from) !== parentChatScope(pathname)) return [];
+  const scope = parentChatScope(pathname);
+  const prefix = role === "student" ? "/student" : role === "parent" && scope.startsWith("child:")
+    ? "/parent/children/" + scope.slice(6) + "/curriculum" : null;
+  const safe = part => /^[A-Za-z0-9_.-]{1,120}$/.test(part) && part !== "." && part !== "..";
+  return turn.navigationOptions.filter(option => {
+    if (!option || typeof option.path !== "string" || typeof option.label !== "string" ||
+        !option.label.trim() || option.label.length > 200 || typeof option.detail !== "string" ||
+        option.detail.length > 220) return false;
+    let rest;
+    if (role === "teacher") {
+      const match = /^\/teachers\/curriculum\/grades\/(?:[1-9]|1[0-2])\/(.+)$/.exec(option.path);
+      if (!match) return false;
+      rest = match[1];
+    } else {
+      if (!prefix || !option.path.startsWith(prefix + "/")) return false;
+      rest = option.path.slice(prefix.length + 1);
+    }
+    const parts = rest.split("/");
+    return [2,4,6].includes(parts.length) && parts[0] === "books" &&
+      (parts.length < 4 || parts[2] === "units") && (parts.length < 6 || parts[4] === "lessons") &&
+      parts.filter((_, i) => i % 2 === 1).every(safe);
+  });
 }

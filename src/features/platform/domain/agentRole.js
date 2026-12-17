@@ -24,7 +24,9 @@ export function conversationHistory(turns) {
 }
 
 // Private learning replies are rendered in chat but never copied to provider history.
-export function replyTurn(message, result, verdict) {
+export function replyTurn(message, result, verdict, role, contextPath) {
   return { message, reply: result.reply, verdict, localOnly: result.private_reply === true,
-    ...(result.private_reply === true && result.study_plan ? { studyPlan: result.study_plan } : {}) };
+    ...(result.private_reply === true && result.study_plan ? { studyPlan: result.study_plan } : {}),
+    ...(result.private_reply === true && Array.isArray(result.navigation_options) && result.navigation_options.length
+      ? { navigationOptions: result.navigation_options, navigationOrigin: { role, from: contextPath || "" } } : {}) };
 }

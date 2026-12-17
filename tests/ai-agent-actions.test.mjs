@@ -48,7 +48,29 @@ test("local action history never reaches the provider; stale and altered links a
   assert.equal(turn.localOnly,true);
   assert.deepEqual(conversationHistory([turn]), []);
   assert.equal(activeNavigation(turn,"student",lesson).path,lesson+"/activities/worksheet");
-  assert.equal(activeNavigation(turn,"student",lesson+"/activities/game"),null);
+  assert.equal(activeNavigation(turn,"student",lesson+"/activities/game").path,lesson+"/activities/worksheet");
+  assert.equal(activeNavigation(turn,"student","/student/books/b/units/u/lessons/other"),null);
   assert.equal(activeNavigation({...turn,navigation:{...turn.navigation,path:"https://example.com"}},"student",lesson),null);
   assert.equal(activeNavigation({...turn,localOnly:false},"student",lesson),null);
+});
+
+
+import { catalogOptions } from "../src/features/platform/domain/agentActions.js";
+import { replyTurn } from "../src/features/platform/domain/agentRole.js";
+test("fixed destinations survive redirects and same-child navigation", () => {
+  const t=navigationTurn("افتحلي المنهاج","student","/student/dashboard");
+  assert.equal(activeNavigation(t,"student","/student/curriculum").path,"/student/curriculum");
+  const p=navigationTurn("افتحلي نتائج ابني","parent",child+"/progress");
+  assert.equal(activeNavigation(p,"parent",child+"/menu").path,child+"/results");
+});
+test("named catalog links from private backend replies validate role and route", () => {
+  const options=[{path:"/student/books/b/units/u",label:"وحدة: الأعداد الصحيحة",detail:"الفصل الأول"}];
+  const t=replyTurn("افتحلي درس الاعداد الصحيحة",{reply:"لقيت",private_reply:true,navigation_options:options},null,"student","/student/dashboard");
+  assert.deepEqual(catalogOptions(t,"student","/student/curriculum"),options);
+  assert.deepEqual(conversationHistory([t]),[]);
+  assert.deepEqual(catalogOptions({...t,navigationOptions:[{...options[0],path:"https://example.com"}]},"student","/student"),[]);
+  assert.equal(replyTurn("سؤال",{reply:"رد",navigation_options:options}).navigationOptions,undefined);
+  const p=replyTurn("افتحلي درس",{reply:"لقيت",private_reply:true,navigation_options:[{...options[0],path:childLesson}]},null,"parent",child+"/menu");
+  assert.equal(catalogOptions(p,"parent",child+"/progress").length,1);
+  assert.equal(catalogOptions(p,"parent","/parent/children/43/menu").length,0);
 });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { detectVerdict } from "../domain/algoVerdict.js";
 import { apiRequest } from "../../../shared/api/client.js";
 import { request as teacherRequest } from "../infrastructure/client.js";
+import { ownNameReply } from "../domain/agentContext.js";
 import { agentEndpoint, conversationHistory } from "../domain/agentRole.js";
 
 export function useWeMathAI(role = "visitor") {
@@ -12,9 +13,17 @@ export function useWeMathAI(role = "visitor") {
 
   useEffect(() => () => pending.current?.abort(), []);
 
-  async function send(message, contextPath) {
+  async function send(message, contextPath, resourceKey, accountName) {
     const value = message.trim();
     if (!value || pending.current) return false;
+
+    const local = role !== "visitor" && ownNameReply(value, accountName);
+    if (local) {
+      const turn = { message: value, reply: local, localOnly: true };
+      setTurns(previous => [...previous, turn].slice(-5));
+      setError("");
+      return turn;
+    }
 
     const controller = new AbortController();
     pending.current = controller;
@@ -24,7 +33,7 @@ export function useWeMathAI(role = "visitor") {
     const endpoint = agentEndpoint(role);
     const options = {
       method: "POST",
-      body: { message: value, history: conversationHistory(turns), ...(contextPath ? { context_path: contextPath } : {}) },
+      body: { message: value, history: conversationHistory(turns), ...(contextPath ? { context_path: contextPath } : {}), ...(resourceKey ? { resource_key: resourceKey } : {}) },
       signal: controller.signal,
     };
 

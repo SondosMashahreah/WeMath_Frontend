@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
-import { parentChatScope } from "../domain/agentContext.js";
+import { parentChatScope, selectedWorksheet } from "../domain/agentContext.js";
 import { useWeMathAI } from "../application/useWeMathAI.js";
 import { useAlgoMood } from "../application/useAlgoMood.js";
 import { agentLabels } from "../domain/agentRole.js";
 import AlgoMascot from "./AlgoMascot.jsx";
+import AlgoAnswer from "./AlgoAnswer.jsx";
 import "./algo-mascot.css";
 import "./role-algo.css";
 
-export default function RoleAlgo({ role }) {
-  const { pathname } = useLocation();
+export default function RoleAlgo({ role, accountName }) {
+  const { pathname, search } = useLocation();
   // A parent must not carry chat history from one child to another.
   const scope = role === "parent" ? parentChatScope(pathname) : role;
-  return <RoleAlgoPanel key={scope} role={role} contextPath={pathname} />;
+  return <RoleAlgoPanel key={scope} role={role} contextPath={pathname} resourceKey={selectedWorksheet(pathname, search)} accountName={accountName} />;
 }
 
-function RoleAlgoPanel({ role, contextPath }) {
+function RoleAlgoPanel({ role, contextPath, resourceKey, accountName }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const { turns, busy, error, send } = useWeMathAI(role);
@@ -55,7 +56,7 @@ function RoleAlgoPanel({ role, contextPath }) {
   async function submit(event) {
     event.preventDefault();
     if (!message.trim() || busy) return;
-    const turn = await send(message, contextPath);
+    const turn = await send(message, contextPath, resourceKey, accountName);
     if (turn) { setMessage(""); react(turn.verdict); }
   }
 
@@ -73,7 +74,7 @@ function RoleAlgoPanel({ role, contextPath }) {
           </div>}
           {turns.map((turn, index) => <article key={index} className="role-algo-turn">
             <p className="role-algo-user"><strong>أنت</strong>{turn.message}</p>
-            <p className="role-algo-answer"><strong>Algo</strong>{turn.reply}</p>
+            <div className="role-algo-answer"><strong>Algo</strong><AlgoAnswer text={turn.reply} /></div>
           </article>)}
           {busy && <p className="role-algo-wait">Algo يفكّر…</p>}
         </div>

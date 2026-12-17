@@ -11,5 +11,5 @@ export default function RequireAccount({ role }) {
   const root = role === "teacher" ? "/teachers" : `/${role}`;
   if (session.loading || session.error) return <RouteFeedback title="حسابك" message={session.error?.message || "جاري استعادة الجلسة…"} retry={session.error ? session.restore : undefined} />;
   if (role === "teacher" ? !profile : !canEnterPortal(profile, role)) return <Navigate replace to={`${root}/${role === "parent" ? "access" : "login"}?next=${encodeURIComponent(location.pathname + location.search)}`} />;
-  return <>{role==="student"&&<StudentSignal key={profile.id}/>}<Outlet /><RoleAlgo key={`${role}:${profile.id}`} role={role} /></>;
+  return <>{role==="student"&&<StudentSignal key={profile.id}/>}<Outlet /><RoleAlgo key={`${role}:${profile.id}`} role={role} accountName={profile.full_name} /></>;
 }

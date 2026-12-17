@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useWeMathAI } from "../application/useWeMathAI.js";
 import { useAlgoMood } from "../application/useAlgoMood.js";
 import AlgoMascot from "./AlgoMascot.jsx";
+import AlgoAnswer from "./AlgoAnswer.jsx";
 import "./algo-mascot.css";
 
 export default function WeMathAIChat() {
@@ -94,7 +95,7 @@ export default function WeMathAIChat() {
               {turns.map((turn, index) => (
                 <article className="algo-ai-turn" key={index}>
                   <div className="platform-ai-message user"><strong>أنت</strong><p>{turn.message}</p></div>
-                  <div className="platform-ai-message assistant"><strong>Algo</strong><p>{turn.reply}</p></div>
+                  <div className="platform-ai-message assistant"><strong>Algo</strong><AlgoAnswer text={turn.reply} /></div>
                 </article>
               ))}
               {busy && <p className="platform-ai-loading">Algo يفكّر شوي... ✨</p>}

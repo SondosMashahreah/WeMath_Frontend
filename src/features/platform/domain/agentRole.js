@@ -17,7 +17,7 @@ export function agentEndpoint(role) {
 }
 
 export function conversationHistory(turns) {
-  return turns.slice(-5).flatMap(turn => [
+  return turns.filter(turn => !turn.localOnly).slice(-5).flatMap(turn => [
     { role: "user", content: turn.message.trim().slice(0, 1500) },
     { role: "assistant", content: turn.reply.trim().slice(0, 1500) },
   ]).filter(turn => turn.content);

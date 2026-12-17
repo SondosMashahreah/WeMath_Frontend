@@ -1,0 +1,8 @@
+.algo-answer-content { line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; }
+.algo-answer-heading { color: inherit; font-weight: 800; margin-top: 6px; }
+.algo-answer-gap { height: 6px; }
+.algo-answer-content b { font-weight: 750; }
+.algo-answer-bullet { padding-inline-start: 8px; }
+.algo-answer-content .exam-formula { max-width: 100%; overflow-x: auto; vertical-align: middle; }
+.algo-answer-content hr { border: 0; border-top: 1px solid #d7cfc2; margin: 8px 0; }
+.role-algo-turn .role-algo-answer { margin: 0 0 9px; padding: 10px 12px; border-radius: 13px; line-height: 1.65; font-size: 14px; }

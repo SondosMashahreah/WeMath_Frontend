@@ -1,0 +1,17 @@
+.wm-local-guide {
+  box-sizing: border-box;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: clamp(16px, 4vw, 44px) max(4vw, (100vw - 1080px) / 2);
+  background: #fff9f2;
+  color: #3b281d;
+  line-height: 1.7;
+}
+.wm-local-guide header {margin: 20px 0}
+.wm-local-guide h1 {font-size: clamp(22px, 3vw, 34px); margin: 0}
+.wm-local-guide h2 {font-size: 19px; color: #8b410b; margin: 0}
+.wm-local-guide p {margin: 6px 0}
+.wm-local-guide nav {display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center}
+.wm-local-guide a {color: #783807; font-weight: bold; text-underline-offset: 4px}
+.wm-local-guide nav a:first-child {background: #883909; color: white; border-radius: 12px; padding: 10px 16px; text-decoration: none}
+.wm-local-guide iframe {display: block; width: 100%; height: 78dvh; border: none; background: white; border-radius: 12px}

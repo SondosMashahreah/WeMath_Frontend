@@ -6,7 +6,14 @@ export function installCMSAPI() {
   team_modules.teachers=['plan',...team_modules.students.filter(k=>k!=='game')];
   for(const [key,label] of Object.entries({class_activity:'نشاط صفي',plan:'دفتر التحضير',activity:'نشاط',film:'فيديو',game:'لعبة',story_video:'قصة'}))modules[key]={label,resource:true,categories:{}};
   for(const key of [...team_modules.students,...team_modules.other])modules[key]??={label:key,resource:team_modules.students.includes(key),categories:{}};
-  const books = [{ id: 'book1', grade: 1, title: 'رياضيات الصف الأول', units: [{ id: 'unit1', title: 'الأعداد', lessons: [{ id: 'lesson1', title: 'الجمع' }] }] }];
+  const books = [
+    { id: 'book1', semester: 1, grade: 1, title: 'رياضيات الصف الأول', units: [{ id: 'unit1', title: 'الأعداد', lessons: [{ id: 'lesson1', title: 'الجمع' }] }] },
+    { id: 'book2', semester: 2, grade: 1, title: 'رياضيات الصف الأول', units: [
+      { id: 'intro', title: 'تمهيد', lessons: [] },
+      { id: 'unit2', title: 'العمليات', lessons: [{ id: 'lesson2', title: 'الطرح' }] },
+    ] },
+    { id: 'book3', semester: null, grade: 12, classification_label: 'العلمي', period_label: 'كتاب كامل', units: [] },
+  ];
   const ok = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
   globalThis.fetch = async (url, options = {}) => {
     options.signal?.throwIfAborted();

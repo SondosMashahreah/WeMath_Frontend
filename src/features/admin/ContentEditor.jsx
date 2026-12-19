@@ -11,6 +11,14 @@ import { cmsRequest } from './api.js';
 import { useCmsData } from './useCmsData.js';
 import { STATUS } from './constants.js';
 const initial = { game: null, media: [], summary: '', body: '', source_url: '', lesson_id: '', category: '', event_date: '', organizer: '', audience: '', location: '', registration_start: '', registration_end: '', attachments: [], questions: [], results: '', examples: [] };
+function curriculumBookLabel(book) {
+  const semester = { 1: 'الفصل الأول', 2: 'الفصل الثاني' }[book.semester];
+  const period = semester || book.period_label?.trim();
+  const grade = 'الصف ' + book.grade;
+  const track = book.classification_label?.trim();
+  return [grade, track, period || book.title || book.id].filter(Boolean).join(' · ');
+}
+
 export default function ContentEditor({ me }) {
   const { id } = useParams(), [params] = useSearchParams(), navigate = useNavigate();
   const [form, setForm] = useState(() => id ? null : { title: '', workspace_id: Number(params.get('workspace')), module: params.get('module') || '', payload: { ...initial, ...(['parent_guide','parent_quiz','assistant'].includes(params.get('module'))?{category:'general'}:{}), ...(['teachers','students'].includes(params.get('audience'))?{lesson_audience:params.get('audience')}:{}), ...(params.get('module') === 'workshops' ? { category: params.get('category') || '', event_date: dayValid(params.get('event_date')) ? params.get('event_date') : '' } : {}) }, status: 'draft' }), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [dirty, setDirty] = useState(false), [uploadBusy, setUploadBusy] = useState(false);
@@ -57,7 +65,7 @@ export default function ContentEditor({ me }) {
         <label>جمهور الدرس<select value={form.payload.lesson_audience || 'students'} onChange={e => field('lesson_audience', e.target.value)}>
           <option value="students">الطلاب</option><option value="teachers">المعلمون</option>
         </select></label>}
-      {config.resource ? <div className="cms-grid two"><label>الكتاب والصف<select value={chosenBook?.id || ''} onChange={e => { const book = books.find(b => b.id === e.target.value); field('lesson_id', book?.units?.[0]?.lessons?.[0]?.id || ''); }}><option value="">اختاري الكتاب</option>{books.map(b => <option key={b.id} value={b.id}>الصف {b.grade} · {b.classification_label || ''} · {b.title}</option>)}</select></label><label>الدرس<select value={form.payload.lesson_id} onChange={e => field('lesson_id', e.target.value)}><option value="">اختاري الدرس</option>{chosenBook?.units?.map(u => <optgroup key={u.id} label={u.title}>{u.lessons.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>)}</select></label>{catalog.error && <p role="alert">تعذّر تحميل المنهاج: {catalog.error}</p>}</div> : <label>التصنيف<select value={form.payload.category} onChange={e => field('category', e.target.value)}><option value="">اختاري التصنيف</option>{Object.entries(config.categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
+      {config.resource ? <div className="cms-grid two"><label>الكتاب والصف<select value={chosenBook?.id || ''} onChange={e => { const book = books.find(b => b.id === e.target.value); field('lesson_id', book?.units?.find(unit => unit.lessons?.length)?.lessons[0].id || ''); }}><option value="">اختاري الكتاب</option>{books.map(b => <option key={b.id} value={b.id}>{curriculumBookLabel(b)}</option>)}</select></label><label>الدرس<select value={form.payload.lesson_id} onChange={e => field('lesson_id', e.target.value)}><option value="">اختاري الدرس</option>{chosenBook?.units?.map(u => <optgroup key={u.id} label={u.title}>{u.lessons.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>)}</select></label>{catalog.error && <p role="alert">تعذّر تحميل المنهاج: {catalog.error}</p>}</div> : <label>التصنيف<select value={form.payload.category} onChange={e => field('category', e.target.value)}><option value="">اختاري التصنيف</option>{Object.entries(config.categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
       {form.module==='competitions'&&form.payload.category==='scientific'&&<label>تقويم المسابقة المحلية
         <select value={form.payload.competition_key||''} onChange={e=>field('competition_key',e.target.value||null)}>
           <option value="">إعلان عام دون تقويم</option>

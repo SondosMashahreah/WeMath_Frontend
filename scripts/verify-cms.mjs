@@ -55,7 +55,14 @@ try {
   assert(!api.calls.find(c=>c.path==='/api/cms/workspaces').body.modules.includes('quiz'));
   await go('/admin/content/new?workspace=2&module=worksheet');
   assert.equal(input('عنوان المادة').value, '');
+  const books = input('الكتاب والصف');
+  assert.deepEqual(Array.from(books.options, option => option.textContent).slice(1),
+    ['الصف 1 · الفصل الأول', 'الصف 1 · الفصل الثاني', 'الصف 12 · العلمي · كتاب كامل']);
+  await fill(books, 'book2');
+  assert.equal(input('الدرس').value, 'lesson2');
+  assert(!input('الدرس').textContent.includes('الجمع'));
   await fill(input('عنوان المادة'), 'ورقة عمل الجمع'); await fill(input('الكتاب والصف'), 'book1');
+  assert.equal(input('الدرس').value, 'lesson1');
   await fill(input('التفاصيل'), 'حل الأسئلة'); await fill(input('رابط المورد'), 'https://example.org/worksheet.pdf');
   await submit(); assert.equal(window.location.pathname, '/admin/content/1');
   await click(button('نشر على المنصة')); assert.equal(api.content.get(1).status, 'published');

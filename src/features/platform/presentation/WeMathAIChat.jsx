@@ -61,6 +61,7 @@ export default function WeMathAIChat() {
         <button className="algo-ai-back" type="button" onClick={() => navigate("/")}>
           <span aria-hidden="true">→</span> العودة للرئيسية
         </button>
+        <button className="algo-ai-back" type="button" onClick={()=>navigate('/assistant/guide')}>دليل الاستخدام</button>
         <div className="algo-ai-brand">
           <span className="algo-ai-brand-mark">A</span>
           <span>WE MATH <small>SMART LEARNING</small></span>

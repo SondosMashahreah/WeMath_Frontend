@@ -1,4 +1,6 @@
-import AdminChoices from './AdminChoices.jsx';
+import Accounts from './Accounts.jsx';
+import { Overview, ContentHub, SideMenu } from './Dashboard.jsx';
+import TeacherHistory from './TeacherHistory.jsx';
 import TeacherGamesReview from "./TeacherGamesReview.jsx";
 import WorkshopCalendarPage from "./WorkshopCalendarPage.jsx";
 import ExamBank from './ExamBank.jsx';
@@ -11,9 +13,12 @@ import ContentEditor from './ContentEditor.jsx';
 import Team, { Pager } from './Team.jsx';
 import Legacy from './Legacy.jsx';
 import './admin.css';
+import './dashboard.css';
 function AuditLog() {
-  const [offset, setOffset] = useState(0), { data, error, loading } = useCmsData(`/api/cms/audit?offset=${offset}`);
-  return <><div className="cms-heading"><div><span className="cms-eyebrow">متابعة العمل</span><h1>سجل العمليات</h1><p>من أضاف المحتوى، ومن راجعه ونشره.</p></div></div><div className="cms-panel">{loading && <p>جاري التحميل…</p>}{error && <p role="alert">{error}</p>}<div className="cms-table-wrap"><table><thead><tr><th>الشخص</th><th>العملية</th><th>السجل</th><th>الوقت</th></tr></thead><tbody>{data?.items.map(row => <tr key={row.id}><td>{row.actor}</td><td>{({ 'exam_bank.create': 'حفظ في بنك الاختبارات', 'exam_bank.archive': 'أرشفة عنصر من البنك', 'exam_bank.restore': 'استعادة عنصر من البنك', 'content.create': 'إضافة مادة', 'content.edit': 'تعديل مادة', 'content.review': 'إرسال للمراجعة', 'content.published': 'نشر مادة', 'content.archived': 'أرشفة مادة', 'content.draft': 'استعادة مسودة', 'workspace.save': 'حفظ لوحة', 'staff.create': 'إنشاء حساب', 'staff.update': 'تحديث حساب', 'content.adopt': 'إدارة محتوى سابق' })[row.action] || row.action}</td><td>{row.target}</td><td>{new Date(row.created_at).toLocaleString('ar')}</td></tr>)}</tbody></table></div><Pager offset={offset} total={data?.total || 0} size={50} setOffset={setOffset} /></div></>;
+  const [offset,setOffset]=useState(0),[q,search]=useState(''),[group,setGroup]=useState('');
+  const {data,error,loading}=useCmsData('/api/cms/audit?'+new URLSearchParams({offset,q,group}));
+  const groups={account:'إدارة الحسابات',auth:'الدخول والحساب',family:'العائلة',class:'الشعب والواجبات',content:'المحتوى',staff:'الفريق',workspace:'اللوحات',media:'المرفقات',game:'الألعاب',exam_bank:'بنك الاختبارات',teacher:'المعلّمون',competition:'المسابقات'};
+  return <><div className="cms-heading"><div><span className="cms-eyebrow">متابعة العمل</span><h1>سجل العمليات</h1><p>تتبّع الحسابات والروابط والنشر والعمليات التعليمية المسجّلة.</p></div></div><div className="cms-panel"><div className="cms-filters"><input aria-label="بحث السجل" placeholder="الاسم أو العملية أو رقم السجل" maxLength={100} value={q} onChange={e=>{search(e.target.value);setOffset(0);}}/><select aria-label="نوع العملية" value={group} onChange={e=>{setGroup(e.target.value);setOffset(0);}}><option value="">كل العمليات</option>{Object.entries(groups).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></div>{loading && <p>جاري التحميل…</p>}{error && <p role="alert">{error}</p>}<div className="cms-table-wrap"><table><thead><tr><th>الشخص</th><th>العملية</th><th>السجل</th><th>الوقت</th></tr></thead><tbody>{data?.items.map(row => <tr key={row.id}><td>{row.actor} #{row.actor_id}</td><td>{({ 'family.transfer':'تغيير ولي الأمر (الطالب، السابق ← الجديد)','family.link':'ربط طالب','family.create':'إنشاء حساب طالب','family.edit':'تعديل بيانات طالب','family.password':'تغيير كلمة مرور طالب','auth.login':'تسجيل الدخول','auth.logout':'تسجيل الخروج','auth.register':'تسجيل حساب','auth.teacher_login':'دخول معلّم','auth.teacher_logout':'خروج معلّم','auth.teacher_register':'تسجيل معلّم','auth.profile':'تحديث الملف','auth.password':'تغيير كلمة المرور','account.disable':'إيقاف حساب','account.enable':'تفعيل حساب','account.name':'تعديل الاسم','account.email':'تعديل البريد','media.upload':'رفع ملف','class.join':'طلب انضمام','class.create':'إنشاء شعبة','class.submit':'تسليم واجب','class.assign':'تعيين واجب','class.leave':'مغادرة شعبة','class.approve':'قبول طالب','class.remove':'إزالة طالب','class.cancel':'إلغاء واجب','teacher.save':'حفظ مستند معلم','teacher.archive':'تغيير أرشفة مستند','teacher.history':'تغيير إتاحة مادة سابقة','competition.save':'حفظ مسابقة','exam_bank.create': 'حفظ في بنك الاختبارات', 'exam_bank.archive': 'أرشفة عنصر من البنك', 'exam_bank.restore': 'استعادة عنصر من البنك', 'content.create': 'إضافة مادة', 'content.edit': 'تعديل مادة', 'content.review': 'إرسال للمراجعة', 'content.published': 'نشر مادة', 'content.archived': 'أرشفة مادة', 'content.draft': 'استعادة مسودة', 'workspace.save': 'حفظ لوحة', 'staff.create': 'إنشاء حساب', 'staff.update': 'تحديث حساب', 'content.adopt': 'إدارة محتوى سابق' })[row.action] || row.action}</td><td><bdi dir="ltr">{row.target}</bdi></td><td>{new Date(row.created_at).toLocaleString('ar')}</td></tr>)}</tbody></table></div><Pager offset={offset} total={data?.total || 0} size={50} setOffset={setOffset} /></div></>;
 }
 function ContentRoute({ me }) { const location = useLocation(); return <ContentEditor key={location.pathname + location.search} me={me} />; }
 export default function AdminApp() {
@@ -43,7 +48,7 @@ export default function AdminApp() {
     try { await cmsRequest('/api/auth/logout', { method: 'POST', token, signal: AbortSignal.timeout(8000) }); } catch { /* The local dashboard session is already cleared. */ }
   }
   if (loading) return <main className="cms-root cms-login" dir="rtl"><p>جاري تحميل لوحة الإدارة…</p></main>;
-  if (!me) return <main className="cms-root cms-login" dir="rtl"><div className="cms-login-art"><span className="cms-brand" dir="ltr">WE MATH<span>CONTENT STUDIO</span></span><h1>المعرفة تبدأ<br />بمشاركة.</h1><p>مساحة واحدة لتنظيم محتوى المنصة،<br />وفريق كامل ليصنع أثرًا أكبر.</p><div className="cms-art-hex">W</div></div><form onSubmit={login} className="cms-login-form"><span className="cms-eyebrow">إدارة المنصة</span><h2>أهلًا بعودتك</h2><p>سجّلي الدخول بحساب الأدمن أو فريق إدخال البيانات.</p>{error && <p role="alert" className="cms-error">{error}</p>}<label>اسم المستخدم<input name="username" required autoComplete="username" dir="ltr" /></label><label>كلمة المرور<span className="cms-password-field">
+  if (!me) return <main className="cms-root cms-login" dir="rtl"><div className="cms-login-art"><span className="cms-brand" dir="ltr">WE MATH<span>ADMIN</span></span><h1>المعرفة تبدأ<br />بمشاركة.</h1><p>مساحة واحدة لتنظيم محتوى المنصة،<br />وفريق كامل ليصنع أثرًا أكبر.</p><div className="cms-art-hex">W</div></div><form onSubmit={login} className="cms-login-form"><span className="cms-eyebrow">إدارة المنصة</span><h2>أهلًا بعودتك</h2><p>سجّلي الدخول بحساب الأدمن أو فريق إدخال البيانات.</p>{error && <p role="alert" className="cms-error">{error}</p>}<label>اسم المستخدم<input name="username" required autoComplete="username" dir="ltr" /></label><label>كلمة المرور<span className="cms-password-field">
       <input
         name="password"
         required
@@ -62,43 +67,32 @@ export default function AdminApp() {
       </button>
     </span></label><button className="cms-primary" disabled={busy}>{busy ? 'جاري الدخول…' : 'الدخول إلى لوحة العمل ←'}</button><Link to="/">العودة إلى المنصة</Link></form></main>;
   const path = location.pathname.replace(/\/+$/, '');
-  if (me.is_admin && (path === '/admin' || path === '/admin/create')) {
-    return <AdminChoices creating={path === '/admin/create'} logout={logout}/>;
-  }
   const management = me.is_admin && ['/admin/team','/admin/workspaces'].includes(path);
   const canUse = key => me.is_admin || me.workspaces.some(w => w.active && w.modules.includes(key));
-  const home = me.is_admin ? '/admin/mine' : '/admin';
+
   return <div className="cms-root cms-shell" dir="rtl">
     <aside className="cms-sidebar">
-      <Link className="cms-brand" dir="ltr" to="/admin">WE MATH<span>CONTENT STUDIO</span></Link>
-      <nav>
-        {management ? <>
-          <Link to="/admin/create">→ رجوع</Link>
-          <NavLink to="/admin/workspaces">◈ اللوحات الفرعية</NavLink>
-          <NavLink to="/admin/team">♧ فريق إدخال البيانات</NavLink>
-        </> : <>
-          {me.is_admin && <Link to="/admin">→ الرئيسية</Link>}
-          <NavLink to={home} end>▦ محتوى المنصة</NavLink>
-          {canUse('workshops') && <NavLink to="/admin/workshops">◷ تقويم الورشات</NavLink>}
-          {canUse('quiz') && <NavLink to="/admin/exam-bank">▤ بنك الاختبارات</NavLink>}
-          {me.is_admin && <>
-            <NavLink to="/admin/teacher-games">✦ ألعاب المعلمين</NavLink>
-            <NavLink to="/admin/legacy">▤ المحتوى السابق</NavLink>
-            <NavLink to="/admin/audit">◷ سجل العمليات</NavLink>
-          </>}
-        </>}
-      </nav>
+      <Link className="cms-brand" dir="ltr" to="/admin">WE MATH<span>ADMIN</span></Link>
+      <SideMenu me={me}/>
       <Link className="cms-back" to="/">↗ فتح المنصة</Link>
     </aside>
     <div className="cms-work">
       <header className="cms-topbar">
-        <Link to={management ? '/admin/create' : '/admin'}>{management ? 'إنشاء لوحة جديدة' : 'إدارة المحتوى'}</Link>
+        <Link to="/admin">إدارة المنصة</Link>
         <div className="cms-row"><span className="cms-avatar">{me.name?.slice(0, 1)}</span>
-          <strong>{me.name}</strong><button className="cms-quiet" onClick={logout}>تسجيل الخروج</button>
+          <strong>{me.name}</strong><button className="cms-quiet" aria-label="تسجيل الخروج" onClick={logout}>تسجيل الخروج</button>
         </div>
       </header>
-      <main className="cms-main"><Routes>
+      <main className="cms-main">
+        {management&&<div className="wm-links"><NavLink to="/admin/team">فريق إدخال البيانات</NavLink><NavLink to="/admin/workspaces">اللوحات الفرعية</NavLink></div>}
+        {me.is_admin && ['/admin/teacher-games','/admin/teacher-history','/admin/workshops','/admin/legacy','/admin/exam-bank'].includes(path)&&<div className="wm-links"><Link to="/admin/manage">→ إدارة المحتوى</Link></div>}
+        <Routes>
         {me.is_admin ? <>
+          <Route index element={<Overview/>}/>
+          <Route path="accounts" element={<Accounts/>}/>
+          <Route path="manage" element={<ContentHub/>}/>
+          <Route path="teacher-history" element={<TeacherHistory/>}/>
+          <Route path="create" element={<Navigate to="/admin/workspaces" replace/>}/>
           <Route path="mine" element={<MainBoard me={me} refresh={refresh}/>}/>
           <Route path="team" element={<Team key="team" me={me} refresh={refresh}/>}/>
           <Route path="workspaces" element={<Team key="workspaces" me={me} refresh={refresh} workspaces/>}/>

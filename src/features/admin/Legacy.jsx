@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { cmsRequest } from './api.js';
 import { useCmsData } from './useCmsData.js';
 import { Pager } from './Team.jsx';
 export default function Legacy({ me }) {
+  const [params]=useSearchParams();
   const [offset, setOffset] = useState(0), [q, setQ] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false), navigate = useNavigate();
-  const { data, loading, error: loadError } = useCmsData(`/api/cms/legacy?offset=${offset}&q=${encodeURIComponent(q)}`);
+  const { data, loading, error: loadError } = useCmsData(`/api/cms/legacy?section=${encodeURIComponent(params.get('section')||'')}&offset=${offset}&q=${encodeURIComponent(q)}`);
   async function adopt(e, entry) {
     e.preventDefault(); setBusy(true); setError('');
     try { const row = await cmsRequest('/api/cms/legacy/adopt', { method: 'POST', body: { entry_id: entry.id, workspace_id: Number(new FormData(e.currentTarget).get('workspace')) } }); navigate(`/admin/content/${row.id}`); }

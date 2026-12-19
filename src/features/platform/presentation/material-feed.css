@@ -1,0 +1,6 @@
+.wm-feed{position:relative;z-index:5;box-sizing:border-box;height:100dvh;overflow:auto;padding:clamp(18px,5vw,62px);background:#f7f7f3;color:#243a31;line-height:1.8}
+.wm-feed>div{max-width:900px;margin:auto}
+.wm-feed details{padding:20px;margin:14px 0;background:#fff;border-radius:16px;border:1px solid #dfdfd7;overflow-wrap:anywhere}
+.wm-feed summary{font-size:1.2rem;font-weight:bold;cursor:pointer}
+.wm-feed a{color:#914019}
+.wm-feed button{padding:10px 20px;margin:6px;border-radius:12px;cursor:pointer}

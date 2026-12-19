@@ -13,7 +13,7 @@ import { STATUS } from './constants.js';
 const initial = { game: null, media: [], summary: '', body: '', source_url: '', lesson_id: '', category: '', event_date: '', organizer: '', audience: '', location: '', registration_start: '', registration_end: '', attachments: [], questions: [], results: '', examples: [] };
 export default function ContentEditor({ me }) {
   const { id } = useParams(), [params] = useSearchParams(), navigate = useNavigate();
-  const [form, setForm] = useState(() => id ? null : { title: '', workspace_id: Number(params.get('workspace')), module: params.get('module') || '', payload: { ...initial, ...(params.get('module') === 'workshops' ? { category: params.get('category') || '', event_date: dayValid(params.get('event_date')) ? params.get('event_date') : '' } : {}) }, status: 'draft' }), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [dirty, setDirty] = useState(false), [uploadBusy, setUploadBusy] = useState(false);
+  const [form, setForm] = useState(() => id ? null : { title: '', workspace_id: Number(params.get('workspace')), module: params.get('module') || '', payload: { ...initial, ...(['parent_guide','parent_quiz','assistant'].includes(params.get('module'))?{category:'general'}:{}), ...(['teachers','students'].includes(params.get('audience'))?{lesson_audience:params.get('audience')}:{}), ...(params.get('module') === 'workshops' ? { category: params.get('category') || '', event_date: dayValid(params.get('event_date')) ? params.get('event_date') : '' } : {}) }, status: 'draft' }), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [dirty, setDirty] = useState(false), [uploadBusy, setUploadBusy] = useState(false);
   const blocker = useBlocker(({ currentLocation, nextLocation }) => (dirty || uploadBusy) && currentLocation.pathname !== nextLocation.pathname);
   const catalog = useCmsData('/api/curriculum/catalog');
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function ContentEditor({ me }) {
   if (!form) return <div className="cms-panel">{error || 'جاري فتح النموذج…'}</div>;
   const config = me.modules[form.module], workspace = me.workspaces.find(w => w.id === form.workspace_id);
   if (!config || !workspace || ((!id || !me.is_admin) && !workspace.modules.includes(form.module))) return <div role="alert" className="cms-panel">اختاري لوحة وقسمًا مسموحًا من <Link to="/admin">الرئيسية</Link>.</div>;
-  const paper = ['quiz','worksheet'].includes(form.module);
+  const paper = ['quiz','worksheet','parent_quiz'].includes(form.module);
   const canPublish = me.is_admin || workspace.can_publish;
   const books = catalog.data?.books || [], chosenBook = books.find(b => b.units?.some(u => u.lessons?.some(l => l.id === form.payload.lesson_id)));
   return <>
@@ -50,13 +50,22 @@ export default function ContentEditor({ me }) {
     {form.module === 'workshops' && <p><Link to={`/admin/workshops?${new URLSearchParams({ workspace: form.workspace_id, category: form.payload.category || 'directorates', ...(form.payload.event_date ? { month: form.payload.event_date.slice(0, 7), day: form.payload.event_date, view: 'day' } : {}) })}`}>← العودة إلى تقويم الورشات</Link> · الموعد مطلوب لنشر الورشة؛ يمكن حفظ المسودة قبل تحديده.</p>}
     <form className="cms-panel cms-editor" onSubmit={save}>
       {error && <p role="alert" className="cms-error">{error}</p>}{notice && <p role="status" className="cms-success">{notice}</p>}
+      {form.module==='assistant'&&<p>تظهر الإرشادات للجميع في صفحة Algo. لا تضع بيانات شخصية أو مفاتيح اتصال هنا.</p>}
+      {form.module.startsWith('parent_')&&<p>هذه المادة متاحة للأهل المسجّلين فقط بعد النشر.</p>}
       <label>عنوان المادة *<input required minLength={2} maxLength={180} value={form.title} onChange={e => patch({ title: e.target.value })} placeholder="اكتبي عنوانًا واضحًا للمادة" /></label>
       {config.resource && workspace.team_type === 'admin' && !['plan','game'].includes(form.module) &&
         <label>جمهور الدرس<select value={form.payload.lesson_audience || 'students'} onChange={e => field('lesson_audience', e.target.value)}>
           <option value="students">الطلاب</option><option value="teachers">المعلمون</option>
         </select></label>}
       {config.resource ? <div className="cms-grid two"><label>الكتاب والصف<select value={chosenBook?.id || ''} onChange={e => { const book = books.find(b => b.id === e.target.value); field('lesson_id', book?.units?.[0]?.lessons?.[0]?.id || ''); }}><option value="">اختاري الكتاب</option>{books.map(b => <option key={b.id} value={b.id}>الصف {b.grade} · {b.classification_label || ''} · {b.title}</option>)}</select></label><label>الدرس<select value={form.payload.lesson_id} onChange={e => field('lesson_id', e.target.value)}><option value="">اختاري الدرس</option>{chosenBook?.units?.map(u => <optgroup key={u.id} label={u.title}>{u.lessons.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>)}</select></label>{catalog.error && <p role="alert">تعذّر تحميل المنهاج: {catalog.error}</p>}</div> : <label>التصنيف<select value={form.payload.category} onChange={e => field('category', e.target.value)}><option value="">اختاري التصنيف</option>{Object.entries(config.categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
-      {paper && <ExamBuilder questions={form.payload.questions} onChange={value=>field('questions',value)}
+      {form.module==='competitions'&&form.payload.category==='scientific'&&<label>تقويم المسابقة المحلية
+        <select value={form.payload.competition_key||''} onChange={e=>field('competition_key',e.target.value||null)}>
+          <option value="">إعلان عام دون تقويم</option>
+          <option value="local-math-tools">إنتاج وسائل الرياضيات التعليمية</option>
+          <option value="local-inclusive-math-tools">إنتاج وسائل الرياضيات التعليمية لذوي الإعاقة</option>
+          <option value="local-super-pi">سوبر باي فلسطين</option>
+        </select></label>}
+      {paper && <ExamBuilder audience={form.module==='parent_quiz'?'parents':form.payload.lesson_audience||(workspace.team_type==='teachers'?'teachers':'students')} questions={form.payload.questions} onChange={value=>field('questions',value)}
         workspaceId={form.workspace_id} bankAllowed={me.is_admin || workspace.modules.includes('quiz')}
         title={form.title} instructions={form.payload.body} onInstructions={value=>field('body',value)}
         worksheet={form.module==='worksheet'}/>}
@@ -70,7 +79,7 @@ export default function ContentEditor({ me }) {
       {['workshops', 'competitions'].includes(form.module) && <fieldset><legend>تفاصيل الموعد والتسجيل</legend><div className="cms-grid two">{[['event_date', 'تاريخ الفعالية', 'date'], ['registration_start', 'بداية التسجيل', 'date'], ['registration_end', 'نهاية التسجيل', 'date'], ['organizer', 'الجهة المنظمة'], ['audience', 'الفئة المستهدفة'], ['location', 'المكان']].map(([key, label, type]) => <label key={key}>{label}<input type={type || 'text'} value={form.payload[key] || ''} onChange={e => field(key, e.target.value)} /></label>)}</div>{form.module === 'competitions' && <label>رابط النتائج<input type="url" dir="ltr" value={form.payload.results} onChange={e => field('results', e.target.value)} /></label>}</fieldset>}
 
       {form.module === 'game' && (form.payload.game ? <><GameBuilder value={form.payload.game} onChange={value => field('game', value)} title={form.title} workspaceId={form.workspace_id} bankAllowed={me.is_admin || workspace.modules.includes('quiz')} /><details><summary>إزالة القالب الإلكتروني</summary><p>هذا يزيل محتوى اللعبة من المسودة؛ لن يتغير المنشور حتى إعادة النشر.</p><button type="button" onClick={() => field('game', null)}>إزالة القالب والإبقاء على الرابط</button></details></> : <button type="button" onClick={() => field('game', emptyGame())}>إنشاء لعبة إلكترونية</button>)}
-      {['film', 'story_video', 'initiatives', 'worksheet'].includes(form.module) && <MediaEditor value={form.payload.media || []} onChange={items => field('media', items)} workspaceId={form.workspace_id} module={form.module} onBusy={setUploadBusy} />}
+      <MediaEditor value={form.payload.media || []} onChange={items => field('media', items)} workspaceId={form.workspace_id} module={form.module} onBusy={setUploadBusy} />
       <div className="cms-actions"><button className="cms-primary" disabled={busy || uploadBusy || form.status === 'archived'}>{busy ? 'جاري الحفظ…' : 'حفظ المسودة'}</button>{id && <><button type="button" disabled={busy || uploadBusy || dirty || form.status === 'archived'} onClick={() => transition('review')}>إرسال للمراجعة</button>{canPublish && <><button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('published')}>نشر على المنصة</button><button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('archived')}>أرشفة وسحب من المنصة</button></>}{form.status === 'archived' && <button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('draft')}>استعادة كمسودة</button>}</>}</div>
       <p className="cms-muted">{dirty ? 'لديك تغييرات غير محفوظة. احفظي قبل مغادرة الصفحة.' : 'أي تعديل على مادة منشورة يبقى مسودة؛ النسخة المنشورة لا تتغير حتى تعيدي نشرها أو تسحبيها بالأرشفة.'}</p>
     </form>

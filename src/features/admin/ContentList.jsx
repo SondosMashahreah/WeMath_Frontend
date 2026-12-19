@@ -1,4 +1,5 @@
-const symbols = {quiz:'▤', plan:'▣',class_activity:'✎',worksheet:'▧', film:'▷', activity:'✧', game:'◇', story_video:'▻', workshops:'◷', competitions:'♜', initiatives:'✦'};
+import { SectionLinks } from './Dashboard.jsx';
+const symbols = {parent_guide:'▤',parent_quiz:'✓',assistant:'✦',quiz:'▤', plan:'▣',class_activity:'✎',worksheet:'▧', film:'▷', activity:'✧', game:'◇', story_video:'▻', workshops:'◷', competitions:'♜', initiatives:'✦'};
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { cmsRequest, download } from './api.js';
@@ -10,16 +11,19 @@ export default function ContentList({ me }) {
   const [params, setParams] = useSearchParams(), [revision, setRevision] = useState(0), [error, setError] = useState(''), [importRows, setImportRows] = useState(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
   const workspace = params.get('workspace_id') || '', offset = Math.max(0, Number(params.get('offset')) || 0);
   const data = useCmsData(`/api/cms/content?${params.toString()}`, revision);
-  const boards = me.workspaces;
+  const area=me.is_admin ? params.get('area') : '';
+  const lessonArea=['teachers','students'].includes(area);
+  const matches=key=>!area || (lessonArea ? me.team_modules?.[area]?.includes(key) : area==='parents'?key.startsWith('parent_'):area===key);
+  const boards = me.workspaces.filter(w=>!area || w.team_type==='admin' || (lessonArea?w.team_type===area:w.modules.some(matches)));
   const selected = boards.find(w => String(w.id) === workspace) || (!workspace && boards.length===1 ? boards[0] : null);
   const main = boards.find(w => w.team_type === 'admin');
   const allowedModules = Object.keys(symbols).filter(key =>
-    me.modules[key] && (selected ? selected.modules.includes(key) : boards.some(w => w.modules.includes(key))));
+    matches(key) && me.modules[key] && (selected ? selected.modules.includes(key) : boards.some(w => w.modules.includes(key))));
   const module = allowedModules.includes(params.get('module')) ? params.get('module') : '';
   function destination(key) {
     const candidates = boards.filter(w => w.active && w.modules.includes(key));
     const target = selected || main || (candidates.length === 1 && candidates[0]);
-    return target ? '/admin/content/new?workspace='+target.id+'&module='+key :
+    return target ? '/admin/content/new?workspace='+target.id+'&module='+key+(lessonArea?'&audience='+area:'') :
       '?workspace_id='+candidates[0].id+'&module='+key;
   }
   function filter(key, value) { const next = new URLSearchParams(params); value ? next.set(key, value) : next.delete(key); if (key !== 'offset') next.delete('offset'); if (key === 'workspace_id') next.delete('module'); setImportRows(null); setParams(next); }
@@ -30,11 +34,11 @@ export default function ContentList({ me }) {
   }
   async function importBatch() {
     setBusy(true); setError('');
-    try { const result = await cmsRequest('/api/cms/import', { method: 'POST', body: { items: importRows.map(({ title, ...payload }) => ({ title, payload, module, workspace_id: selected.id })) } }); setNotice(`تم استيراد ${result.created} مادة كمسودات.`); setImportRows(null); setRevision(v => v + 1); }
+    try { const result = await cmsRequest('/api/cms/import', { method: 'POST', body: { items: importRows.map(({ title, ...payload }) => ({ title, payload: lessonArea?{...payload,lesson_audience:area}:payload, module, workspace_id: selected.id })) } }); setNotice(`تم استيراد ${result.created} مادة كمسودات.`); setImportRows(null); setRevision(v => v + 1); }
     catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   return <>
-    <div className="cms-heading"><h1>{me.is_admin ? 'لوحتي' : 'محتوى المنصة'}</h1>
+    <div className="cms-heading"><div>{me.is_admin?<SectionLinks area={area}/>:<h1>محتوى المنصة</h1>}</div>
       {boards.length>1 && <label>عرض المحتوى
         <select value={workspace} onChange={e=>filter('workspace_id',e.target.value)}>
           <option value="">الكل</option>
@@ -45,7 +49,7 @@ export default function ContentList({ me }) {
     <div className="cms-module-grid cms-entry-cards">
       {allowedModules.map(key=><Link key={key} to={destination(key)}>
         <span className="cms-module-icon" aria-hidden="true">{symbols[key]}</span>
-        <strong>{me.modules[key].label}</strong>
+        <strong>{key==='quiz'?'إضافة اختبار':me.modules[key].label}</strong>
       </Link>)}
     </div>
     {!allowedModules.length && <p className="cms-empty">لا توجد أقسام متاحة في هذه اللوحة حاليًا.</p>}

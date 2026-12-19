@@ -1,9 +1,10 @@
 // HTTP fixtures only. Real permission and publication behavior is covered by backend tests/test_cms.py.
 export function installCMSAPI() {
   const original = globalThis.fetch, content = new Map(), workspaces = [], staff = [], calls = [];
-  const modules = { quiz: { label: 'الامتحانات', resource: true, categories: {} }, worksheet: { label: 'أوراق العمل', resource: true, categories: {} }, workshops: { label: 'الورشات', resource: false, categories: { scientific: 'ورشات عالمية' } } };
-  const team_modules={students:['quiz','worksheet','film','activity','game','story_video'],other:['workshops','competitions','initiatives']};
-  team_modules.teachers=team_modules.students;
+  const modules = {parent_guide:{label:'دليل للأهل',resource:false,categories:{general:'عام'}},parent_quiz:{label:'اختبار للأهل',resource:false,categories:{general:'عام'}},assistant:{label:'المساعد',resource:false,categories:{general:'عام'}}, quiz: { label: 'الامتحانات', resource: true, categories: {} }, worksheet: { label: 'أوراق العمل', resource: true, categories: {} }, workshops: { label: 'الورشات', resource: false, categories: { scientific: 'ورشات عالمية' } } };
+  const team_modules={students:['class_activity','quiz','worksheet','film','activity','game','story_video'],other:['workshops','competitions','initiatives']};
+  team_modules.teachers=['plan',...team_modules.students.filter(k=>k!=='game')];
+  for(const [key,label] of Object.entries({class_activity:'نشاط صفي',plan:'دفتر التحضير',activity:'نشاط',film:'فيديو',game:'لعبة',story_video:'قصة'}))modules[key]={label,resource:true,categories:{}};
   for(const key of [...team_modules.students,...team_modules.other])modules[key]??={label:key,resource:team_modules.students.includes(key),categories:{}};
   const books = [{ id: 'book1', grade: 1, title: 'رياضيات الصف الأول', units: [{ id: 'unit1', title: 'الأعداد', lessons: [{ id: 'lesson1', title: 'الجمع' }] }] }];
   const ok = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -12,6 +13,8 @@ export function installCMSAPI() {
     const path = new URL(url).pathname, params = new URL(url).searchParams, method = options.method || 'GET', body = options.body ? JSON.parse(options.body) : null;
     const admin = options.headers?.Authorization === 'Bearer admin-token';
     calls.push({ path, method, body });
+    if (path==='/api/cms/overview')return ok({roles:{student:1},users:1,enabled:1,media_bytes:0,series:[{day:'2026-12-19',actions:1,registrations:1}],content:{}});
+    if (path==='/api/cms/accounts'||path==='/api/cms/exams/bank')return ok({items:[],total:0});
     if (path === '/api/auth/login') return ok({ access_token: body.username === 'administrator' ? 'admin-token' : 'editor-token' });
     if (path === '/api/auth/logout') return new Response(null, { status: 204 });
     if (path === '/api/curriculum/catalog') return ok({ books });

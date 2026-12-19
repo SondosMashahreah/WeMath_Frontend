@@ -13,7 +13,7 @@ import './paper/paper.css';
 const tools=[['mcq','اختيار من متعدد',FiList],['true_false','صح أو خطأ',FiCheckCircle]];
 const mime='application/x-wemath-question';
 
-export default function ExamBuilder({questions,onChange,workspaceId,bankAllowed,title,instructions,onInstructions,worksheet}) {
+export default function ExamBuilder({audience,questions,onChange,workspaceId,bankAllowed,title,instructions,onInstructions,worksheet}) {
   const [tab,setTab]=useState('manual'),[template,setTemplate]=useState(null),[save,setSave]=useState(null);
   const [message,setMessage]=useState(''),[preview,setPreview]=useState(false);
   const [editing,setEditing]=useState(questions.length?0:-1),[over,setOver]=useState(null);
@@ -108,9 +108,9 @@ export default function ExamBuilder({questions,onChange,workspaceId,bankAllowed,
         </>}
       </div>
       {message && <p role="status">{message}</p>}
-      {save && <div ref={bankPanel}><BankSave key={JSON.stringify(save)} workspaceId={workspaceId} kind={save.kind} defaultTitle={save.title} payload={save.payload} onClose={()=>setSave(null)}/></div>}
-      {tab==='generator' && <MathGenerator key={template?.id||'new'} workspaceId={workspaceId} initialTemplate={template?.payload} onAdd={items=>add(items)} remaining={30-questions.length}/>}
-      {tab==='bank' && <BankBrowser workspaceId={workspaceId} onChoose={choose}/>}
+      {save && <div ref={bankPanel}><BankSave audience={audience} key={JSON.stringify(save)} workspaceId={workspaceId} kind={save.kind} defaultTitle={save.title} payload={save.payload} onClose={()=>setSave(null)}/></div>}
+      {tab==='generator' && <MathGenerator audience={audience} key={template?.id||'new'} workspaceId={workspaceId} initialTemplate={template?.payload} onAdd={items=>add(items)} remaining={30-questions.length}/>}
+      {tab==='bank' && <BankBrowser audience={audience} workspaceId={workspaceId} onChoose={choose}/>}
     </>}
     {tab==='manual' && <div className="wm-worktable" data-preview={preview} onDragEnd={clear}>
       {!preview && <aside className="wm-tools">

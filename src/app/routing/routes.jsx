@@ -1,3 +1,4 @@
+import MaterialFeed from '../../features/platform/presentation/MaterialFeed.jsx';
 import Studio from '../../features/studio/Studio.jsx';
 import TeacherGamesPage from "../../features/platform/presentation/pages/TeacherGamesPage.jsx";
 import { Suspense } from "react";
@@ -58,6 +59,7 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
       { path: "register", element: <AccessPage role="parent" mode="register" /> },
       { element: <RequireAccount role="parent" />, children: [{ element: <ParentLayout />, children: [
         { index: true, element: <ParentPage /> },
+        { path: "materials", element: <MaterialFeed family/> },
         { path: "menu", element: <ParentPage page="menu" /> },
         { path: "children/:childId/menu", element: <ParentPage page="menu" /> },
         { path: "account", element: <ParentPage key="account" page="account" /> },
@@ -88,6 +90,7 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
     ] },
     ...["workshops", "competitions", "initiatives"].map(section => ({ path: section, children: contentRoutes(section) })),
     { path: "assistant", element: <AssistantPage /> },
+    { path: "assistant/guide", element: <MaterialFeed/> },
     { path: "*", element: <RouteFeedback /> },
   ],
 }];

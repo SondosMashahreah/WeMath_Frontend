@@ -1,36 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { usePlatformData } from '../../application/usePlatformData.js';
 import { teacherToken } from '../../infrastructure/client.js';
-import { API_BASE_URL } from '../../../../shared/api/client.js';
+import PrivateMedia from '../../../../shared/media/PrivateMedia.jsx';
 import PublishedItem from '../../../student/presentation/activity/PublishedItem.jsx';
-
-function TeacherMedia({asset}) {
-  const [url,setUrl] = useState('');
-  useEffect(() => {
-    const controller = new AbortController();
-    let objectUrl;
-    fetch(API_BASE_URL + '/api/platform/teachers/lesson-media/' + encodeURIComponent(asset.asset_id), {
-      signal:controller.signal, headers:{Authorization:'Bearer '+teacherToken()}
-    }).then(response => {
-      if (!response.ok) throw new Error();
-      return response.blob();
-    }).then(blob => {
-      if (controller.signal.aborted) return;
-      objectUrl = URL.createObjectURL(blob);
-      setUrl(objectUrl);
-    }).catch(() => { if (!controller.signal.aborted) setUrl(null); });
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [asset.asset_id]);
-  if (!url) return <p>{url === null ? 'تعذّر تحميل الملف' : 'تحميل الملف…'}</p>;
-  return <figure>{asset.kind === 'video'
-    ? <video controls src={url} aria-label={asset.caption || 'فيديو الدرس'}/>
-    : <img src={url} alt={asset.alt || ''}/>}
-    {asset.caption && <figcaption>{asset.caption}</figcaption>}
-  </figure>;
-}
 
 export default function TeacherResources({lessonId}) {
   const {data,error,retry} = usePlatformData('/api/platform/teachers/lessons/'+encodeURIComponent(lessonId)+'/resources',true);
@@ -50,6 +22,6 @@ export default function TeacherResources({lessonId}) {
     {group?.items.map(item => <PublishedItem key={item.content_id} item={item}
       media={['film','story_video'].includes(active)}
       gallery={<div className="wm-media-gallery">{item.media?.map(asset =>
-        <TeacherMedia key={asset.asset_id} asset={asset}/>)}</div>}/>)}
+        <PrivateMedia endpoint="/api/platform/teachers/lesson-media/" token={teacherToken()} key={asset.asset_id} asset={asset}/>)}</div>}/>)}
   </section>;
 }

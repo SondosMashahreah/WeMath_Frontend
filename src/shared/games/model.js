@@ -31,6 +31,7 @@ export function validateGame(g) {
   return '';
 }
 export function importQuestions(game, questions) {
+  if (questions.some(q => !q.options?.length || q.drawing)) throw new Error("اختاري أسئلة بخيارات دون رسوم مضمّنة لهذا القالب");
   if (![...CHOICE, ...PAIRS].includes(game.kind)) throw new Error('استيراد الأسئلة متاح للمسابقة والمطابقة والذاكرة والعجلة والمتاهة وصح/خطأ');
   if (game.kind === 'true_false' && questions.some(q => q.type !== 'true_false')) throw new Error('اختر أسئلة صح/خطأ فقط');
   const items = questions.map(q => ({ ...emptyItem(game.kind), prompt: q.prompt, answer: q.options[q.correct], options: [...q.options], correct: q.correct, explanation: q.explanation || '', image_url: q.image_url || '', image_alt: q.image_alt || '' }));

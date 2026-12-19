@@ -1,3 +1,4 @@
+import ImportedPractice from '../../../shared/exams/ImportedPractice.jsx';
 import MathText from "../../../shared/exams/MathText.jsx";
 import QuestionImage from "../../../shared/exams/QuestionImage.jsx";
 import { useState } from "react";
@@ -6,6 +7,11 @@ export default function PracticeActivity({ activity }) {
   const [answers, setAnswers] = useState({}), [checked, setChecked] = useState(false);
   const questions = activity.questions || [];
   if (!questions.length) return null;
+  if(questions.some(q=>q.section||q.correction||!q.options.length))return <section className="platform-practice">
+    <p>{activity.instructions}</p>
+    <ImportedPractice questions={questions} answers={answers} checked={checked} change={(i,v)=>{setAnswers({...answers,[i]:v});setChecked(false);}}
+      check={()=>setChecked(true)} reset={()=>{setAnswers({});setChecked(false);}}/>
+  </section>;
   return <section className="platform-practice">
     <h3>جرّب النشاط</h3><p>{activity.instructions}</p>
     {questions.map((question, index) => <fieldset key={index}>

@@ -65,7 +65,11 @@ export default function ContentEditor({ me }) {
           <option value="local-inclusive-math-tools">إنتاج وسائل الرياضيات التعليمية لذوي الإعاقة</option>
           <option value="local-super-pi">سوبر باي فلسطين</option>
         </select></label>}
-      {paper && <ExamBuilder audience={form.module==='parent_quiz'?'parents':form.payload.lesson_audience||(workspace.team_type==='teachers'?'teachers':'students')} questions={form.payload.questions} onChange={value=>field('questions',value)}
+      {paper && <ExamBuilder module={form.module} sources={form.payload.word_sources} onMetadata={(data,source)=>{
+        setForm(old=>({...old,title:old.title.trim()?old.title:data.title,payload:{...old.payload,
+          body:old.payload.body.trim()?old.payload.body:data.instructions,
+          word_sources:source?[...(old.payload.word_sources||[]),source]:old.payload.word_sources}}));
+      }} audience={form.module==='parent_quiz'?'parents':form.payload.lesson_audience||(workspace.team_type==='teachers'?'teachers':'students')} questions={form.payload.questions} onChange={value=>field('questions',value)}
         workspaceId={form.workspace_id} bankAllowed={me.is_admin || workspace.modules.includes('quiz')}
         title={form.title} instructions={form.payload.body} onInstructions={value=>field('body',value)}
         worksheet={form.module==='worksheet'}/>}

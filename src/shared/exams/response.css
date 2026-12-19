@@ -1,0 +1,13 @@
+.wm-response{overflow:auto;max-width:100%;margin:10px 0;padding:4px}
+.wm-response td{border:1px solid #bccfc7;min-width:68px;padding:7px;text-align:center}
+.wm-response table{border-collapse:collapse;width:100%}
+.wm-response td input{width:100%;min-width:52px;text-align:center}
+.wm-response-text,.wm-response td input{border:1px solid #99b7ae;border-radius:8px;padding:9px;font:inherit;box-sizing:border-box}
+.wm-response-text{width:100%;margin:10px 0;resize:vertical}
+.wm-ticks{display:flex;gap:3px;background:linear-gradient(#275a49,#275a49) center 15px/100% 2px no-repeat;width:max-content;padding:0 10px}
+.wm-ticks button[type=button]{background:transparent;color:#224a40;border:none;padding:4px;min-width:34px;font:inherit}
+.wm-ticks button:before{content:'';display:block;width:2px;height:18px;margin:2px auto;background:#275a49}
+.wm-ticks button[aria-pressed=true]:before{border-radius:100%;background:#dc7128;width:18px}
+.wm-response-group{border-inline-start:4px solid #dc7128;padding:10px;background:#fbf6ef;white-space:pre-wrap}
+.wm-response-task{min-width:0;overflow-wrap:anywhere;margin-block:18px}
+.wm-response-task legend{white-space:pre-wrap}

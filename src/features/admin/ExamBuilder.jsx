@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { FiCheckCircle, FiList, FiMove, FiPlus } from 'react-icons/fi';
+import WordImport from './WordImport.jsx';
 import { emptyQuestion } from './examPresets.js';
 import MathGenerator from './MathGenerator.jsx';
 import BankSave from './BankSave.jsx';
@@ -10,10 +11,10 @@ import MathField from './paper/MathField.jsx';
 import QuestionFields from './paper/QuestionFields.jsx';
 import './paper/paper.css';
 
-const tools=[['mcq','اختيار من متعدد',FiList],['true_false','صح أو خطأ',FiCheckCircle]];
+const tools=[['mcq','اختيار من متعدد',FiList],['true_false','صح أو خطأ',FiCheckCircle],['written','إجابة كتابية',FiList],['numeric','إجابة عددية',FiList],['table','جدول',FiList],['line','خط الأعداد',FiList]];
 const mime='application/x-wemath-question';
 
-export default function ExamBuilder({audience,questions,onChange,workspaceId,bankAllowed,title,instructions,onInstructions,worksheet}) {
+export default function ExamBuilder({module,sources,onMetadata,audience,questions,onChange,workspaceId,bankAllowed,title,instructions,onInstructions,worksheet}) {
   const [tab,setTab]=useState('manual'),[template,setTemplate]=useState(null),[save,setSave]=useState(null);
   const [message,setMessage]=useState(''),[preview,setPreview]=useState(false);
   const [editing,setEditing]=useState(questions.length?0:-1),[over,setOver]=useState(null);
@@ -37,6 +38,7 @@ export default function ExamBuilder({audience,questions,onChange,workspaceId,ban
   function insert(kind,at){
     const q=emptyQuestion();
     if(kind==='true_false'){q.type=kind;q.options=['صح','خطأ'];}
+    if(!['mcq','true_false'].includes(kind))Object.assign(q,{type:kind,options:[],grid:kind==='table'?[['',''],['','']]:[]});
     add([q],at);
   }
   function move(from,to){
@@ -100,6 +102,8 @@ export default function ExamBuilder({audience,questions,onChange,workspaceId,ban
     </div>
     {!preview && <>
       <div className="cms-actions">
+        {module&&<WordImport workspaceId={workspaceId} module={module} sources={sources} remaining={30-questions.length}
+          onImport={(items,data,source)=>{add(items);onMetadata(data,source);setSave(null);setMessage('تمت إضافة '+items.length+' بندًا. راجعي الإجابات واحفظي المسودة.');}}/>}
         {bankAllowed && <>
           <button type="button" aria-pressed={tab==='manual'} onClick={()=>setTab('manual')}>تحرير الأسئلة</button>
           <button type="button" aria-pressed={tab==='generator'} onClick={()=>setTab('generator')}>توليد نسخ بالأرقام</button>
@@ -131,6 +135,7 @@ export default function ExamBuilder({audience,questions,onChange,workspaceId,ban
           {preview?'لا توجد أسئلة بعد':<><FiPlus/><strong>اسحبي السؤال إلى هنا</strong><span>أو اختاري نوعه من عناصر الورقة</span></>}
         </div>}
         {questions.map((q,i)=><div key={i}>
+          {q.section&&q.section!==questions[i-1]?.section&&<h3 className="wm-section">{q.section}</h3>}
           {!preview && gap(i)}
           <section className="wm-block" data-question={i} data-editing={!preview && editing===i}
             >
@@ -138,6 +143,7 @@ export default function ExamBuilder({audience,questions,onChange,workspaceId,ban
               {!preview && <button type="button" draggable onDragStart={e=>start(e,'move:'+i)}
                 className="wm-grip" aria-label={'سحب السؤال '+(i+1)}><FiMove/></button>}
               <strong>السؤال {i+1}</strong>
+              {!preview&&q.options.length>0&&q.correct<0&&<small>بانتظار تحديد الإجابة</small>}
               {!preview && <>
                 <button type="button" aria-label={'رفع السؤال '+(i+1)} disabled={!i} onClick={()=>move(i,i-1)}>↑</button>
                 <button type="button" aria-label={'خفض السؤال '+(i+1)} disabled={i===questions.length-1} onClick={()=>move(i,i+1)}>↓</button>

@@ -16,7 +16,7 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
   const [finished, setFinished] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const music = useRef(null);
-  const [sound, setSound] = useState("auto");
+  const [playing, setPlaying] = useState(false);
   const skipOnMount = useRef(skipIntro);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
         engine.current = createBeeScene({
           canvas: canvas.current, host: host.current, hitTargets,
           reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-          music: music.current, onSound: setSound,
+          music: music.current,
           onStage: setStage, onFinish: () => setFinished(true), onMenu: setMenuOpen,
         });
         if (skipOnMount.current) engine.current.skip();
@@ -75,15 +75,11 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
       style={{ "--background": BEE_THEME.background, "--ink": BEE_THEME.ink, "--icon": BEE_THEME.icon }}>
       <canvas ref={canvas} className="bee-canvas" aria-hidden="true" />
       {!skipOnMount.current && <>
-        <audio ref={music} preload="auto" src={import.meta.env.BASE_URL + "audio/WeMath-Cinematic.mp3"} />
-        {rendererState === "ready" && !modalOpen && !menuOpen && sound !== "unavailable" &&
-          (!finished || sound === "blocked") && (
-          <button className="bee-intro-sound" type="button" dir="rtl" onClick={() => {
-            if (sound !== "auto") setFinished(false);
-            engine.current?.toggleSound();
-          }}>
-            {sound === "auto" ? "كتم الصوت" : "إعادة المقدمة بالصوت"}
-          </button>
+        <audio ref={music} preload="auto" src={import.meta.env.BASE_URL + "audio/WeMath-Cinematic.mp3"}
+          onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+        {playing && !finished && !modalOpen && (
+          <button className="bee-intro-sound" type="button" dir="rtl"
+            onClick={() => engine.current?.muteIntro()}>كتم الصوت</button>
         )}
       </>}
       <h1 className="sr-only">WE MATH</h1>

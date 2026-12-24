@@ -14,7 +14,7 @@ import { createHiveProjection } from "./hive/projection.js";
 const font = new FontLoader().parse(fontData);
 
 /** The automatic 3D introduction and ten display-only honeycomb cells. */
-export function createBeeScene({ canvas, host, hitTargets, onStage, onFinish, onMenu, music, onSound, reduced = false }) {
+export function createBeeScene({ canvas, host, hitTargets, onStage, onFinish, onMenu, music, reduced = false }) {
   let disposed = false, raf = 0, width = 1, height = 1, lastTime = 0;
   let opened = false, finished = false, hovered = null, active = true;
   const pointerMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -561,36 +561,48 @@ return {
     renderer.render(scene, camera);
     if (!document.hidden && active) raf = requestAnimationFrame(frame);
   }
-  let sound = "auto", attempt = 0;
+  let muted = false, attempt = 0, pending = false;
+  const gestures = ["click", "keydown", "pointerup"];
+  function clearRetry() {
+    for (const type of gestures) window.removeEventListener(type, retryMusic, true);
+  }
+  function retryMusic(event) {
+    if (!event.isTrusted || event.key === "Escape") return;
+    playMusic();
+  }
   function pauseMusic() {
+    clearRetry();
     attempt++;
+    pending = false;
     music?.pause();
   }
+  function muteIntro() {
+    muted = true;
+    pauseMusic();
+  }
   function playMusic() {
-    if (!music || reduced || sound !== "auto" || finished || !active || document.hidden) return;
+    if (!music || disposed || reduced || muted || finished || !active ||
+        document.hidden || pending || !music.paused) return;
+    clearRetry();
     const id = ++attempt;
+    pending = true;
+    const sync = () => {
+      const time = timeline.time();
+      if (Math.abs(time - music.currentTime) > 0.08) music.currentTime = time;
+    };
+    // Join the current frame on a late gesture without restarting the intro.
+    if (music.readyState >= 1) sync();
     music.play().then(() => {
       if (id !== attempt || disposed) return;
-      const time = timeline.time();
-      if (Math.abs(time - music.currentTime) > 0.12) music.currentTime = time;
+      pending = false;
+      sync();
     }).catch(error => {
-      if (id !== attempt || disposed || error.name === "AbortError") return;
-      sound = error.name === "NotAllowedError" ? "blocked" : "unavailable";
-      onSound?.(sound);
+      if (id !== attempt || disposed) return;
+      pending = false;
+      if (error.name === "NotAllowedError") {
+        for (const type of gestures) window.addEventListener(type, retryMusic, true);
+      }
     });
-  }
-  function toggleSound() {
-    if (reduced || !music || !active || opened) return;
-    if (sound === "auto") {
-      pauseMusic();
-      sound = "muted";
-    } else {
-      sound = "auto";
-      music.currentTime = 0;
-      start();
-      playMusic();
-    }
-    onSound?.(sound);
   }
   const timeline = gsap.timeline({ paused: true, onComplete() { finished = true; pauseMusic(); onFinish(); } });
   timeline.to(clock, { seconds: STORY_DURATION, duration: INTRO_DURATION, ease: "none" });
@@ -620,9 +632,9 @@ return {
     }
   };
   document.addEventListener("visibilitychange", visibility);
-  start(); raf = requestAnimationFrame(frame);
+  start(); playMusic(); raf = requestAnimationFrame(frame);
   return {
-    skip, toggleMenu, toggleSound,
+    skip, toggleMenu, muteIntro,
     setActive(value) {
       active = value;
       cancelAnimationFrame(raf);

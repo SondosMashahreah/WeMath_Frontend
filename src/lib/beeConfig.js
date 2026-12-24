@@ -105,7 +105,7 @@ export const DESKTOP_HIVE = {
 export const DESKTOP_FLIP_DURATION = 1;
 
 // Seconds, rather than scroll positions. Change INTRO_DURATION to retime everything.
-export const INTRO_DURATION = 7;
+export const INTRO_DURATION = 4;
 export const ENTRANCE_DELAY = 0.5;
 export const INTRO_WORD_HOLD = 1;
 // Timeline coordinates stay fixed; INTRO_DURATION changes the playback speed.

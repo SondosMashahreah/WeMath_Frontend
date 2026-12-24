@@ -4,8 +4,8 @@ import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import fontData from "three/examples/fonts/helvetiker_bold.typeface.json";
-import { proofPoints } from "../lib/geometry.js";
-import { BEE_THEME, INTRO_DURATION, STORY_DURATION, DISC_RADIUS, SECTOR_COUNT, SECTOR_COLORS, DESKTOP_FLIP_DURATION, between, lerp, medallionOutline, introProofProgress, stageAt, cameraBounds, hiveLayout, ENTRANCE_DELAY } from "../lib/beeConfig.js";
+import { proofPose, sectorPoints, RADIUS } from "../lib/geometry.js";
+import { BEE_THEME, INTRO_DURATION, STORY_DURATION, DISC_RADIUS, SECTOR_COUNT, SECTOR_COLORS, DESKTOP_FLIP_DURATION, between, lerp, medallionOutline, stageAt, cameraBounds, hiveLayout, ENTRANCE_DELAY } from "../lib/beeConfig.js";
 
 import { createSmallHive } from "./smallHive.js";
 import { createHiveRenderer, createHivePrimitives } from "./hive/rendering.js";
@@ -130,10 +130,10 @@ export function createBeeScene({ canvas, host, hitTargets, onStage, onFinish, on
     word.rotation.x = 0.35 * (1 - between(clock.seconds, 0, 1.05));
     shine.value = between(clock.seconds, 1.08, 1.22) * (1 - between(clock.seconds, 1.98, 2.15));
     shineX.value = lerp(-4.5, 4.5, between(clock.seconds, 1.08, 2.15));
-    const delayedT = Math.max(0, t - 1);
+    const delayedT = Math.max(0, t - 0.55);
     const focus = between(delayedT, 1.65, 3.05);
     const morph = between(delayedT, 3.18, 5.2);
-    const vanish = 1 - between(delayedT, 5.35, 6.1);
+    const vanish = 1 - between(t, 5.25, 6.05);
     strokeMaterial.opacity = vanish;
     for (const glyph of wordLetters) {
       if (glyph.char !== "W" && glyph.char !== "M") {
@@ -167,108 +167,52 @@ export function createBeeScene({ canvas, host, hitTargets, onStage, onFinish, on
   proof.name = "intro-proof";
   world.add(proof);
   const sectorMats = SECTOR_COLORS.map(color => material(color, { transparent: true }));
+  // All pieces share one rigid wedge. Only the bevel changes during the merge.
+  const unit = DISC_RADIUS / RADIUS;
+  const outline = sectorPoints({ x: 0, y: 0, angle: 0 })
+    .map(v => ({ x: v.x * unit, y: -v.y * unit })).reverse();
+  const wedge = prism(outline, 0.24, 0.008);
+  const mergeColor = new THREE.Color(BEE_THEME.honey);
+  let lastUnion = 0;
   const sectors = Array.from({ length: SECTOR_COUNT }, (_, i) => {
-    const shape = proofPoints(i, 0.27).map(v => ({ x: v.x / 172 * DISC_RADIUS, y: -v.y / 172 * DISC_RADIUS })).reverse();
-    const object = mesh(prism(shape, 0.24, 0.008), sectorMats[i % 2], proof);
-    object.name = `intro-sector-${i}`;
-    return object;
-  });
-function renderProof(t) {
-  proof.visible = t >= 5.05 && t < 13.08;
-  if (!proof.visible) return;
-
-  const originalP = introProofProgress(t);
-
-  const strength = between(t, 5.05, 5.75);
-  const union = between(t, 12.1, 12.9);
-
-  sectorMats.forEach(m => {
-    m.opacity = strength;
+    // Scatter rotates about the world origin, bending about the wedge tip.
+    const pivot = new THREE.Group();
+    proof.add(pivot);
+    const piece = mesh(wedge, sectorMats[i % 2], pivot);
+    piece.name = `intro-sector-${i}`;
+    const offset = i - (SECTOR_COUNT - 1) / 2;
+    return { pivot, piece, dx: Math.sign(offset) * (0.15 + Math.abs(offset) * 0.025),
+      wave1: Math.sin(i * 2.17), wave2: Math.cos(i * 1.43) };
   });
 
-  sectorMats[0].color
-    .set(SECTOR_COLORS[0])
-    .lerp(new THREE.Color(BEE_THEME.honey), union);
+  function renderProof(t) {
+    proof.visible = t >= 5.05 && t < 13.08;
+    if (!proof.visible) return;
+    const strength = between(t, 5.05, 5.75);
+    const union = between(t, 12.1, 12.9);
+    sectorMats.forEach((m, i) => {
+      m.opacity = strength;
+      m.color.set(SECTOR_COLORS[i]).lerp(mergeColor, union);
+    });
+    if (union !== lastUnion) {
+      updatePrism(wedge, outline, 0.24, 0.008 * (1 - union));
+      lastUnion = union;
+    }
 
-  sectorMats[1].color
-    .set(SECTOR_COLORS[1])
-    .lerp(new THREE.Color(BEE_THEME.honey), union);
-
-  // 1) scatter
-  const scatterOut = between(t, 5.05, 5.8);
-
-  // 2) ط§ظ„ط±ط¬ظˆط¹ ظ„ظ„ظ…ط³طھط·ظٹظ„
-  const settle = between(t, 5.8, 7.3);
-
-  // 3) ط¨ط¹ط¯ ظ…ط§ ظٹظƒطھظ…ظ„ ط§ظ„ظ…ط³طھط·ظٹظ„ ظ†ط±ط¬ط¹ ظ„ظ„ط­ط±ظƒط© ط§ظ„ط£طµظ„ظٹط©
-  const continueOriginal = between(t, 7.3, 8.0);
-
-  // p = 0.38 ظ‡ظˆ ظˆط¶ط¹ ط§ظ„ظ…ط³طھط·ظٹظ„ ط§ظ„ظ…ط±طھط¨ ظپظٹ geometry.js
-  const rectangleP = 0.38;
-
-  // ط®ظ„ط§ظ„ ط§ظ„طھظ†ط§ط«ط± ظˆط§ظ„ط±ط¬ظˆط¹: ظ†ط«ط¨طھ ط§ظ„ط´ظƒظ„ ط¹ظ„ظ‰ ط§ظ„ظ…ط³طھط·ظٹظ„
-  // ظˆط¨ط¹ط¯ظ‡ط§ ظ†ط³ظ…ط­ ظ„ظ„ط£ظ†ظٹظ…ظٹط´ظ† ط§ظ„ط£طµظ„ظٹ ظٹظƒظ…ظ„
-  const p =
-    t < 7.3
-      ? rectangleP
-      : lerp(rectangleP, originalP, continueOriginal);
-
-  sectors.forEach((object, i) => {
-    const outline = proofPoints(i, p).map(v => ({
-      x: v.x / 172 * DISC_RADIUS,
-      y: -v.y / 172 * DISC_RADIUS,
-    }));
-
-    outline.reverse();
-
-    updatePrism(
-      object.geometry,
-      outline,
-      0.24,
-      0.008 * (1 - union)
-    );
-
-    // Scatter offsets
-    const center = (SECTOR_COUNT - 1) / 2;
-    const fromCenter = i - center;
-
-    const wave1 = Math.sin(i * 2.17);
-    const wave2 = Math.cos(i * 1.43);
-
-    const scatterAmount =
-      scatterOut * (1 - settle);
-
-    const offsetX =
-      Math.sign(fromCenter || 1) *
-      (0.15 + Math.abs(fromCenter) * 0.025) *
-      scatterAmount;
-
-    const offsetY =
-      wave1 *
-      0.75 *
-      scatterAmount;
-
-    const offsetZ =
-      wave2 *
-      0.55 *
-      scatterAmount;
-
-    object.position.set(
-      offsetX,
-      offsetY,
-      offsetZ
-    );
-
-    object.rotation.x =
-      wave2 * 0.65 * scatterAmount;
-
-    object.rotation.y =
-      wave1 * 0.85 * scatterAmount;
-
-    object.rotation.z =
-      wave2 * 0.55 * scatterAmount;
-  });
-}
+    const scatter = between(t, 5.05, 5.8) * (1 - between(t, 5.8, 7.3));
+    // proofPose already eases each movement. Avoid a second hold after settling.
+    const p = t <= 7.3 ? 0.405
+      : t < 9.25 ? lerp(0.405, 0.455, (t - 7.3) / 1.95)
+      : t < 11.3 ? lerp(0.455, 0.585, (t - 9.25) / 2.05)
+      : lerp(0.6, 0.66, Math.min(1, (t - 11.3) / 1.2));
+    sectors.forEach(({ pivot, piece, dx, wave1, wave2 }, i) => {
+      const pose = proofPose(i, p);
+      piece.position.set(pose.x * unit, -pose.y * unit, 0);
+      piece.rotation.z = -pose.angle;
+      pivot.position.set(dx * scatter, wave1 * 0.75 * scatter, wave2 * 0.55 * scatter);
+      pivot.rotation.set(wave2 * 0.65 * scatter, wave1 * 0.85 * scatter, wave2 * 0.55 * scatter);
+    });
+  }
 
   const emblem = new THREE.Group();
   world.add(emblem);

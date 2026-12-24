@@ -10,7 +10,10 @@ export default function StudentPage({ account = false }) {
   const { profile, clear } = useAccount(), curriculum = useCurriculum(), location = useLocation(), { go } = usePageNavigation();
   const profileIncomplete = !profile.grade || [11, 12].includes(Number(profile.grade)) && !profile.track;
   if (profileIncomplete) return <Navigate replace to={`/student/profile?next=${encodeURIComponent(location.pathname + location.search)}`} />;
-  if (!account && ["/student", "/student/dashboard"].includes(location.pathname.replace(/\/+$/, ""))) return <StudentDashboard profile={profile} onHome={()=>go("/")} />;
+  const panel = new URLSearchParams(location.search).get("panel") ||
+    (location.hash.startsWith("#sd-") ? location.hash.slice(4) : location.hash.startsWith("#task-") ? "stats" : "");
+  if (!account && ["units","achievements","resume","stats","notices","topics","lessons"].includes(panel))
+    return <StudentDashboard key={panel} panel={panel} profile={profile} />;
   function logout() {
     go("/", { replace: true, flushSync: true });
     clear();

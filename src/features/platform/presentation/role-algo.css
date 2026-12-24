@@ -10,9 +10,6 @@
 .role-algo .platform-ai-mascot-bubble, .role-algo .platform-ai-mascot-caption { display: none; }
 .role-algo .algo-mascot-button { width: 96px; max-width: 100%; border-radius: 24px; }
 .role-algo .algo-mascot-art { display: block; width: 100%; height: auto; max-height: 122px; }
-.role-algo-launcher[data-open="false"] { animation: role-algo-stroll 12s ease-in-out infinite; }
-.role-algo-launcher:hover, .role-algo-launcher:focus-within { animation-play-state: paused; }
-@keyframes role-algo-stroll { 0%, 100% { transform: translateX(0); } 45%, 65% { transform: translateX(22px); } }
 .role-algo-panel {
   width: min(390px, calc(100vw - 28px)); height: min(490px, calc(100dvh - 150px));
   min-height: 150px; background: #fffdf9; border: 1px solid #ead7c0;
@@ -53,3 +50,37 @@
 .algo-plan-link { display: flex; justify-content: space-between; gap: 6px; text-decoration: none; color: #83400e; border: 1px solid #e0c5a5; border-radius: 7px; padding: 5px 8px; margin-top: 4px; font-weight: 700; }
 .algo-plan-link:focus-visible { outline: 2px solid #b06016; outline-offset: 2px; }
 .algo-study-plan > small { color: #715b46; font-size: 11px; }
+
+/* The same launcher serves students, parents and teachers. */
+.role-algo .role-algo-launcher {width:86px;transform-origin:center}
+.role-algo .algo-mascot-button {width:100%;min-height:48px}
+.role-algo .algo-mascot-walker {animation:none;transform:none}
+.role-algo-launcher[data-open=false] .algo-rig {animation:none;transform:none}
+.role-algo-launcher[data-open=true] [data-mood="jump"] .algo-rig {animation:none}
+.role-algo-launcher[data-open=false] .algo-mascot-button {display:flex;align-items:flex-start}
+.role-algo-launcher[data-open=false] .algo-mascot-walker {width:100%}
+.role-algo .role-algo-launcher[data-open=false] {
+  transform:translate(-34px,-16dvh) rotate(24deg);transition:transform .22s ease;
+}
+.role-algo-launcher[data-open=false] .algo-rig > :not(.algo-head),
+.role-algo-launcher[data-open=false] .algo-shadow {display:none}
+.role-algo-launcher[data-open=false] .algo-mascot-button {height:60px;overflow:hidden}
+.role-algo-launcher[data-open=false] .algo-mascot-art {transform:translateY(-1px)}
+.role-algo .role-algo-launcher[data-open=false]:is(:hover,:focus-within) {
+  transform:translate(-18px,-16dvh) rotate(12deg)
+}
+@media(prefers-reduced-motion:no-preference){
+  .role-algo-launcher[data-open=true] {animation:algo-land .48s cubic-bezier(.25,.7,.38,1) both}
+  .role-algo-panel {animation:algo-reveal .25s .22s ease-out both}
+}
+@keyframes algo-land {
+  0% {transform:translate(-34px,-16dvh) rotate(24deg)}
+  34% {transform:translate(14px,-19dvh) rotate(-9deg)}
+  78% {transform:translateY(5px) scaleY(.95)}
+  100% {transform:none}
+}
+@keyframes algo-reveal {from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-height:440px){
+  .role-algo .role-algo-launcher[data-open=true]{width:55px}
+  .role-algo-panel{min-height:0;max-height:calc(100dvh - 100px)}
+}

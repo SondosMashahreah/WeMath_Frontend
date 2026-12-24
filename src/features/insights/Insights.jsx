@@ -20,7 +20,7 @@ function Week({weekly,teacher}){
   </div>;
 }
 
-export default function Insights({teacher=false,childId}){
+export default function Insights({teacher=false,childId,showNotices=false}){
   const path='/api/insights/'+(teacher?'teacher':childId?'children/'+childId:'student');
   const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [filter,setFilter]=useState(false),[limit,setLimit]=useState(6);
@@ -75,7 +75,7 @@ export default function Insights({teacher=false,childId}){
     {data&&<>
       <Week weekly={data.weekly} teacher={teacher}/>
       {data.tips.length>0&&<div className="wi-tips"><strong>خطوة مقترحة</strong>{data.tips.slice(0,3).map((tip,i)=><p key={i}>{tip}</p>)}</div>}
-      <details>
+      <details open={showNotices || undefined}>
         <summary>التنبيهات <b>{digits(unread.length)} غير مقروءة</b></summary>
         <div className="wi-heading"><button aria-pressed={filter} onClick={()=>setFilter(!filter)}>{filter?'عرض الكل':'غير المقروء فقط'}</button>
           {unread.length>0&&<button disabled={busy} onClick={()=>action.current(unread.slice(0,200).map(n=>n.key))}>{unread.length>200?'تعليم أول ٢٠٠ كمقروءة':'تعليم الكل كمقروء'}</button>}</div>

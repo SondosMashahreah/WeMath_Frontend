@@ -80,7 +80,7 @@ function CellContent({ item, back = false }) {
   );
 }
 
-export default function StudentHive({ view, selectedLesson, onSelect, onBack }) {
+export default function StudentHive({ aboveCenter, view, selectedLesson, onSelect, onBack }) {
   const host = useRef(null), canvas = useRef(null), engine = useRef(null), hitTargets = useRef({});
   const [status, setStatus] = useState("loading");
 
@@ -104,6 +104,7 @@ export default function StudentHive({ view, selectedLesson, onSelect, onBack }) 
   return <div className="student-hive-stage bee-experience" ref={host} data-view={view.key} aria-busy={status === "loading"}>
     <canvas className="bee-canvas" ref={canvas} aria-hidden="true" />
     {status === "ready" && <>
+      {aboveCenter && <div className="student-above" ref={node => { hitTargets.current.aboveCenter = node; }}>{aboveCenter}</div>}
       <button type="button" className="bee-hit student-center" ref={node => { hitTargets.current.center = node; }}
         data-hover-id="center" aria-label={`${view.title} — رجوع`} onClick={onBack}
         onPointerEnter={hover} onPointerLeave={leave} onFocus={hover} onBlur={leave}>

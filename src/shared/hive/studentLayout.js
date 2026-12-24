@@ -12,7 +12,7 @@ export function studentLayout(width, viewportHeight, items) {
     const cellHeight = cellWidth * Math.sqrt(3) / 2;
     const stepY = cellHeight + 12, rows = Math.ceil(items.length / columns);
     const centerWidth = Math.min(250, width * .62);
-    const gridTop = centerWidth * Math.sqrt(3) / 2 + 65;
+    const gridTop = centerWidth * Math.sqrt(3) / 2 + 96;
     const height = Math.max(viewportHeight, gridTop + (rows - 1) * stepY + stepY / 2 + cellHeight + 45);
     if (items.length === 7) {
       const cx = width / 2;
@@ -58,7 +58,7 @@ export function studentLayout(width, viewportHeight, items) {
         };
       });
     }
-    return { width, height, mobile, center: { x: width / 2, y: centerWidth * Math.sqrt(3) / 4 + 20, width: centerWidth, height: centerWidth * Math.sqrt(3) / 2 }, cells };
+    return { width, height, mobile, center: { x: width / 2, y: centerWidth * Math.sqrt(3) / 4 + 51, width: centerWidth, height: centerWidth * Math.sqrt(3) / 2 }, cells };
   }
   const reference = DESKTOP_HIVE;
   const height = viewportHeight, fit = Math.min(width / reference.width, height / reference.height);

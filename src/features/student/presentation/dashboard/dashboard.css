@@ -23,3 +23,10 @@
 .student-portal .sd-finish {position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;background:#244237;color:white;padding:10px 20px;border:0;border-radius:12px;font:inherit}
 @media(max-width:700px){.sd-mobile{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:18px}.sd-mobile a{padding:9px;font-weight:bold}}
 @media(min-width:701px) and (max-width:1000px){.sd-stats{grid-template-columns:repeat(2,1fr)}.sd-grid{grid-template-columns:1fr}.sd-orbit{display:none}}
+
+.sd-tab {width:min(94%,1120px);margin:24px auto 80px;padding-bottom:60px;font-size:18px}
+.sd-tab .sd-section {margin-top:18px}
+.sd-tab .sd-resource,.sd-tab .sd-unit {box-shadow:0 6px 20px #50382006}
+.sd-tab .sd-more {display:inline-block;padding:18px 0}
+.sd-tab .sd-unit summary {cursor:pointer}
+@media(max-width:660px){.sd-tab .sd-grid{grid-template-columns:minmax(0,1fr)}}

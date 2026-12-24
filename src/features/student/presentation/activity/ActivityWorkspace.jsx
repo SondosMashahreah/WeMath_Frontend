@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
 import { CheckpointContext, useCheckpointState } from '../../../../shared/activity/checkpoint.js';
 import { easternDigits } from '../../../../shared/i18n/easternDigits.js';
@@ -35,9 +35,8 @@ function ActivityBody({item,activity,tracking,readOnly,onNext,onBack,hasNext,onV
     </>}
   </div>;
 }
-export default function ActivityWorkspace({lessonId,activity,item,readOnly,onReceipt,onSaved,switchRef,...props}){
+export default function ActivityWorkspace({lessonId,activity,item,readOnly,onReceipt,onSaved,...props}){
   const tracking=useActivitySession({lessonId,activity,resourceKey:String(item.content_id),readOnly});
-  const switching=useRef(false), pending=useRef(false);
   const receipt=tracking.session?.row;
   const previous=useRef(null);
   const notify=useEffectEvent(row=>{
@@ -47,17 +46,36 @@ export default function ActivityWorkspace({lessonId,activity,item,readOnly,onRec
     previous.current={id:row.id,status:row.status,active_seconds:row.active_seconds};
   });
   useEffect(()=>{if(receipt)notify(receipt);},[receipt]);
-  useImperativeHandle(switchRef,()=>async navigate=>{
-    if(pending.current)return;
-    pending.current=true;
-    try {
-      if((tracking.dirty||tracking.saving)&&!await tracking.save())return;
-      switching.current=true;
-      navigate();
-    } finally { switching.current=false; pending.current=false; }
-  });
-  const blocker=useBlocker(({currentLocation,nextLocation})=>!switching.current&&!readOnly&&(tracking.dirty||tracking.saving)&&(currentLocation.pathname+currentLocation.search!==nextLocation.pathname+nextLocation.search));
-  const blocked=blocker.state==='blocked'&&<div className="activity-blocker" role="alertdialog" aria-label="تقدم غير محفوظ"><p>بعض تقدمك لم يُحفظ بعد.</p><button onClick={async()=>{if(await tracking.save())blocker.proceed();}}>حفظ ثم متابعة</button><button onClick={()=>blocker.reset()}>البقاء في النشاط</button><button onClick={()=>blocker.proceed()}>مغادرة دون حفظ التغييرات الأخيرة</button></div>;
+  const blocker=useBlocker(({currentLocation:a,nextLocation:b})=>
+    !readOnly && (tracking.dirty || tracking.saving) &&
+    (a.pathname!==b.pathname || a.search!==b.search || a.hash!==b.hash));
+  const blocked=blocker.state==='blocked' && <LeaveDialog tracking={tracking} blocker={blocker}/>;
   if(!tracking.session)return <>{blocked}{tracking.error?<div role="alert" className="activity-error"><p>تعذّر فتح سجل التقدم: {tracking.error}</p><button onClick={tracking.reload}>إعادة المحاولة</button><p>يمكنك الاطلاع على المادة أدناه، لكن هذه المعاينة لا تحفظ التقدم.</p><PublishedItem item={item} media={['film','story_video'].includes(activity)}/></div>:<p role="status">جارٍ استعادة تقدمك في النشاط…</p>}</>;
   return <>{blocked}<CheckpointContext.Provider value={tracking.session.store}><ActivityBody key={tracking.session.row?.id||'preview'} item={item} activity={activity} tracking={tracking} readOnly={readOnly} {...props}/></CheckpointContext.Provider></>;
+}
+
+function LeaveDialog({tracking,blocker}) {
+  const ref=useRef(null);
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{
+    const dialog=ref.current;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[]);
+  async function save(){
+    setBusy(true);
+    try {
+      if(await tracking.save()) blocker.proceed();
+    } finally {setBusy(false);}
+  }
+  return <dialog ref={ref} className="activity-blocker" dir="rtl" role="alertdialog"
+    aria-labelledby="leave-title" aria-describedby="leave-detail"
+    onCancel={event=>{event.preventDefault();if(!busy)blocker.reset();}}>
+    <h2 id="leave-title">هل تريد حفظ تقدّمك؟</h2>
+    <p id="leave-detail">لديك تغييرات في النشاط. احفظها لتعود إلى نفس النقطة لاحقًا.</p>
+    {tracking.error&&<p role="alert">{tracking.error}</p>}
+    <button disabled={busy||tracking.saving} onClick={save}>{busy||tracking.saving?'جارٍ الحفظ…':'حفظ ثم متابعة'}</button>
+    <button disabled={busy} onClick={()=>blocker.reset()}>البقاء في النشاط</button>
+    <button disabled={busy||tracking.saving} onClick={()=>blocker.proceed()}>مغادرة دون حفظ</button>
+  </dialog>;
 }

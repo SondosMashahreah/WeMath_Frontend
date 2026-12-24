@@ -121,3 +121,84 @@
 }
 @media(prefers-reduced-motion:reduce){.ld-cell,.ld-cell::after,.ld-bar::after{transition:none}}
 @media(max-width:540px){.ld-hive{flex-wrap:wrap}.ld-hive .ld-cell{width:28%;max-width:86px}}
+
+/* Lesson workspace. Each sloped edge has the same 60 degree angle. */
+.lesson-desk {
+  --brown:#372d24;--accent:#e67528;--paper:#fffcf7;
+  --tile:clamp(112px,8.8vw,142px);
+  --rise:calc(var(--tile) * .8660254);
+  --tip:calc(var(--tile) / 4);
+  --g:8px;
+  background:linear-gradient(150deg,#fbf7ef,#f4ede4 68%,#f6efe6);
+}
+.lesson-desk::before,.lesson-desk::after {display:none}
+.ld-top {flex-wrap:wrap;background:#fffdf9;box-shadow:0 2px 14px #5330170a;border-bottom:1px solid #e8dfd1;border-radius:0;padding:10px 2.5%}
+.ld-top nav {gap:4px}
+.ld-top nav a {white-space:nowrap;gap:6px;padding:8px clamp(9px,1vw,20px);border-radius:12px}
+.ld-top nav [aria-current],.ld-top nav a:hover {background:#ffebd5;color:#863e13;box-shadow:none}
+.ld-top nav svg {font-size:18px}
+.ld-crumb {color:#725f50;min-height:64px}
+.ld-crumb h1 {font-weight:bold;color:#254437}
+.ld-stats {width:100%;gap:12px;margin:0}
+.ld-stats>div {background:#fffefa;border:1px solid #ece3d8;box-shadow:0 3px 10px #59381305;color:#665647}
+.ld-stats strong {color:#214438}
+.ld-bar {background:#f6c28e;color:#603311;font-size:22px;justify-content:center;gap:14px;cursor:default}
+.ld-bar::before {inset:2px;background:linear-gradient(100deg,#fff9ef,#ffebd1)}
+.ld-bar::after {display:none}
+.ld-bar:hover {background:#f6c28e}
+.ld-bar span {font-size:16px;color:#914518}
+.ld-panel {margin:0;min-height:340px;background:#fffefb;box-shadow:0 8px 28px #51341d08;
+  border:1px solid #e8ded1;border-radius:22px;padding:clamp(16px,2.5vw,36px)}
+.ld-caption {margin-bottom:16px;color:#574334}
+.ld-caption select {border-color:#d9cbbc}
+.ld-panel .activity-next button,.ld-foot button,.ld-empty button {background:#224638;border-color:#224638;color:#fff}
+.ld-cell {background:#dfc8af;color:#4a3526}
+.ld-cell::before,.ld-cell::after {inset:2px}
+.ld-cell::after {background-image:linear-gradient(120deg,#ffecd1,#ffcd95)}
+.ld-cell svg {color:#9a4d21}
+.ld-cell[data-empty=true] {background:#ded4c8;color:#76685d}
+.ld-cell:hover,.ld-cell:focus-visible {transform:translateY(-2px);background:#ac5d26}
+@media(min-width:791px){
+ .ld-grid {grid-template-columns:calc(var(--tile) * 1.75 + var(--g)) minmax(0,1fr);
+    grid-template-rows:var(--rise) var(--rise) auto auto;gap:var(--g);align-items:center}
+ .ld-hive {grid-row:1/4;grid-column:1;height:calc(3 * var(--rise) + 2 * var(--g));aspect-ratio:auto}
+ .ld-hive .ld-cell {width:var(--tile);height:var(--rise);font-size:clamp(15px,1.12vw,19px)}
+ .ld-cell:nth-child(2){top:calc((var(--rise) + var(--g)) / 2)}
+ .ld-cell:nth-child(3){top:calc(var(--rise) + var(--g))}
+ .ld-cell:nth-child(4){top:calc(1.5 * (var(--rise) + var(--g)))}
+ .ld-cell:nth-child(5){top:calc(2 * (var(--rise) + var(--g)))}
+ .ld-column {display:contents}
+ .ld-column>* {grid-column:2;min-width:0}
+ .ld-stats {grid-row:1;align-self:center}
+ .ld-stats>div {min-height:calc(var(--rise) - 12px)}
+ .ld-stats:has(button)>div {min-height:50px}
+ .ld-stats:has(button) {gap:3px}
+ .ld-bar {grid-row:2;height:var(--rise);width:calc(100% + var(--tip));margin-right:calc(-1 * var(--tip));
+   --hex:polygon(var(--tip) 0,calc(100% - var(--tip)) 0,100% 50%,calc(100% - var(--tip)) 100%,var(--tip) 100%,0 50%)}
+ .ld-panel {grid-row:3;margin-top:10px}
+ .ld-foot {grid-row:4}
+}
+@media(max-width:1120px){
+ .ld-top {flex-wrap:wrap}
+ .ld-top nav {order:3;width:100%;justify-content:center}
+ .ld-top nav a {padding:7px 12px}
+}
+@media(max-width:790px){
+ .ld-top nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .ld-top nav a {padding:6px 1px;justify-content:center;font-size:15px;gap:3px}
+ .ld-grid {gap:12px}
+ .ld-stats {gap:5px}
+ .ld-stats>div {font-size:13px}
+ .ld-hive {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:min(100%,500px);align-self:center}
+ .ld-hive .ld-cell {width:100%;max-width:none;aspect-ratio:1/1.04;font-size:14px;line-height:1.1}
+ .ld-cell span {font-size:clamp(11px,2.9vw,15px);max-width:73%}
+ .ld-bar {min-height:58px;--hex:polygon(17px 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,17px 100%,0 50%)}
+ .ld-panel {padding:16px 12px}
+ .ld-foot {padding-bottom:72px}
+}
+@media(max-width:540px){
+ .ld-top nav a {flex-direction:column;font-size:14px}
+ .ld-stats>div {font-size:12px}
+ .ld-top nav svg {font-size:16px}
+ .ld-hive {width:100%}
+}

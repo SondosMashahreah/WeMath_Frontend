@@ -155,7 +155,15 @@ const autoTarget =
         button.pivot.rotation.y = -Math.PI * button.flip.value;
       }
       scene.updateMatrixWorld();
-      placeHit("center", emblem, DISC_RADIUS, .22);
+      const centerHit = placeHit("center", emblem, DISC_RADIUS, .22);
+      const anchor = hitTargets.current.aboveCenter;
+      if (anchor && centerHit) {
+        const {matrix:[xx, xy, , , x, y], size} = centerHit;
+        const mid = x + xx * size / 2;
+        const top = y + xy * size / 2;
+        anchor.style.left = Math.max(0, Math.min(width - Math.min(width, 220), mid - Math.min(width, 220) / 2)) + "px";
+        anchor.style.top = Math.max(0, top - 43) + "px";
+      }
       for (const button of hive.buttons) {
         const hit = placeHit(button.item.id, button.group, 1, .16, button.progress);
         if (!hit) continue;

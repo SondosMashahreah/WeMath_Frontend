@@ -14,7 +14,7 @@ import { createHiveProjection } from "./hive/projection.js";
 const font = new FontLoader().parse(fontData);
 
 /** The automatic 3D introduction and ten display-only honeycomb cells. */
-export function createBeeScene({ canvas, host, hitTargets, onStage, onFinish, onMenu, reduced = false }) {
+export function createBeeScene({ canvas, host, hitTargets, onStage, onFinish, onMenu, music, onSound, reduced = false }) {
   let disposed = false, raf = 0, width = 1, height = 1, lastTime = 0;
   let opened = false, finished = false, hovered = null, active = true;
   const pointerMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -561,7 +561,38 @@ return {
     renderer.render(scene, camera);
     if (!document.hidden && active) raf = requestAnimationFrame(frame);
   }
-  const timeline = gsap.timeline({ paused: true, onComplete() { finished = true; onFinish(); } });
+  let sound = "auto", attempt = 0;
+  function pauseMusic() {
+    attempt++;
+    music?.pause();
+  }
+  function playMusic() {
+    if (!music || reduced || sound !== "auto" || finished || !active || document.hidden) return;
+    const id = ++attempt;
+    music.play().then(() => {
+      if (id !== attempt || disposed) return;
+      const time = timeline.time();
+      if (Math.abs(time - music.currentTime) > 0.12) music.currentTime = time;
+    }).catch(error => {
+      if (id !== attempt || disposed || error.name === "AbortError") return;
+      sound = error.name === "NotAllowedError" ? "blocked" : "unavailable";
+      onSound?.(sound);
+    });
+  }
+  function toggleSound() {
+    if (reduced || !music || !active || opened) return;
+    if (sound === "auto") {
+      pauseMusic();
+      sound = "muted";
+    } else {
+      sound = "auto";
+      music.currentTime = 0;
+      start();
+      playMusic();
+    }
+    onSound?.(sound);
+  }
+  const timeline = gsap.timeline({ paused: true, onComplete() { finished = true; pauseMusic(); onFinish(); } });
   timeline.to(clock, { seconds: STORY_DURATION, duration: INTRO_DURATION, ease: "none" });
   function start() {
     clock.seconds = 0; lastStage = ""; finished = false; opened = false; expansion.value = 0;
@@ -582,23 +613,23 @@ return {
   }
   const visibility = () => {
     cancelAnimationFrame(raf);
-    if (document.hidden || !active) timeline.pause();
+    if (document.hidden || !active) { timeline.pause(); pauseMusic(); }
     else {
-      if (!finished) timeline.resume();
+      if (!finished) { timeline.resume(); playMusic(); }
       lastTime = 0; raf = requestAnimationFrame(frame);
     }
   };
   document.addEventListener("visibilitychange", visibility);
   start(); raf = requestAnimationFrame(frame);
   return {
-    skip, toggleMenu,
+    skip, toggleMenu, toggleSound,
     setActive(value) {
       active = value;
       cancelAnimationFrame(raf);
-      if (!active) timeline.pause();
+      if (!active) { timeline.pause(); pauseMusic(); }
       else if (!document.hidden) {
         resize();
-        if (!finished) timeline.resume();
+        if (!finished) { timeline.resume(); playMusic(); }
         lastTime = 0; raf = requestAnimationFrame(frame);
       }
     },
@@ -608,7 +639,7 @@ return {
       if (value) { skip(); gsap.killTweensOf(expansion); expansion.value = opened ? 1 : 0; }
     },
     dispose() {
-      disposed = true; cancelAnimationFrame(raf); timeline.kill(); gsap.killTweensOf(expansion);
+      disposed = true; pauseMusic(); cancelAnimationFrame(raf); timeline.kill(); gsap.killTweensOf(expansion);
       observer.disconnect(); document.removeEventListener("visibilitychange", visibility);
       pointerMedia.removeEventListener("change", resize);
       for (const button of buttons) gsap.killTweensOf(button.flip);

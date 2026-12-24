@@ -15,6 +15,8 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
   const [stage, setStage] = useState("wordmark");
   const [finished, setFinished] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const music = useRef(null);
+  const [sound, setSound] = useState("auto");
   const skipOnMount = useRef(skipIntro);
 
   useEffect(() => {
@@ -25,6 +27,7 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
         engine.current = createBeeScene({
           canvas: canvas.current, host: host.current, hitTargets,
           reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          music: music.current, onSound: setSound,
           onStage: setStage, onFinish: () => setFinished(true), onMenu: setMenuOpen,
         });
         if (skipOnMount.current) engine.current.skip();
@@ -71,6 +74,18 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
       data-menu={menuOpen ? "open" : "closed"} aria-label="WE MATH"
       style={{ "--background": BEE_THEME.background, "--ink": BEE_THEME.ink, "--icon": BEE_THEME.icon }}>
       <canvas ref={canvas} className="bee-canvas" aria-hidden="true" />
+      {!skipOnMount.current && <>
+        <audio ref={music} preload="auto" src={import.meta.env.BASE_URL + "audio/WeMath-Cinematic.mp3"} />
+        {rendererState === "ready" && !modalOpen && !menuOpen && sound !== "unavailable" &&
+          (!finished || sound === "blocked") && (
+          <button className="bee-intro-sound" type="button" dir="rtl" onClick={() => {
+            if (sound !== "auto") setFinished(false);
+            engine.current?.toggleSound();
+          }}>
+            {sound === "auto" ? "كتم الصوت" : "إعادة المقدمة بالصوت"}
+          </button>
+        )}
+      </>}
       <h1 className="sr-only">WE MATH</h1>
       <p className="sr-only" role="status" aria-live="polite" dir="rtl">
         {finished ? "اضغطي على السداسي الكبير لإظهار جميع الأقسام." : "تعمل الافتتاحية الآن. يمكن تجاوزها بمفتاح Escape."}

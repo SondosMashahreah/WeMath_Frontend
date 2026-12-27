@@ -18,7 +18,7 @@ export default function ContentList({ me }) {
   const boards = me.workspaces.filter(w=>!area || w.team_type==='admin' || (lessonArea?w.team_type===area:w.modules.some(matches)));
   const selected = boards.find(w => String(w.id) === workspace) || (!workspace && boards.length===1 ? boards[0] : null);
   const main = boards.find(w => w.team_type === 'admin');
-  const allowedModules = Object.keys(symbols).filter(key =>
+  const allowedModules = Object.keys(me.modules).filter(key =>
     matches(key) && me.modules[key] && (selected ? selected.modules.includes(key) : boards.some(w => w.modules.includes(key))));
   const module = allowedModules.includes(params.get('module')) ? params.get('module') : '';
   function destination(key) {
@@ -50,7 +50,7 @@ export default function ContentList({ me }) {
     </div>
     <div className="cms-module-grid cms-entry-cards">
       {allowedModules.map(key=><Link key={key} to={destination(key)}>
-        <span className="cms-module-icon" aria-hidden="true">{symbols[key]}</span>
+        <span className="cms-module-icon" aria-hidden="true">{symbols[key] || '▥'}</span>
         <strong>{key==='quiz'?'إضافة اختبار':me.modules[key].label}</strong>
       </Link>)}
     </div>

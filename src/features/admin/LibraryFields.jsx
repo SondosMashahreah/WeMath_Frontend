@@ -1,6 +1,6 @@
 import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
 
-const levels = { book:'الفصل', unit:'الوحدة', lesson:'الدرس' };
+const levels = { year:'السنة الدراسية', book:'الفصل', unit:'الوحدة', lesson:'الدرس' };
 const hints = {
   textbook:'أرفقي الكتاب الرسمي بصيغة PDF.',
   past_exam:'أرفقي الامتحان ثم الحل كملف ثانٍ، أو اكتبي الحل أدناه.',
@@ -21,18 +21,18 @@ export default function LibraryFields({ config, catalog, payload, change, bookLa
   const level = config.scopes[category];
   const edit = fields => change({ ...payload, library:{...data,...fields} });
   function choose(next) {
-    const keepUnit = level !== 'book' && config.scopes[next] !== 'book';
+    const keepUnit = ['unit','lesson'].includes(level) && ['unit','lesson'].includes(config.scopes[next]);
     const sameLesson = level === 'lesson' && config.scopes[next] === 'lesson';
     change({...payload, category:next, library:{book:data.book || '',
       unit:keepUnit ? data.unit || '' : '', lesson:sameLesson ? data.lesson || '' : ''}});
   }
   return <fieldset disabled={busy}>
-    <legend>مكتبة الطالب</legend>
+    <legend>{config.label}</legend>
     <div className="cms-grid two">
-      <label>نوع المادة
+      <label>{config.teacherLibrary ? "نطاق المادة" : "نوع المادة"}
         <select value={category} onChange={e=>choose(e.target.value)}>
           <option value="">اختاري النوع</option>
-          {Object.entries(levels).map(([scope,label])=><optgroup key={scope} label={'على مستوى '+label}>
+          {Object.entries(levels).filter(([id])=>Object.values(config.scopes).includes(id)).map(([scope,label])=><optgroup key={scope} label={'على مستوى '+label}>
             {Object.entries(config.categories).filter(([id])=>config.scopes[id]===scope)
               .map(([id,text])=><option key={id} value={id}>{text}</option>)}
           </optgroup>)}
@@ -44,7 +44,7 @@ export default function LibraryFields({ config, catalog, payload, change, bookLa
           {books.map(b=><option key={b.id} value={b.id}>{bookLabel(b)}</option>)}
         </select>
       </label>
-      {level && level!=='book' && <label>الوحدة
+      {['lesson','unit'].includes(level) && <label>الوحدة
         <select disabled={!book} value={data.unit || ''} onChange={e=>edit({unit:e.target.value,lesson:''})}>
           <option value="">اختاري الوحدة</option>
           {book?.units?.map(u=><option key={u.id} value={u.id}>{u.title}</option>)}
@@ -66,8 +66,10 @@ export default function LibraryFields({ config, catalog, payload, change, bookLa
         <label>الرمز الرياضي<input dir="ltr" maxLength={100} value={data.symbol || ''} onChange={e=>edit({symbol:e.target.value})}/></label>
       </>}
     </div>
+    {config.teacherLibrary && <p>متاح للمعلمين فقط بعد النشر. {level==='year' && 'اختاري كتاب أحد الفصلين لتحديد الصف والمسار.'}
+      {config.label==='العروض التقديمية' && 'أرفقي ملف PPTX أو رابط العرض.'}</p>}
     {catalog.error && <Feedback message={catalog.error}/>}
-    {level && <p>تظهر المادة في مكتبة {levels[level]}. {hints[category]}</p>}
+    {!config.teacherLibrary && level && <p>تظهر المادة في مكتبة {levels[level]}. {hints[category]}</p>}
     {['formula','mistake','past_exam'].includes(category) && <label>
       {{formula:'مثال تطبيقي',mistake:'التصحيح',past_exam:'نموذج الإجابة'}[category]}
       <textarea rows={4} maxLength={15000} value={data.answer || ''} onChange={e=>edit({answer:e.target.value})}/>

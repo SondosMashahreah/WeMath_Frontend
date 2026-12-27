@@ -33,19 +33,19 @@ function FilePreview({ item }) {
   if(item.kind==='document')return <a download={'document.'+(item.extension||'pdf')} href={result.url}>تنزيل المستند</a>;
   return item.kind === 'video' ? <video src={result.url} controls preload="metadata" /> : <img src={result.url} alt={item.alt || 'معاينة الصورة'} />;
 }
-export default function MediaEditor({ value = [], onChange, workspaceId, module, category, onBusy }) {
+export default function MediaEditor({ value = [], onChange, workspaceId, module, category, teacherLibrary, onBusy }) {
   const [busy, setBusy] = useState(false), [dragging, setDragging] = useState(false), [progress, setProgress] = useState(0), [error, setError] = useState(''), [localPreview, setLocalPreview] = useState(null);
   const [usage,setUsage]=useState(null), [detail,setDetail]=useState(''), [version,refresh]=useState(0);
   const [removing,setRemoving]=useState(false);
   const [finishing,setFinishing]=useState(false);
   useEffect(()=>{
-    if(module==='student_library'||module==='worksheet'||!workspaceId||busy)return;
+    if(teacherLibrary||module==='student_library'||module==='worksheet'||!workspaceId||busy)return;
     const abort=new AbortController();
     videoUsage(workspaceId,module,abort.signal).then(data=>{
       if(!abort.signal.aborted)setUsage(data);
     }).catch(()=>{if(!abort.signal.aborted)setUsage(null);});
     return ()=>abort.abort();
-  },[workspaceId,module,busy,version]);
+  },[workspaceId,module,busy,version,teacherLibrary]);
   async function removePending(id){
     if (!await ask('سيُحذف الرفع المعلّق ولن تتمكّني من استكماله.', 'إلغاء الرفع')) return;
     setRemoving(true);
@@ -56,7 +56,7 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
   const uploading = useRef(false), active = useRef(null), mounted = useRef(true), input = useRef(null);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; active.current?.abort(); }; }, []);
   useEffect(() => () => { if (localPreview?.url) URL.revokeObjectURL(localPreview.url); }, [localPreview]);
-  const library = module === 'student_library';
+  const library = teacherLibrary || module === 'student_library';
   const audio = library && category === 'audio';
   const isAudio = file => audio && /\.mp3$/i.test(file.name);
   const allowHtml = (library && category === 'map') || ['game', 'activity', 'story_video'].includes(module);
@@ -150,7 +150,7 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
         </div>)}</>}
     </section>}
     <div className={`cms-media-drop ${dragging ? 'dragging' : ''}`} onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); select(Array.from(e.dataTransfer.files)); }}>{library ? <><strong>ارفعي ملفات المكتبة{audio && ' · MP3'}</strong>
-      <small>PDF حتى 64 ميغابايت · المستندات حتى 25 · الصور حتى 8 {audio && '· MP3 حتى 25 ميغابايت'}</small>
+      <small>{teacherLibrary && 'PPTX · DOCX · XLSX · '}PDF حتى 64 ميغابايت · المستندات حتى 25 · الصور حتى 8 {audio && '· MP3 حتى 25 ميغابايت'}</small>
       </> : <><strong>اسحب وأفلت {module === 'film' ? 'الفيديو' : module === 'worksheet' ? 'الصور أو المستندات' : 'الصور والفيديو والمستندات'}</strong><small>{module==='film'?'MP4 · WebM':'PDF · DOCX · XLSX · PPTX · JPG · PNG · WebP'} · {module!=='film'&&'المستندات 25MB · الصور 8MB'} {module!=='worksheet'&&(usage?.enabled===false?'الفيديو 64MB':'الفيديو MP4 / WebM حتى 2 GB')}</small></>}<input ref={input} type="file" multiple accept={types.join(',') + (audio ? ',.mp3,audio/mpeg' : '') + (allowHtml ? ',.html,.htm' : '')} disabled={busy} aria-label="اختيار ملفات الوسائط" onChange={e => { select(Array.from(e.target.files)); e.target.value = ''; }} />{busy && <><progress max={100} value={progress} aria-label="تقدم الرفع" /><span role="status">جاري رفع {localPreview?.name} — {progress}% {detail}</span>
       {localPreview?.kind==='video'&&usage?.enabled!==false&&
         <button type="button" disabled={finishing} onClick={()=>stopUpload(false)}>إيقاف مؤقت</button>}

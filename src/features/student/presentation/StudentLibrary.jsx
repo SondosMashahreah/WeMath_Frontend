@@ -5,7 +5,7 @@ import { apiRequest, getToken, safeExternalUrl } from '../../../shared/api/clien
 import PrivateMedia from '../../../shared/media/PrivateMedia.jsx';
 import './library.css';
 
-const scopeNames = { lesson:'الدرس', unit:'الوحدة', book:'الفصل' };
+const scopeNames = { year:'السنة الدراسية', lesson:'الدرس', unit:'الوحدة', book:'الفصل' };
 const number = n => Number(n).toLocaleString('ar-EG',{useGrouping:false});
 const normal = text => String(text).toLowerCase().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))
   .replace(/[أإآ]/g,'ا').replace(/[ً-ْـ]/g,'');
@@ -13,7 +13,7 @@ function context({meta}) {
   return [meta.year && number(meta.year),meta.page && 'صفحة '+number(meta.page),
     meta.question && 'سؤال '+meta.question, meta.english, meta.symbol].filter(Boolean).join(' · ');
 }
-function Resource({item}) {
+function Resource({item,endpoint,token}) {
   const links = [item.url, ...item.attachments].map(safeExternalUrl).filter(Boolean);
   return <article className="wl-item">
     <small>{item.label} · {scopeNames[item.scope]}</small>
@@ -24,17 +24,19 @@ function Resource({item}) {
     {links.map((url,i)=><a key={i} target="_blank" rel="noreferrer" href={url}>فتح الرابط {number(i+1)} ↗</a>)}
     {item.media.map((asset,i)=><div key={asset.asset_id} className="wl-asset">
       {asset.kind==='document' && <strong>{item.category==='past_exam' && i===1 ? 'نموذج الإجابة' : 'المرفق '+number(i+1)}</strong>}
-      <PrivateMedia asset={asset} token={getToken()} endpoint="/api/learning/library/media/"/>
+      <PrivateMedia asset={asset} token={token} endpoint={endpoint+"/media/"}/>
     </div>)}
     {item.meta.answer && <details><summary>{{formula:'مثال تطبيقي',mistake:'عرض التصحيح',past_exam:'عرض الحل'}[item.category] || 'التفاصيل'}</summary>
       <p dir="auto">{item.meta.answer}</p></details>}
   </article>;
 }
-function LibraryDialog({state,close}) {
+function LibraryDialog({state,close,teacher,token}) {
   const dialog=useRef(null), content=useRef(null), back=useRef(null), last=useRef(null);
   const [items,setItems]=useState(null), [error,setError]=useState(''), [retry,reload]=useState(0);
   const [query,search]=useState(''), [type,filter]=useState(''), [active,select]=useState(null);
   const {semester,unit,lesson}=state;
+  const endpoint=teacher?'/api/platform/teachers/materials':'/api/learning/library';
+  const title=teacher?'محتوى المعلم':'مكتبة الطالب';
   useEffect(()=>{
     const el=dialog.current;
     el.showModal();
@@ -44,31 +46,31 @@ function LibraryDialog({state,close}) {
     const controller=new AbortController();
     const params = new URLSearchParams({book:semester,unit:unit||'',lesson:lesson||''});
     setError('');
-    apiRequest('/api/learning/library?'+params,{signal:controller.signal})
+    apiRequest(endpoint+'?'+params,{token,signal:controller.signal})
       .then(data=>{if(!controller.signal.aborted)setItems(data);})
       .catch(e=>{if(!controller.signal.aborted)setError(e.message);});
     return ()=>controller.abort();
-  },[semester,unit,lesson,retry]);
+  },[semester,unit,lesson,retry,token,endpoint]);
   useEffect(()=>{
     if (active) {content.current.scrollTop=0;back.current.focus();}
     else if(last.current) dialog.current.querySelector('[data-entry="'+last.current+'"]')?.focus();
   },[active]);
   const visible=(items||[]).filter(row=> (!type || row.category===type) &&
     normal([row.title,row.label,row.summary,context(row),row.body].join(' ')).includes(normal(query.trim())));
-  return createPortal(<dialog ref={dialog} dir="rtl" aria-label="مكتبة الطالب" className="wl-dialog"
+  return createPortal(<dialog ref={dialog} dir="rtl" aria-label={title} className="wl-dialog"
     onCancel={e=>{e.preventDefault();active?select(null):close();}}>
     <header>
       {active ? <button type="button" ref={back} onClick={()=>select(null)}><FiArrowRight/> رجوع للمكتبة</button> :
-        <h2><FiBookOpen/> مكتبة الطالب</h2>}
+        <h2><FiBookOpen/> {title}</h2>}
       <button type="button" onClick={close} aria-label="إغلاق المكتبة"><FiX/></button>
     </header>
     <div className="wl-content" ref={content}>
-      {active ? <Resource item={active}/> : <>
+      {active ? <Resource item={active} token={token} endpoint={endpoint}/> : <>
         {error ? <p role="alert">{error} <button onClick={()=>reload(n=>n+1)}>إعادة المحاولة</button></p> :
           !items ? <p role="status">جارٍ تحميل المكتبة…</p> :
           !items.length ? <p role="status">لم تُنشر مواد إضافية هنا بعد.</p> : <>
           <div className="wl-search">
-            <input type="search" aria-label="البحث في المكتبة" placeholder="ابحث عن موضوع، مصطلح أو رقم صفحة" value={query} onChange={e=>search(e.target.value)}/>
+            <input type="search" aria-label="البحث في المكتبة" placeholder={teacher?'ابحث في عناوين المواد ومحتواها':'ابحث عن موضوع، مصطلح أو رقم صفحة'} value={query} onChange={e=>search(e.target.value)}/>
             <select aria-label="نوع المادة" value={type} onChange={e=>filter(e.target.value)}>
               <option value="">كل الأنواع</option>
               {[...new Map(items.map(item=>[item.category,item.label]))].map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -90,13 +92,13 @@ function LibraryDialog({state,close}) {
     </div>
   </dialog>, document.body);
 }
-export default function StudentLibrary({state,inline=false}) {
+export default function CurriculumLibrary({state,inline=false,teacher=false,token=getToken()}) {
   const [open,setOpen]=useState(false);
   if(!state?.semester)return null;
   return <>
     <button type="button" aria-haspopup="dialog" className={'wl-open '+(inline?'wl-inline':'wl-hive')} onClick={()=>setOpen(true)}>
-      <FiBookOpen/> مكتبة {state.lesson?'الدرس':state.unit?'الوحدة':'الفصل'}
+      <FiBookOpen/> {teacher?'محتوى المعلم':'مكتبة '+(state.lesson?'الدرس':state.unit?'الوحدة':'الفصل')}
     </button>
-    {open && <LibraryDialog key={[state.semester,state.unit,state.lesson].join('/')} state={state} close={()=>setOpen(false)}/>}
+    {open && <LibraryDialog teacher={teacher} token={token} key={[state.semester,state.unit,state.lesson].join('/')} state={state} close={()=>setOpen(false)}/>}
   </>;
 }

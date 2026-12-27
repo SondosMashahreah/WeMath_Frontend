@@ -1,3 +1,4 @@
+import { Feedback, notify } from '../../shared/feedback/ActionDialog.jsx';
 import { useRef, useState } from 'react';
 import { FiFileText } from 'react-icons/fi';
 import { API_BASE_URL } from '../../shared/api/client.js';
@@ -74,7 +75,7 @@ export default function WordImport({workspaceId,module,remaining,sources=[],onIm
   }
   return <>
     <button type="button" disabled={!remaining} onClick={()=>{setResult(null);setError('');setFile(null);dialog.current.showModal();}}><FiFileText/> استيراد من Word</button>
-    {sources.map((id,i)=><button type="button" key={id} onClick={()=>download(id).catch(e=>window.alert(e.message))}>تنزيل الأصل {i+1}</button>)}
+    {sources.map((id,i)=><button type="button" key={id} onClick={()=>download(id).catch(e=>notify(e.message,'error'))}>تنزيل الأصل {i+1}</button>)}
     <dialog ref={dialog} dir="rtl" className="wm-word" aria-label="استيراد أسئلة Word" onCancel={e=>{if(busy)e.preventDefault();}}>
       <header><strong>استيراد أسئلة من Word</strong><button type="button" disabled={busy} onClick={()=>dialog.current.close()}>إغلاق</button></header>
       <div className="wm-word-scroll">
@@ -100,7 +101,7 @@ export default function WordImport({workspaceId,module,remaining,sources=[],onIm
           </section>)}
         </>}
       </div>
-      {error&&<p role="alert" className="cms-error">{error}</p>}
+      {error&&<Feedback message={error} clear={setError} tone="error"/>}
       {busy&&<p role="status">جارٍ معالجة الملف…</p>}
       {result&&<footer><strong>{chosen.length} بندًا · {chosen.reduce((n,q)=>n+q.points,0)} علامة</strong>
         {chosen.length>remaining&&<span>المتاح {remaining} فقط، قلّلي التحديد</span>}

@@ -1,3 +1,4 @@
+import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { FiActivity, FiBookOpen, FiCalendar, FiCheckCircle, FiFolder, FiGrid, FiHeart, FiLayers, FiMessageCircle, FiStar, FiUsers, FiAward, FiUserCheck, FiArrowLeft, FiClipboard } from 'react-icons/fi';
@@ -45,7 +46,8 @@ export function Overview(){
   const [days,setDays]=useState(30);
   const {data,error}=useCmsData('/api/cms/overview?days='+days);
   const [metric,setMetric]=useState('registrations');
-  if (!data) return <p role="status">{error || 'جاري تحميل المؤشرات…'}</p>;
+  if (!data && error) return <><Feedback message={error}/><p>تعذّر عرض المؤشرات.</p></>;
+  if (!data) return <p role="status">جاري تحميل المؤشرات…</p>;
   const total=data.series.reduce((n,d)=>n+d[metric],0),max=Math.max(1,...data.series.map(d=>d[metric]));
   const stats=[['الحسابات',data.users,FiUsers,data.enabled+' حساب مفعّل','/admin/accounts'],
     ['طلاب مرتبطون بالأهل',data.links,FiHeart,'إدارة الروابط','/admin/accounts?role=student'],

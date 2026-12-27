@@ -1,3 +1,4 @@
+import { Feedback, ask, notify } from '../../shared/feedback/ActionDialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { API_BASE_URL } from '../../shared/api/client.js';
 import { uploadVideo, videoUsage, cancelVideo } from './videoUpload.js';
@@ -45,8 +46,9 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
     return ()=>abort.abort();
   },[workspaceId,module,busy,version]);
   async function removePending(id){
+    if (!await ask('سيُحذف الرفع المعلّق ولن تتمكّني من استكماله.', 'إلغاء الرفع')) return;
     setRemoving(true);
-    try{await cancelVideo(id);setError('');refresh(v=>v+1);}
+    try{await cancelVideo(id);notify('تم إلغاء الرفع المعلّق.','info');setError('');refresh(v=>v+1);}
     catch(e){setError(e.message);}
     finally{setRemoving(false);}
   }
@@ -87,6 +89,10 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
       return;
     }
     if (files.filter(file => !isHtml(file)).some(file => !types.includes(file.type) || file.size > (file.type.startsWith('video/') ? 2_000_000_000 : (documents.includes(file.type)?25:8)*1024*1024) || file.size === 0)) { setError('اختر النوع المدعوم: المستند حتى 25 ميغابايت والصورة حتى 8 ميغابايت والفيديو MP4 أو WebM حتى 2 GB، دون ملفات فارغة.'); return; }
+    const pending = files.find(file => file.type.startsWith('video/') &&
+      usage?.pending?.some(row => row.filename === file.name));
+    if (pending && !await ask('يوجد رفع معلّق باسم «' + pending.name + '». عند تطابق الملف سيُستكمل الرفع من آخر جزء محفوظ.', 'متابعة الرفع')) return;
+    if (!mounted.current || uploading.current) return;
     uploading.current = true; setBusy(true); onBusy(true); const added = [];
     try {
       for (const file of files) {
@@ -95,8 +101,21 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
         added.push({ asset_id: saved.asset_id, kind: saved.kind, ...(saved.kind==='document'?{extension:saved.extension}:{}), alt: '', caption: saved.kind==='document'?file.name:'' });
         if (!mounted.current) return;
       }
-    } catch (e) { if (mounted.current) setError(e.message); }
+      notify('اكتمل الرفع. احفظي المسودة لتثبيت المرفقات.');
+    } catch (e) { if (mounted.current) {
+      if (/^(تم إلغاء الرفع|توقف الرفع)/.test(e.message)) notify(e.message, 'info');
+      else setError(e.message);
+    } }
     finally { active.current=null; uploading.current = false; if (mounted.current) { if (added.length) onChange([...value, ...added]); setBusy(false); onBusy(false); setLocalPreview(null); } }
+  }
+  async function stopUpload(cancel) {
+    const current = active.current;
+    if (!current || current.finishing) return;
+    const label = cancel ? 'إلغاء الرفع' : 'إيقاف مؤقت';
+    const question = cancel ? 'هل تريدين إلغاء رفع الملف الحالي؟' : 'يمكنك استكمال الرفع باختيار الملف نفسه لاحقًا.';
+    if (!await ask(question,label) || current !== active.current || current.finishing) return;
+    current.cancelled = cancel;
+    current.abort();
   }
   const edit = (index, fields) => onChange(value.map((item, i) => i === index ? { ...item, ...fields } : item));
   function move(index, by) { const items = [...value]; [items[index], items[index + by]] = [items[index + by], items[index]]; onChange(items); }
@@ -125,9 +144,6 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
     </section>}
     <div className={`cms-media-drop ${dragging ? 'dragging' : ''}`} onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); select(Array.from(e.dataTransfer.files)); }}><strong>اسحب وأفلت {module === 'film' ? 'الفيديو' : module === 'worksheet' ? 'الصور أو المستندات' : 'الصور والفيديو والمستندات'}</strong><small>{module==='film'?'MP4 · WebM':'PDF · DOCX · XLSX · PPTX · JPG · PNG · WebP'} · {module!=='film'&&'المستندات 25MB · الصور 8MB'} {module!=='worksheet'&&(usage?.enabled===false?'الفيديو 64MB':'الفيديو MP4 / WebM حتى 2 GB')}</small><input ref={input} type="file" multiple accept={types.join(',') + (allowHtml ? ',.html,.htm' : '')} disabled={busy} aria-label="اختيار ملفات الوسائط" onChange={e => { select(Array.from(e.target.files)); e.target.value = ''; }} />{busy && <><progress max={100} value={progress} aria-label="تقدم الرفع" /><span role="status">جاري رفع {localPreview?.name} — {progress}% {detail}</span>
       {localPreview?.kind==='video'&&usage?.enabled!==false&&
-        <button type="button" disabled={finishing} onClick={()=>{if(!active.current?.finishing)active.current?.abort();}}>إيقاف مؤقت</button>}
-      <button type="button" disabled={finishing} onClick={()=>{
-        const current=active.current;
-        if(current&&!current.finishing){current.cancelled=true;current.abort();}
-      }}>إلغاء الرفع</button></>}</div>{error && <p role="alert" className="cms-error">{error}</p>}{localPreview && <div className="cms-media-item"><p>معاينة الملف قبل اكتمال الرفع</p>{['html','document'].includes(localPreview.kind)?localPreview.name:localPreview.kind === 'video' ? <video src={localPreview.url} controls /> : <img src={localPreview.url} alt="الملف المحدد" />}</div>}<fieldset disabled={busy}><legend>{value.length} ملف مرفق</legend>{value.map((item, i) => <section className="cms-media-item" key={item.asset_id}><div className="cms-actions"><strong>{item.kind === 'html'?'ملف HTML':item.kind === 'document'?'مستند':item.kind === 'video' ? 'فيديو' : 'صورة'} {i + 1}</strong><button type="button" disabled={i === 0} onClick={() => move(i, -1)}>رفع الترتيب</button><button type="button" disabled={i === value.length - 1} onClick={() => move(i, 1)}>خفض الترتيب</button><button type="button" onClick={() => onChange(value.filter((_, at) => at !== i))}>إزالة من المادة</button></div><Preview item={item} />{item.kind === 'image' && <label>وصف الصورة (مطلوب للنشر)<input maxLength={300} value={item.alt} onChange={e => edit(i, { alt: e.target.value })} /></label>}<label>النص المصاحب<textarea maxLength={1000} value={item.caption} onChange={e => edit(i, { caption: e.target.value })} /></label></section>)}</fieldset></fieldset>;
+        <button type="button" disabled={finishing} onClick={()=>stopUpload(false)}>إيقاف مؤقت</button>}
+      <button type="button" disabled={finishing} onClick={()=>stopUpload(true)}>إلغاء الرفع</button></>}</div>{error && <Feedback message={error} clear={setError} tone="error"/>}{localPreview && <div className="cms-media-item"><p>معاينة الملف قبل اكتمال الرفع</p>{['html','document'].includes(localPreview.kind)?localPreview.name:localPreview.kind === 'video' ? <video src={localPreview.url} controls /> : <img src={localPreview.url} alt="الملف المحدد" />}</div>}<fieldset disabled={busy}><legend>{value.length} ملف مرفق</legend>{value.map((item, i) => <section className="cms-media-item" key={item.asset_id}><div className="cms-actions"><strong>{item.kind === 'html'?'ملف HTML':item.kind === 'document'?'مستند':item.kind === 'video' ? 'فيديو' : 'صورة'} {i + 1}</strong><button type="button" disabled={i === 0} onClick={() => move(i, -1)}>رفع الترتيب</button><button type="button" disabled={i === value.length - 1} onClick={() => move(i, 1)}>خفض الترتيب</button><button type="button" onClick={async () => { if (await ask('إزالة الملف من المادة؟','إزالة')) onChange(value.filter((_, at) => at !== i)); }}>إزالة من المادة</button></div><Preview item={item} />{item.kind === 'image' && <label>وصف الصورة (مطلوب للنشر)<input maxLength={300} value={item.alt} onChange={e => edit(i, { alt: e.target.value })} /></label>}<label>النص المصاحب<textarea maxLength={1000} value={item.caption} onChange={e => edit(i, { caption: e.target.value })} /></label></section>)}</fieldset></fieldset>;
 }

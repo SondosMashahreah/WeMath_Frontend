@@ -1,0 +1,33 @@
+body:has(dialog.wm-action[open]) { overflow: hidden; }
+dialog.wm-action {
+  --accent:#a34b0e; --wash:#fff0dc;
+  position:fixed; inset:0; margin:auto; box-sizing:border-box;
+  width:min(27rem, 92vw); max-height:88dvh; overflow:auto;
+  padding:clamp(1.2rem,4vw,2rem); border:1px solid #eee4d6;
+  border-radius:24px; background:#fffdfa; color:#243f36;
+  box-shadow:0 26px 90px #17100b40; text-align:center;
+  font:1.13rem/1.65 Amiri,serif;
+}
+dialog.wm-action::backdrop { background:#17231f69; backdrop-filter:blur(7px); }
+dialog.wm-action[data-tone=success] { --accent:#17634b; --wash:#e4f5ec; }
+dialog.wm-action[data-tone=error] { --accent:#a33328; --wash:#ffebe6; }
+.wm-action .wm-action-mark {
+  display:grid; place-items:center; margin:auto; width:3.15rem; height:3.15rem;
+  border-radius:50%; background:var(--wash); color:var(--accent); font:bold 1.65rem system-ui;
+}
+.wm-action h2 { margin:12px 0 6px; font:700 1.55rem/1.5 Amiri,serif; }
+.wm-action p { margin:0 0 22px; white-space:pre-wrap; overflow-wrap:anywhere; color:#46554e; }
+.wm-action-buttons { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+.wm-action-buttons button {
+  font:inherit; font-weight:bold; padding:8px 18px; min-width:7rem;
+  border:1px solid #dbd6ce; color:#283c33; background:white; border-radius:12px; cursor:pointer;
+}
+.wm-action-buttons [data-primary] { color:white; background:var(--accent); border-color:var(--accent); }
+.wm-action-buttons [data-danger] { color:#a33328; }
+.wm-action-buttons button:focus-visible { outline:3px solid #ec9b46; outline-offset:3px; }
+.wm-action-buttons button:hover { filter:brightness(.95); }
+.wm-action-buttons button:disabled { opacity:.6; cursor:wait; }
+@media (prefers-reduced-motion:no-preference) {
+  dialog.wm-action[open] { animation:wm-action-in .16s ease-out; }
+  @keyframes wm-action-in { from { opacity:0; transform:translateY(10px); } }
+}

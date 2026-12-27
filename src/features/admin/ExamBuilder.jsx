@@ -1,3 +1,4 @@
+import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
 import { useRef, useState } from 'react';
 import { FiCheckCircle, FiList, FiMove, FiPlus } from 'react-icons/fi';
 import WordImport from './WordImport.jsx';
@@ -111,7 +112,7 @@ export default function ExamBuilder({module,sources,onMetadata,audience,question
           <button type="button" disabled={!questions.length} onClick={()=>setSave({kind:'exam',title,payload:{instructions,questions:structuredClone(questions)}})}>حفظ الامتحان في البنك</button>
         </>}
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && <Feedback message={message} clear={setMessage} tone={message.startsWith('تم')?'success':'error'}/>}
       {save && <div ref={bankPanel}><BankSave audience={audience} key={JSON.stringify(save)} workspaceId={workspaceId} kind={save.kind} defaultTitle={save.title} payload={save.payload} onClose={()=>setSave(null)}/></div>}
       {tab==='generator' && <MathGenerator audience={audience} key={template?.id||'new'} workspaceId={workspaceId} initialTemplate={template?.payload} onAdd={items=>add(items)} remaining={30-questions.length}/>}
       {tab==='bank' && <BankBrowser audience={audience} workspaceId={workspaceId} onChoose={choose}/>}

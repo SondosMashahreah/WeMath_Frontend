@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FiPieChart, FiRotateCcw, FiHome, FiBookOpen, FiBarChart2, FiAward, FiBell, FiUser, FiLayers, FiCheckSquare,
   FiClock, FiStar, FiFilm, FiFileText, FiEdit3, FiActivity, FiPlayCircle, FiHeadphones } from 'react-icons/fi';
 import { useRemote } from '../../../../shared/api/useRemote.js';
 import { easternDigits as digits } from '../../../../shared/i18n/easternDigits.js';
 import { studentPath } from '../../../../shared/routing/paths.js';
 import ActivityWorkspace from '../activity/ActivityWorkspace.jsx';
-import { lessonItems, lessonProgress, types } from './model.js';
+import { lessonItems, lessonProgress, lessonTiles as order, types } from './model.js';
 import './desk.css';
 
 const icons = {film:FiFilm, worksheet:FiFileText, class_activity:FiLayers, quiz:FiEdit3, activity:FiActivity, game:FiPlayCircle, story_video:FiHeadphones};
@@ -44,7 +44,7 @@ export function Header({name,state,title,panel}) {
     {state&&<nav className="ld-crumb" aria-label="مسار الدرس">
       <Link to="/student" aria-label="الرئيسية"><FiHome/></Link>‹
       <Link to={studentPath({semester:state.semester})}>وحداتي</Link>‹<Link to={studentPath({...state,lesson:null})}>دروسي</Link>‹
-      <h1>{digits(title)}</h1>
+      <Link to={studentPath(state)}>موارد الدرس</Link>‹<h1>{digits(title)}</h1>
     </nav>}
   </>;
 }
@@ -63,7 +63,6 @@ function Stats({data,error,reload}) {
 }
 
 // Keep both API activity IDs and their independent attempt records in one tile.
-const order=['film','worksheet','activity','quiz','game','story_video'];
 const tile=id=>id==='class_activity'?'activity':id;
 
 function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
@@ -109,6 +108,10 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
   }
   const ActiveIcon=icons[active];
   const demo=lesson.resources.find(r=>r.id===active && r.demo);
+  // Keep the URL and the progress record on the real classroom activity.
+  if (active==='activity' && !requested && !resume('activity') && resume('class_activity')) {
+    return <Navigate replace state={location.state} to={studentPath({...state,activity:'class_activity'})}/>;
+  }
   return <div className="ld-grid">
     <nav className="ld-hive" aria-label="موارد الدرس">
       {slots.map(id=>{
@@ -146,10 +149,11 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
           <div className="ld-empty" role="status"><ActiveIcon/>
             <h2>{requested?'هذه المادة غير متاحة حاليًا':'المحتوى المعتمد قادم'}</h2>
             <p>{demo?.text || 'اختر موردًا آخر من الخلايا أو ارجع إلى دروس الوحدة.'}</p>
-            <Link to={studentPath({...state,lesson:null})}>العودة إلى دروسي</Link>
+            <Link to={studentPath(state)}>العودة إلى موارد الدرس</Link>
           </div>}
       </section>
       <footer className="ld-foot">
+        <Link to={studentPath(state)}>موارد الدرس</Link>
         <Link to={studentPath({...state,lesson:null})}>دروس الوحدة</Link>
         {finished ? <strong>أنهيت الدرس ✓</strong> :
           <button disabled={saving} onClick={async()=>{if(await onComplete())refresh();}}>أنهيت الدرس ✓</button>}

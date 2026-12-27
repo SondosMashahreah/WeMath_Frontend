@@ -1,3 +1,4 @@
+import { lessonTiles } from './lesson/model.js';
 import LessonDesk from './lesson/LessonDesk.jsx';
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -66,9 +67,14 @@ export default function StudentPortal({ curriculum, profile, onHome, onLogout, r
     const onKey = event => { if (!event.defaultPrevented && !event.target.closest?.(".role-algo") && event.key === "Escape" && !document.querySelector("dialog[open]")) { event.preventDefault(); back(); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, [back]);
-  const displayView = useMemo(() => ({ ...view, items: [ ...view.items.filter(item => !readOnlyChildId || item.id !== "@completed"),
-    ...(!readOnlyChildId && !state.lesson ? [{ id: "@account", label: "حسابي", lines: ["حسابي"], kind: "account" }] : []),
-  ] }), [view, readOnlyChildId, state.lesson]);
+  const displayView = useMemo(() => {
+    if (readOnlyChildId) return { ...view, items: view.items.filter(item => item.id !== "@completed") };
+    if (state.lesson) {
+      const resources = new Map(view.items.map(item => [item.id, item]));
+      return { ...view, items: lessonTiles.map(id => resources.get("@" + id)).filter(Boolean) };
+    }
+    return { ...view, items: [...view.items, { id: "@account", label: "حسابي", lines: ["حسابي"], kind: "account" }] };
+  }, [view, readOnlyChildId, state.lesson]);
 function pick(id) {
   if (!id.startsWith("@")) return select(id);
 
@@ -82,7 +88,7 @@ function pick(id) {
   }
 }
   if (!valid) return <RouteFeedback back={basePath} message="هذا الدرس أو النشاط لا يتبع المنهاج المتاح لهذا الحساب." />;
-  if (state.lesson && !readOnlyChildId && !accountOpen) return <>
+  if (state.lesson && activity && !readOnlyChildId && !accountOpen) return <>
     <LessonDesk key={state.lesson} state={state} activity={activity} profile={profile} title={view.title}
       onVideoPlay={saveActivity} onComplete={()=>saveActivity('completed')} saving={saving}/>
     {notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}

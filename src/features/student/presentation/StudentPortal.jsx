@@ -1,6 +1,6 @@
 import { lessonTiles } from './lesson/model.js';
 import LessonDesk from './lesson/LessonDesk.jsx';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useStudentJourney } from "../application/useStudentJourney.js";
 import StudentHive from "../../../shared/hive/StudentHive.jsx";
@@ -83,10 +83,11 @@ function pick(id) {
   }
 
   const resource = id.slice(1);
-  if (["quiz", "worksheet", "class_activity", "film", "activity", "game", "story_video"].includes(resource)) {
+  if (["quiz", "worksheet", "film", "activity", "game", "story_video"].includes(resource)) {
     return go(studentPath({ ...state, activity: resource }, basePath));
   }
 }
+  if (activity === 'class_activity' && state.lesson) return <Navigate replace to={studentPath(state, basePath)} />;
   if (!valid) return <RouteFeedback back={basePath} message="هذا الدرس أو النشاط لا يتبع المنهاج المتاح لهذا الحساب." />;
   if (state.lesson && activity && !readOnlyChildId && !accountOpen) return <>
     <LessonDesk key={state.lesson} state={state} activity={activity} profile={profile} title={view.title}

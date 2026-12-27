@@ -37,7 +37,6 @@ export function presentJourney(state, curriculum) {
     items: [
       ["quiz", "بنك الاختبارات"],
       ["worksheet", "ورقة عمل"],
-      ["class_activity", "نشاط صفي"],
       ["film", "فيديو"],
       ["activity", "نشاط"],
       ["game", "لعبة"],

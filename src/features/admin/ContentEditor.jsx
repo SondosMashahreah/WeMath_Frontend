@@ -36,7 +36,7 @@ export default function ContentEditor({ me }) {
     event.preventDefault(); if (busy || uploadBusy) return; setBusy(true); setError('');
     try {
       const { title, workspace_id, module, payload, version } = form;
-      const saved = await cmsRequest(id ? `/api/cms/content/${id}` : '/api/cms/content', { method: id ? 'PUT' : 'POST', body: { title, workspace_id, module, payload, ...(version ? { version } : {}) } });
+      const saved = await cmsRequest(id ? `/api/cms/content/${id}` : '/api/cms/content', { method: id ? 'PUT' : 'POST', body: { title, workspace_id, module, payload: module === 'class_activity' ? {...payload, lesson_audience:'teachers'} : payload, ...(version ? { version } : {}) } });
       flushSync(() => { setForm(saved); setDirty(false); }); setNotice('تم حفظ المسودة. يمكنك إرسالها للمراجعة أو نشرها حسب صلاحيتك.');
       if (!id) navigate(`/admin/content/${saved.id}`, { replace: true });
     } catch (e) { setError(e.message); } finally { setBusy(false); }
@@ -61,7 +61,8 @@ export default function ContentEditor({ me }) {
       {form.module==='assistant'&&<p>تظهر الإرشادات للجميع في صفحة Algo. لا تضع بيانات شخصية أو مفاتيح اتصال هنا.</p>}
       {form.module.startsWith('parent_')&&<p>هذه المادة متاحة للأهل المسجّلين فقط بعد النشر.</p>}
       <label>عنوان المادة *<input required minLength={2} maxLength={180} value={form.title} onChange={e => patch({ title: e.target.value })} placeholder="اكتبي عنوانًا واضحًا للمادة" /></label>
-      {config.resource && workspace.team_type === 'admin' && !['plan','game'].includes(form.module) &&
+      {form.module === 'class_activity' && <p>النشاط الصفي مخصّص للمعلّمين فقط.</p>}
+      {config.resource && workspace.team_type === 'admin' && !['plan','game','class_activity'].includes(form.module) &&
         <label>جمهور الدرس<select value={form.payload.lesson_audience || 'students'} onChange={e => field('lesson_audience', e.target.value)}>
           <option value="students">الطلاب</option><option value="teachers">المعلمون</option>
         </select></label>}

@@ -1,7 +1,6 @@
-// The activities tile also contains classroom activities in the lesson desk.
 export const lessonTiles = ['film','worksheet','activity','quiz','game','story_video'];
 export const types = {
-  film:'فيديو', worksheet:'ورقة عمل', class_activity:'نشاط صفي', quiz:'بنك الاختبارات',
+  film:'فيديو', worksheet:'ورقة عمل', quiz:'بنك الاختبارات',
   activity:'نشاط', game:'لعبة', story_video:'قصة',
 };
 export function lessonItems(resources) {

@@ -1,6 +1,12 @@
 import { useState,useEffect } from 'react';
 import { API_BASE_URL } from '../api/client.js';
+import HtmlPlayer from './HtmlPlayer.jsx';
 export default function PrivateMedia({asset,endpoint,token}) {
+  if (asset.kind === 'html') return <HtmlPlayer src={API_BASE_URL + endpoint + encodeURIComponent(asset.asset_id)}
+    token={token} title={asset.caption || 'محتوى الدرس التفاعلي'} />;
+  return <PrivateFile asset={asset} endpoint={endpoint} token={token} />;
+}
+function PrivateFile({asset,endpoint,token}) {
   const [url,setUrl] = useState('');
   useEffect(() => {
     const controller = new AbortController();

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FiPieChart, FiRotateCcw, FiHome, FiBookOpen, FiBarChart2, FiAward, FiBell, FiUser, FiLayers, FiCheckSquare,
   FiClock, FiStar, FiFilm, FiFileText, FiEdit3, FiActivity, FiPlayCircle, FiHeadphones } from 'react-icons/fi';
 import { useRemote } from '../../../../shared/api/useRemote.js';
@@ -9,7 +9,7 @@ import ActivityWorkspace from '../activity/ActivityWorkspace.jsx';
 import { lessonItems, lessonProgress, lessonTiles as order, types } from './model.js';
 import './desk.css';
 
-const icons = {film:FiFilm, worksheet:FiFileText, class_activity:FiLayers, quiz:FiEdit3, activity:FiActivity, game:FiPlayCircle, story_video:FiHeadphones};
+const icons = {film:FiFilm, worksheet:FiFileText, quiz:FiEdit3, activity:FiActivity, game:FiPlayCircle, story_video:FiHeadphones};
 
 export function Header({name,state,title,panel}) {
   const {data}=useRemote('/api/insights/student');
@@ -62,8 +62,6 @@ function Stats({data,error,reload}) {
   </section>;
 }
 
-// Keep both API activity IDs and their independent attempt records in one tile.
-const tile=id=>id==='class_activity'?'activity':id;
 
 function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
   const navigate=useNavigate(), location=useLocation(), panel=useRef(null);
@@ -75,9 +73,9 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
   // Keep the viewed item stable when a save changes the recommendation.
   const [loaded]=useState(()=>lessonProgress(items,lesson.attempts || []));
   const active=activity || 'story_video';
-  const current=tile(active);
+  const current=active;
   const requested=new URLSearchParams(location.search).get('resource');
-  const options=entries.filter(e=>tile(e.activity)===current);
+  const options=entries.filter(e=>e.activity===current);
   const preferred=requested || loaded.resume(active)?.key;
   const selected=options.find(e=>e.activity===active && e.key===preferred);
   const next=options.find(e=>!e.done && e!==selected) || entries.find(e=>!e.done && e!==selected);
@@ -94,8 +92,6 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
   const slots=Array.isArray(savedSlots) && savedSlots.length===5 &&
     order.every(id=>id===current || savedSlots.includes(id))
     ? savedSlots : defaults;
-  const activities=entries.filter(e=>tile(e.activity)==='activity');
-  const mean=activities.length?Math.floor(activities.reduce((sum,e)=>sum+e.percent,0)/activities.length):null;
   function focusItem(){
     panel.current?.focus({preventScroll:true});
     panel.current?.scrollIntoView?.({block:'nearest'});
@@ -104,19 +100,15 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
     if(id===active && entry===selected){focusItem();return;}
     const path=studentPath({...state,activity:id});
     const search=entry ? '?resource='+encodeURIComponent(entry.key) : '';
-    navigate(path+search,{state:{lessonSlots:slots.map(slot=>slot===tile(id)?current:slot)}});
+    navigate(path+search,{state:{lessonSlots:slots.map(slot=>slot===id?current:slot)}});
   }
   const ActiveIcon=icons[active];
   const demo=lesson.resources.find(r=>r.id===active && r.demo);
-  // Keep the URL and the progress record on the real classroom activity.
-  if (active==='activity' && !requested && !resume('activity') && resume('class_activity')) {
-    return <Navigate replace state={location.state} to={studentPath({...state,activity:'class_activity'})}/>;
-  }
   return <div className="ld-grid">
     <nav className="ld-hive" aria-label="موارد الدرس">
       {slots.map(id=>{
-        const value=id==='activity'?mean:cells[id], Icon=icons[id];
-        const entry=resume(id) || (id==='activity'?resume('class_activity'):null);
+        const value=cells[id], Icon=icons[id];
+        const entry=resume(id);
         const hint=value===null?'غير منشور':digits(value+'٪');
         return <button key={id} className="ld-cell" data-empty={value===null} data-done={value===100}
           title={types[id]+' · '+hint} aria-label={types[id]+' · '+hint}

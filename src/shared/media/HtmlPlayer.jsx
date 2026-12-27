@@ -1,6 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useCheckpointStore } from '../activity/checkpoint.js';
 import './player.css';
+
+// Accept only small, fixed puzzle fields. Never share the activity store,
+// credentials, or another file's progress with the sandbox.
+function orbitState(value) {
+  if (!value || typeof value !== 'object') return null;
+  const { seed, level, seen, solved, hints } = value;
+  const within = (v,min,max)=>Number.isInteger(v) && v>=min && v<=max;
+  if (!within(seed,10000,99999) || !within(level,0,4) || !within(seen,0,3) ||
+      !within(hints,0,15) || typeof solved !== 'boolean' || (solved && seen!==3)) return null;
+  return {seed,level,seen,solved,hints};
+}
+
+function useOrbit(frame, src, preview) {
+  const store = useCheckpointStore();
+  useEffect(() => {
+    if (preview || !store) return;
+    const asset = src.split('/').pop();
+    if (!/^[a-f0-9-]{36}$/i.test(asset)) return;
+    const key = "orbit." + asset;
+    let initialized = false;
+    function message(event) {
+      const target = frame.current?.contentWindow;
+      if (!target || event.source !== target || event.origin !== 'null') return;
+      if (event.data?.wmOrbit === 'ready') {
+        initialized = true;
+        const value = orbitState(store.read(key, null));
+        target.postMessage({wmOrbit:'init', tracked:true, value}, '*');
+      } else if (initialized && event.data?.wmOrbit === 'save') {
+        const value = orbitState(event.data.value);
+        if (!value) return;
+        const previous = orbitState(store.read(key,null));
+        if (JSON.stringify(value) === JSON.stringify(previous)) return;
+        store.write(key, value);
+        if (value.seen || value.level) store.engage();
+      }
+    }
+    window.addEventListener('message',message);
+    return () => window.removeEventListener('message',message);
+  }, [frame, src, store, preview]);
+}
 
 // Keep the policy before any uploaded markup. Never grant allow-same-origin.
 const prefix = `<!doctype html><meta charset="utf-8">
@@ -38,6 +79,7 @@ const prefix = `<!doctype html><meta charset="utf-8">
 export default function HtmlPlayer({ src, token, title = 'محتوى تفاعلي', preview = false }) {
   const container = useRef(null);
   const frame = useRef(null);
+  useOrbit(frame, src, preview);
   const [fit, setFit] = useState(true);
   const [fullscreenError, setFullscreenError] = useState(false);
   const [started, setStarted] = useState(!preview);

@@ -1,0 +1,11 @@
+.student-portal .wm-events-entry {
+  display:inline-flex;align-items:center;gap:8px;position:absolute;z-index:8;
+  left:3%;bottom:clamp(18px,4vh,40px);background:#10574d;color:#fff6d6;
+  min-height:44px;border-radius:16px;padding:8px 16px;
+  font:700 17px/1.5 Amiri,serif;text-decoration:none;box-shadow:0 6px 16px #0a38241a
+}
+.student-portal .wm-events-entry:hover{background:#083c33}
+.wm-events{position:relative;z-index:5;display:flex;flex-direction:column;width:100%;height:100dvh;background:#f6f5ed}
+.wm-events>a{display:block;background:#103f3e;color:#fffbeb;padding:8px 3%;text-decoration:none;font:700 17px/1.5 Amiri,serif}
+.wm-events>iframe{flex:1 1 auto;width:100%;min-height:0;border:0}
+@media(max-width:520px){.student-portal .wm-events-entry{font-size:15px;bottom:16px;padding:5px 11px}}

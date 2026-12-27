@@ -97,6 +97,10 @@ function pick(id) {
   </>;
   if (activity) return <><LessonResourceDialog key={`${state.lesson}-${activity}`} lessonId={state.lesson} activity={activity} title={view.title} readOnlyChildId={readOnlyChildId} activities={view.items.filter(item => item.id.startsWith("@"))} onSelectActivity={pick} onVideoPlay={() => saveActivity(activity)} onClose={() => close(studentPath(state, basePath))} />{notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}</>;
   return <main className="student-portal" dir="rtl" ref={scroll}>
+    {!readOnlyChildId && !accountOpen && !state.semester && <Link className="wm-events-entry" to="?panel=activities">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16v16H4zM8 2v6M16 2v6M4 10h16M8 14h3M13 14h3M8 17h3"/></svg>
+      فعاليات الرياضيات
+    </Link>}
     {!readOnlyChildId && !accountOpen && <StudentLibrary state={state}/>}
     <h1 className="sr-only" ref={heading} tabIndex={-1}>{view.title} — {view.hint}</h1>
     {!activity && <StudentHive aboveCenter={!readOnlyChildId && !accountOpen &&

@@ -3,6 +3,7 @@ import StudentDashboard from '../dashboard/StudentDashboard.jsx';
 import { Navigate, useLocation } from "react-router-dom";
 import { useAccount } from "../../../account/application/accountContext.js";
 import { useCurriculum } from "../../application/curriculumContext.js";
+import Activities from "../Activities.jsx";
 import StudentPortal from "../StudentPortal.jsx";
 import RouteFeedback from "../../../../shared/presentation/RouteFeedback.jsx";
 import { usePageNavigation } from "../../../../shared/routing/usePageNavigation.js";
@@ -10,6 +11,7 @@ export default function StudentPage({ account = false }) {
   const { profile, clear } = useAccount(), curriculum = useCurriculum(), location = useLocation(), { go } = usePageNavigation();
   const profileIncomplete = !profile.grade || [11, 12].includes(Number(profile.grade)) && !profile.track;
   if (profileIncomplete) return <Navigate replace to={`/student/profile?next=${encodeURIComponent(location.pathname + location.search)}`} />;
+  if (!account && new URLSearchParams(location.search).get("panel") === "activities") return <Activities key={profile.id} studentId={profile.id}/>;
   const panel = new URLSearchParams(location.search).get("panel") ||
     (location.hash.startsWith("#sd-") ? location.hash.slice(4) : location.hash.startsWith("#task-") ? "stats" : "");
   if (!account && ["units","achievements","resume","stats","notices","topics","lessons"].includes(panel))

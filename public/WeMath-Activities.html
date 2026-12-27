@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فعاليات الرياضيات | WeMath</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 Tahoma,'Noto Sans Arabic',Arial,sans-serif;color:#123b39;background:#f6f5ed;--teal:#096356;--gold:#ffcf75;--line:#d8dfd6}
+button,input,select{font:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:12px;background:white;padding:8px 13px;max-width:100%}
+input{width:100%;accent-color:var(--teal)}input[type=range]{padding:0;direction:ltr;cursor:pointer}button,select{cursor:pointer}button{font-weight:bold;transition:background .15s,border-color .15s}[hidden]{display:none!important}button:disabled{cursor:default;opacity:.6}button:hover:not(:disabled){border-color:#137e6d;background:#f2faf5}
+:focus-visible{outline:3px solid #db8d26;outline-offset:2px}button.primary,nav button[aria-selected=true]{background:var(--teal);color:white;border-color:var(--teal)}nav button[aria-selected=true]:hover:not(:disabled),button.primary:hover:not(:disabled){background:#0d4f46}
+header{background:#fffefa;border-bottom:1px solid var(--line)}
+.wrap,main{width:min(1140px,94%);margin:auto}
+.wrap,.row,.between,nav,.brand,.meter,.action,.title,.cards,.step,.sum,.tabs{display:flex;align-items:center;gap:10px}
+.between,.wrap,.title,.sum{justify-content:space-between}.row,.action,.between,.title,.tabs{flex-wrap:wrap}
+.wrap{padding:14px 0}.brand{direction:ltr;color:#09594c;font:bold 21px Arial;letter-spacing:1px}.brand svg{width:40px}
+nav{gap:6px}nav button{transition:none;background:transparent;border:1px solid transparent;padding:9px 18px;font-size:15px}
+main{padding:22px 0 35px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.5vw,40px);line-height:1.4}h2{font-size:22px;line-height:1.5}h3{font-size:17px}
+.muted,small,footer{color:#58706b;font-size:14px}small{display:block}
+.title{margin-bottom:18px}.title select{max-width:100%}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}.panel,.bio,.product,.wallet{border-radius:22px;border:1px solid var(--line);background:#fffefa;padding:clamp(16px,2vw,26px);min-width:0}
+.bio,.wallet{color:white;background:#103f3e;border:0;position:relative;overflow:hidden}
+.bio{padding:26px}.bio h2{color:#fff5e4;font-size:clamp(26px,3.5vw,38px);margin:15px 0 0}
+.bio h3{margin:18px 0 4px;color:#ffd181}.bio p{color:#f0f6ed;line-height:1.9}
+.bio a{display:inline-block;margin-top:17px;font-size:13px;color:#c2e5d9}.bio .eng{color:#a3d1c1;font:600 13px Arial;letter-spacing:1.6px;text-align:right}
+.chip{display:inline-block;padding:5px 12px;border-radius:50px;background:#e1efe6;color:#195a4b;font-weight:700;font-size:13px}
+.bio .chip{background:#ffffff15;color:#ffdf9e}.emblem{position:absolute;top:-54px;left:-50px;width:185px;opacity:.38;pointer-events:none}
+#graphic{margin:12px 0;border-radius:16px;overflow:hidden;background:#ebf1e9;background-image:radial-gradient(#73978733 .8px,transparent 1px);background-size:17px 17px}
+#graphic svg{display:block;width:100%;height:auto;max-height:254px}
+#formula{font:600 clamp(16px,2vw,21px)/1.5 Arial;text-align:center;padding:8px;color:#fff9e8;background:#195754}
+.action{margin-top:14px}.action input,.action select{flex:1 1 100px}
+.question h3,.question p{margin:6px 0}.question{border-color:#e8d9b7;background:#fffaf0}
+.note:not(:empty){margin-top:12px;border-radius:12px;padding:12px;background:#fff0d9;color:#89431d}
+.note.ok:not(:empty){background:#e0f3e7;color:#145745}
+footer{padding:16px 0 0}.scale{margin-top:10px;display:flex;align-items:center;gap:12px}
+output{font:bold 18px Arial;min-width:48px;text-align:center;color:#00695c}
+#stamps{padding:12px 18px}.meter{gap:5px;direction:rtl;margin:12px 0}
+.meter button{padding:0;flex:1;min-height:26px;font:600 13px Arial;background:#eaf0e8;border:0;border-radius:7px}
+.meter .win{background:#117367;color:white}.meter .current{box-shadow:0 0 0 2px #d1812c}
+.steps{display:grid;gap:11px;margin:18px 0}
+.step{background:#fbfcfa;padding:13px;width:100%;text-align:right}
+.step b{background:#e1efe6;border-radius:10px;display:grid;place-items:center;min-width:35px;height:35px}
+.step bdi,.math{font:bold clamp(18px,2.3vw,24px)/1.5 Arial;overflow-wrap:anywhere}
+.step bdi{flex:auto;text-align:center}.step.mark{border-color:#cf6b3b;background:#ffeddd}.step.fixed{border-color:#338466;background:#e4f5eb}
+.math{background:#e9f0eb;text-align:center;margin:15px 0;padding:12px;border-radius:14px}
+#fix .math{background:#fbefda}
+.wallet{padding:18px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.wallet b{display:block;text-align:right;color:#ffda8f;font:700 clamp(19px,2vw,26px)/1.6 Arial;overflow-wrap:anywhere}
+.wallet small{color:#d1e7e0}.market{grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr)}
+.catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.product{padding:12px;border-radius:17px}.product button{margin-top:9px;width:100%;padding:6px;font-size:14px}
+.art{position:relative;border-radius:12px;overflow:hidden;margin-bottom:7px}
+.art svg{width:100%;display:block;height:106px}
+.art span{position:absolute;top:6px;right:6px;padding:1px 7px;background:#fff8ec;color:#883317;font:bold 14px/1.6 Arial;border-radius:8px}
+.price{font:bold 18px Arial}.product del{color:#73827d;font-size:13px}
+.sum{padding:7px 0;gap:8px;border-bottom:1px dashed #ccd8cd;font-size:15px}
+.sum span{overflow-wrap:anywhere}.sum bdi{font:bold 16px Arial}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:0;width:30px;height:32px;border-radius:9px}
+.full{width:100%;margin-top:14px}.sell{border-bottom:1px solid var(--line);padding:12px 0}.sell input{width:98px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700}.warning{color:#954623}
+button.link{padding:4px 8px;background:transparent;border:none;color:var(--teal);text-decoration:underline;font-size:14px}
+dialog{background:#fffefa;border:0;border-radius:18px;max-width:min(94vw,420px);color:#163b39}dialog::backdrop{background:#071f25a6}
+@media(max-width:930px){.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{font-size:18px}.wrap{flex-wrap:wrap}nav button{padding:9px 11px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{justify-content:center;gap:8px;padding:9px 0}nav{width:100%;gap:2px}nav button{font-size:13px;flex:1;line-height:1.5;padding:7px 2px;min-height:48px}.brand svg{width:29px}.brand{font-size:16px}.wallet{grid-template-columns:repeat(2,minmax(0,1fr));padding:15px}.bio{padding:19px}.title{margin-bottom:12px}.title select{font-size:14px}main{padding:15px 0}.market .catalog{gap:9px}.product{padding:9px}.meter{gap:4px}.step{padding:10px}.tabs{gap:4px}.tabs button{padding:6px 9px;font-size:14px}.panel{padding:16px}.art svg{height:97px}.art span{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="-25 -25 50 50" id="mark"></svg>WE MATH</div>
+<nav aria-label="فعاليات الرياضيات"><button data-tab="0">عالِم الأسبوع</button><button data-tab="1">اكتشف الخطأ</button><button data-tab="2">سوق الرياضيات</button></nav>
+</div></header>
+<main id="app"></main>
+<dialog id="restart"><h2>جولة سوق جديدة؟</h2><p>سيُمسح سجل السوق والمخزون وتعود الميزانية إلى ٢٠٠ شيكل.</p><div class="action"><button id="cancel">إلغاء</button><button class="primary" id="confirm">ابدأ جولة جديدة</button></div></dialog>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), all=s=>[...document.querySelectorAll(s)], seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)), repeat=(n,f)=>seq(n,f).join('');
+const em=repeat(10,i=>'<ellipse cx="0" cy="-11" rx="6" ry="12" transform="rotate('+i*36+')" stroke="currentColor" fill="none" stroke-width="1.8"/>')+'<circle r="4" fill="#efaa3e"/>';
+$('mark').innerHTML=em;
+const clean=s=>s.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace('٫','.').replace('−','-');
+const money=n=>(n/100).toFixed(2)+' ₪', num=n=>Math.round(n*1000)/1000;
+function note(id,msg,ok=false){$(id).className='note'+(ok?' ok':'');$(id).textContent=msg}
+const people=[
+['الخوارزمي','Al-Khwarizmi','الجبر','في بغداد، كتب الخوارزمي كتابًا يشرح كيف نصل إلى مقدار مجهول. ومن عنوان «الجبر والمقابلة» انتقلت كلمة الجبر إلى لغات كثيرة.','عرض طرقًا منظّمة لحل معادلات خطيّة وتربيعيّة.','ميزان المعادلة','غيّر س حتى يتساوى الطرفان. كل مربع يمثّل وحدة واحدة.',0,12,3,'اشتريت ثلاثة دفاتر متساوية السعر وقلمًا ثمنه ٤ شواكل، ودفعت ٢٥ شيكلًا. ما ثمن الدفتر؟',7,'اطرح ثمن القلم ثم اقسم على عدد الدفاتر.','(25 − 4) ÷ 3 = 7'],
+['فيثاغورس','Pythagoras','المثلث القائم','في جماعة فيثاغورس كان للأعداد دور في دراسة الأشكال والموسيقى. وعلاقة أضلاع المثلث التي تحمل اسمه كانت معروفة لدى البابليين قبله.','تربط النظرية المنسوبة إليه مربّع الوتر بمجموع مربّعي الضلعين القائمين.','الوتر المتغيّر','غيّر طول القاعدة. ارتفاع المثلث ثابت عند ٤ وحدات.',1,10,3,'إذا كان الضلعان القائمان ٥ و١٢، فما طول الوتر؟',13,'اجمع مربّعي الطولين ثم خذ الجذر التربيعي.','√(25 + 144) = 13'],
+['مريم ميرزاخاني','Mirzakhani','هندسة السطوح','أحبّت مريم القراءة في طفولتها، ثم قادها شغفها بالمسائل إلى دراسة مسارات على أسطح منحنية. وفي ٢٠١٤ أصبحت أول امرأة تنال ميدالية فيلدز.','درست هندسة سطوح ريمان والمسارات المغلقة عليها.','مساران على حلقة','هذه تجربة مبسّطة عن المسارات. حرّك النقطة حول حلقة محيطها ٣٦ وحدة وقارن طول الطريقين من نقطة البدء.',0,36,10,'إذا قطعت ٢٩ وحدة على الحلقة، فكم وحدة تحتاج للعودة إلى البداية بالطريق الأقصر؟',7,'المساران معًا يساويان محيط الحلقة.','min(29, 36 − 29) = 7'],
+['إقليدس','Euclid','القواسم المشتركة','رتّب إقليدس في الإسكندرية نتائج رياضية كثيرة في كتاب «العناصر». تبدأ بفرضيات قليلة ثم تنتقل من برهان إلى آخر.','وردت في «العناصر» طريقة لإيجاد القاسم المشترك الأكبر.','تقطيع شريطين','اختر طول قطعة واحدة تقسم شريطين بطولي ٢٤ و٣٦ دون بقايا. ابحث عن أكبر طول.',1,18,6,'ما أكبر طول صحيح يقطّع شريطين بطولي ٣٠ و٤٥ دون أن يبقى شيء؟',15,'جرّب قواسم الفرق بين الطولين.','30 = 2 × 15   ·   45 = 3 × 15'],
+['أرخميدس','Archimedes','قياس الدائرة','بدل قياس خط منحنٍ مباشرةً، استخدم أرخميدس مضلّعات داخل الدائرة وخارجها، وزاد عدد أضلاعها ليضيّق المجال حول قيمة ط.','حصر قيمة ط بين حدّين باستخدام المضلّعات المنتظمة.','مضلّع داخل دائرة','زِد عدد الأضلاع لترى كيف تقترب نسبة محيط المضلّع الداخلي إلى قطر الدائرة من ط.',3,96,6,'مثمن منتظم طول ضلعه ٣ وحدات. كم يبلغ محيطه؟',24,'للمثمن ثمانية أضلاع متساوية.','8 × 3 = 24'],
+['فيبوناتشي','Fibonacci','الأنماط العددية','تعرّف ليوناردو البيزي إلى طرق الحساب في شمال إفريقيا. وفي كتابه «الحساب» عرض مسألة عن تكاثر الأرانب صارت مرتبطة بمتتالية شهيرة.','ساعد على نشر استخدام الأرقام الهندية العربية في أوروبا.','الحد التالي','ابدأ بالعددين ١ و١. حرّك المؤشر لبناء متتالية كل حد فيها مجموع سابقيه.',3,12,6,'ما الحد التالي بعد ١٣ و٢١ في المتتالية؟',34,'اجمع الحدّين السابقين.','13 + 21 = 34'],
+['بليز باسكال','Pascal','الاحتمالات','تبادل باسكال وبيير دي فيرما رسائل عن كيفية تقسيم جائزة لعبة توقفت قبل نهايتها. ساعدت الأسئلة التي ناقشاها على تأسيس حساب الاحتمالات.','درس المثلث الحسابي واستخدامه في عدّ الاختيارات.','مثلث باسكال','اختر عدد الرميات. كل رقم في الصف الأخير يعدّ الطرق الممكنة لظهور عدد معيّن من الصور عند رمي قطعة نقدية.',1,7,4,'في أربع رميات، بكم طريقة يمكن ظهور الصورة مرتين بالضبط؟',6,'انظر إلى العدد الثالث في الصف الذي يبدأ بـ ١، ٤.','C(4, 2) = 6'],
+['كارل فريدريش غاوس','Gauss','الأنماط والجمع','تروي حكاية مدرسية عن غاوس أنه وجد طريقة سريعة لجمع سلسلة أعداد. الفكرة التي سنجرّبها هي جمع الطرفين بدل جمع كل عدد بالذي يليه.','قدّم إسهامات واسعة في نظرية الأعداد والهندسة والفلك.','أزواج متساوية','غيّر عدد الأزواج. لاحظ كيف تقابل الأعداد الأولى الأعداد الأخيرة ليظل مجموع كل زوج ثابتًا.',2,8,5,'كم يساوي مجموع الأعداد من ١ إلى ٢٠؟',210,'كوّن عشرة أزواج، كل منها مجموعُه ٢١.','10 × 21 = 210'],
+['طاليس','Thales','الزوايا','تُنسب إلى طاليس عدّة نتائج هندسية مبكرة. حاول أن تتخيّل كيف يمكن لتغيير مكان نقطة أن يترك زاوية كاملة دون تغيير.','من النتائج المنسوبة إليه أن الزاوية المحيطية المقابلة لقطر الدائرة قائمة.','زاوية في نصف دائرة','حرّك الرأس على القوس. قارن الزاوية عنده بينما تظلّ القاعدة قطرًا.',15,165,60,'إذا كانت إحدى الزاويتين عند طرفي القطر ٣٥ درجة، فكم درجة قياس الأخرى؟',55,'الزاويتان الحادتان في المثلث القائم مجموعهما ٩٠ درجة.','90 − 35 = 55'],
+['ليونارد أويلر','Euler','الشبكات','سأل أهل مدينة كونيغسبرغ عن نزهة تعبر سبعة جسور مرة واحدة لكل جسر. اختصر أويلر الخريطة إلى نقاط ووصلات ودرس إمكان الرحلة.','ساعد حلّه لمسألة الجسور على نشوء نظرية الرسوم البيانية.','عدّ الوصلات','غيّر عدد النقاط في مضلّع. كل نقطة تتصل بجارتين. عدّ أطراف الوصلات ثم قارنها بعدد الوصلات.',3,12,7,'إذا احتوت شبكة على ٩ وصلات، فما مجموع درجات نقاطها؟',18,'كل وصلة لها طرفان.','2 × 9 = 18'],
+['هيباتيا','Hypatia','القطوع المخروطية','في الإسكندرية، درّست هيباتيا الرياضيات والفلسفة. وتنسب إليها شروح لأعمال في الرياضيات، من بينها كتاب في القطوع المخروطية.','أسهمت في تعليم الرياضيات وشرح أعمال سابقة.','من دائرة إلى قطع ناقص','غيّر نصف المحور الأفقي مع تثبيت نصف المحور الرأسي عند ٥. متى يصبح الشكل دائرة؟',2,10,8,'إذا كان نصف القطر ٥، فما قطر الدائرة؟',10,'القطر يساوي ضعف نصف القطر.','2 × 5 = 10'],
+['عمر الخيّام','Khayyam','المعادلات التكعيبية','جمع الخيّام بين الشعر والفلك والرياضيات. وحين واجه معادلات تكعيبية، بحث عن حلول هندسية باستخدام تقاطع منحنيات.','استخدم القطوع المخروطية لحل أنواع من المعادلات التكعيبية.','نموّ المكعّب','في مثال مبسّط لمعادلة تكعيبية، غيّر طول حرف المكعّب وراقب حجمه.',1,8,3,'ما طول حرف مكعّب حجمه ١٢٥ وحدة مكعّبة؟',5,'ابحث عن عدد حاصل ضربه في نفسه ثلاث مرات يساوي ١٢٥.','5 × 5 × 5 = 125']
+];
+const epoch=Date.UTC(2026,11,27);
+function week(date=new Date()){
+ const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hebron',year:'numeric',month:'numeric',day:'numeric'});
+ const d=Object.fromEntries(f.formatToParts(date).map(k=>[k.type,+k.value]));
+ return Math.floor((Date.UTC(d.year,d.month-1,d.day)-epoch)/604800000)
+}
+const person=w=>((w%people.length)+people.length)%people.length;
+let currentWeek=week(),who=person(currentWeek),tab=0;
+function refresh(){const w=week();if(w!==currentWeek){currentWeek=w;who=person(w);if(tab===0)scholar()}}
+setInterval(refresh,15000);document.addEventListener('visibilitychange',refresh);
+const teal='#087f6c',orange='#de6b3c',dark='#174648',yellow='#f5bc49';
+const circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const line=(x,y,a,b,c=dark,w=3)=>'<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+const label=(x,y,v,c=dark,z=18)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" font-weight="bold" font-family="Arial">'+v+'</text>';
+const rect=(x,y,w,h,c,r=4)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+const poly=(pts,c)=>'<polygon points="'+pts.join(' ')+'" fill="'+c+'" stroke="'+dark+'" stroke-width="2"/>';
+const round=(n,rx=83,ry=83)=>seq(n,i=>[250+rx*Math.cos(i*Math.PI*2/n),110+ry*Math.sin(i*Math.PI*2/n)]);
+function plot(v){
+ let g='',s='';
+ switch(who){
+ case 0:{
+ const a=2*v+3,d=(a-15)*2;
+ g=poly([[212,195],[250,85],[288,195]],teal)+line(90,90+d,410,90-d,dark,7)+circle(250,90,9,yellow);
+ [a,15].forEach((n,i)=>{let x=90+320*i,y=90+(i?-d:d);
+ g+=label(x,y-18,n,dark,24)+line(x,y,x-65,y+64)+line(x,y,x+65,y+64)+rect(x-72,y+64,144,9,dark)+repeat(n,j=>rect(x-61+j%9*14,y+49-14*Math.floor(j/9),12,12,i?orange:teal,2))});
+ s='2 × '+v+' + 3 = '+a+'   '+(a>15?'>':a<15?'<':'=')+'   15';break}
+ case 1:{
+ const x=75+v*34;g=poly([[75,177],[75,41],[x,177]],'#9dd8c7')+line(75,41,x,177,orange,5)+line(75,159,93,159)+line(93,159,93,177)+label(51,115,4)+label((75+x)/2,202,v)+label((75+x)/2+24,94,num(Math.hypot(v,4)),orange);s='c = √('+v+'² + 4²) ≈ '+num(Math.hypot(v,4));break}
+ case 2:{
+ let u=v/36*2*Math.PI;g='<circle cx="250" cy="110" r="84" pathLength="36" stroke="'+teal+'" fill="none" stroke-width="13"/><circle cx="250" cy="110" r="84" fill="none" pathLength="36" stroke="'+orange+'" stroke-dasharray="'+v+' 36" stroke-width="13" transform="rotate(-90 250 110)"/>'+circle(250,26,9,dark)+circle(250+84*Math.sin(u),110-84*Math.cos(u),8,yellow)+label(250,116,Math.min(v,36-v),dark,28)+label(105,118,v,orange,25)+label(395,118,36-v,teal,25);s=v+' + '+(36-v)+' = 36';break}
+ case 3:g=[24,36].map((l,i)=>label(40,76+i*78,l)+repeat(l,j=>rect(64+11*j,50+i*78,10,39,j>=l-l%v?orange:Math.floor(j/v)%2?teal:dark,2))).join('');s='24 ÷ '+v+' → '+24%v+'   |   36 ÷ '+v+' → '+36%v;break;
+ case 4:g=circle(250,110,90,orange)+poly(round(v,90,90),'#c1e6cf');s='P / d ≈ '+(v*Math.sin(Math.PI/v)).toFixed(5);break;
+ case 5:{let a=[1,1];while(a.length<v)a.push(a.at(-1)+a.at(-2));let w=422/v;g=a.map((n,i)=>{const h=n*134/a.at(-1);return rect(40+i*w,180-h,w-5,h,i===v-1?orange:teal)+label(40+(i+.5)*w-3,169-h,n,dark,16)}).join('');s=a.at(-3)+' + '+a.at(-2)+' = '+a.at(-1);break}
+ case 6:{let row=[1];for(let i=0;i<=v;i++){
+ g+=row.map((n,j)=>{const x=250+(j-i/2)*45,y=19+26*i;return rect(x-19,y-11,38,23,i===v?teal:'#c2ddd1')+label(x,y+6,n,i===v?'white':dark,16)}).join('');
+ row=[1,...row.slice(1).map((n,j)=>n+row[j]),1]}
+ s='2 ^ '+v+' = '+2**v;break}
+ case 7:{let w=432/v;g=repeat(v,i=>{const x=34+(i+.5)*w;return line(x,72,x,150)+circle(x,62,21,teal)+circle(x,156,21,orange)+label(x,68,i+1,'white')+label(x,162,2*v-i,'white')});s=v+' × '+(2*v+1)+' = '+v*(2*v+1);break}
+ case 8:{let a=Math.PI*v/180,x=250+150*Math.cos(a),y=184-150*Math.sin(a);g='<path d="M100 184A150 150 0 0 1 400 184" stroke="'+teal+'" stroke-width="4" fill="none"/>'+poly([[100,184],[400,184],[x,y]],'#8ed2c66e')+circle(x,y,7,orange);s='∠ ACB = 90°';g+=label(100,206,'A')+label(400,206,'B')+label(x,y-12,'C');break}
+ case 9:{const points=round(v);g=poly(points,'#cae9d8')+points.map(([x,y])=>circle(x,y,11,teal)+label(x,y+5,2,'white',14)).join('');s='Σ deg = 2 × '+v+' = '+2*v;break}
+ case 10:g='<ellipse cx="250" cy="110" rx="'+v*17+'" ry="85" fill="#abdacc" stroke="'+teal+'" stroke-width="3"/>'+line(250,110,250+v*17,110,orange,4)+line(250,110,250,25)+label(234,72,5)+label(250+v*8,136,v,orange);s='a = '+v+'    b = 5';break;
+ case 11:{let w=v*18,x=250-w*.7,y=110-w*.3,t=.4*w;g=rect(x,y,w,w,teal,0)+poly([[x,y],[x+t,y-t],[x+t+w,y-t],[x+w,y]],yellow)+poly([[x+w,y],[x+t+w,y-t],[x+t+w,y+w-t],[x+w,y+w]],orange)+label(x+w/2,y+w+20,v);s=v+'³ = '+v**3;break}
+ }
+ $('variable').textContent=v;$('picture').innerHTML=g;$('formula').textContent=s
+}
+const cases=[
+ ['ترتيب العمليات','18 − 2 × 5',['2 × 5 = 10','18 − 10 = 9'],1,'18 − 10 = ?',8,'اضرب أولًا، ثم اطرح عشرة من ثمانية عشر.','18 − 2 × 5 = 18 − 10 = 8'],
+ ['الأعداد الصحيحة','−7 − (−3)',['−(−3) = −3','−7 − 3 = −10'],0,'−(−3) = ?',3,'طرح عدد سالب يعادل جمع معكوسه.','−7 − (−3) = −7 + 3 = −4'],
+ ['جمع الكسور','1/2 + 1/3',['1/2 = 3/6','1/3 = 1/6','3/6 + 1/6 = 4/6'],1,'1/3 = ? / 6',2,'إذا ضربت المقام في اثنين فاضرب البسط في اثنين أيضًا.','3/6 + 2/6 = 5/6'],
+ ['خاصية التوزيع','4 × (6 + 3)',['4 × 6 = 24','4 × 3 = 12','24 + 12 = 35'],2,'24 + 12 = ?',36,'التوزيع صحيح. أعد جمع الناتجين.','4 × (6 + 3) = 24 + 12 = 36'],
+ ['حلّ معادلة','3x + 5 = 20',['3x = 20 + 5','3x = 25','x = 25/3'],0,'3x = ?',15,'اطرح ٥ من الطرفين للحفاظ على المساواة.','3x = 20 − 5 = 15   →   x = 5'],
+ ['النسبة المئوية','25% × 80',['25% = 25/100','25/100 = 1/5','80 ÷ 5 = 16'],1,'25/100 = 1 / ?',4,'اقسم البسط والمقام على ٢٥.','25% × 80 = 80 ÷ 4 = 20'],
+ ['مساحة مثلث قاعدته ١٢ وارتفاعه ٥','A = (b × h) ÷ 2',['A = (12 × 5) ÷ 2','A = 60 ÷ 2','A = 120'],2,'A = ?',30,'المساحة نصف مساحة المستطيل المناظر.','A = (12 × 5) ÷ 2 = 30'],
+ ['قوى العدد','2³ + 4',['2³ = 2 × 3','2 × 3 = 6','6 + 4 = 10'],0,'2³ = ?',8,'الأسّ يحدد عدد مرات ظهور الأساس في حاصل الضرب.','2 × 2 × 2 + 4 = 12'],
+ ['المتوسط الحسابي','6 , 9 , 12',['6 + 9 + 12 = 27','27 ÷ 2 = 13.5'],1,'27 ÷ ? = 9',3,'اقسم المجموع على عدد القيم، وهو ثلاثة.','27 ÷ 3 = 9'],
+ ['ضرب أعداد سالبة','(−4) × (−5) − 3',['(−4) × (−5) = −20','−20 − 3 = −23'],0,'(−4) × (−5) = ?',20,'حاصل ضرب سالبين موجب.','20 − 3 = 17'],
+ ['الأعداد العشرية','0.6 × 0.4',['6 × 4 = 24','24 ÷ 10 = 2.4'],1,'0.6 × 0.4 = ?',0.24,'في العاملين منزلتان عشريتان بالمجموع. الناتج أصغر من واحد.','24 ÷ 100 = 0.24'],
+ ['نظرية فيثاغورس','c² = 9² + 12²',['9² + 12² = 81 + 144','c² = 225','c = 112.5'],2,'c = ?',15,'احسب الجذر الموجب لمساحة المربّع، ولا تقسمها على اثنين.','c = √225 = 15']
+];
+const goods=[
+ ['دفتر',1250,20,'#d1e6d9'],['حقيبة',6000,15,'#fae2b6'],['آلة حاسبة',3500,10,'#d6e5f0'],
+ ['مسطرة',500,0,'#f3d8cd'],['علبة أقلام',2000,25,'#e1dcf0'],['قارورة',1800,5,'#d0e6e5']
+];
+const emptyMarket=()=>({cash:20000,stock:goods.map(()=>[]),log:[],buys:0,sales:0,spent:0,revenue:0});
+let scores=0,stars=0,market=emptyMarket(),idx=0,cart=goods.map(()=>0),currency=0,tax=5;
+const key='wemath.activities.v1',embedded=parent!==window;
+let persistence=false;
+function validInt(x,m=100000000){return Number.isInteger(x)&&x>=0&&x<=m}
+function hydrate(d){
+ if(!d||!validInt(d.scores,4095)||!validInt(d.stars,4095))return;
+ scores=d.scores;stars=d.stars;
+ const m=d.market;
+ if(m&&['cash','buys','sales','spent','revenue'].every(k=>validInt(m[k],1e12))&&Array.isArray(m.stock)&&m.stock.length===6&&m.stock.every(a=>Array.isArray(a)&&a.length<=99&&a.every(x=>validInt(x,10000)))&&Array.isArray(m.log)&&m.log.length<=15&&m.log.every(e=>Array.isArray(e)&&e.length===5&&e.every(v=>validInt(v,1e12))&&e[0]<=1&&e[1]<6))market=m;
+}
+function save(){
+ const data={scores,stars,market};
+ if(embedded)parent.postMessage({wmActivities:'save',value:data},'*');
+ else try{localStorage.setItem(key,JSON.stringify(data))}catch{persistence=false}
+}
+function footer(){return '<footer>'+(persistence?'تُحفظ نتائج التحديات ومشتريات السوق في هذا المتصفّح.':'التقدّم متاح في هذه الجلسة فقط.')+'</footer>'}
+const count=x=>x.toString(2).split('1').length-1;
+function submitBox(id,handler){
+ const box=$(id),input=box.querySelector('input');
+ box.querySelector('button').onclick=()=>handler(clean(input.value));
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();box.querySelector('button').click()}};
+}
+function scholar(){
+ const p=people[who],featured=person(currentWeek),done=stars&(1<<who);
+ $('app').innerHTML='<div class="title"><div><h1>عالِم الرياضيات لهذا الأسبوع</h1><p class="muted">شخصية جديدة كل أحد بتوقيت فلسطين · دورة من ١٢ أسبوعًا</p></div><select id="select" aria-label="تصفّح العلماء">'+repeat(12,i=>'<option value="'+i+'" '+(who===i?'selected':'')+'>'+people[i][0]+(featured===i?' · هذا الأسبوع':'')+'</option>')+'</select></div>'+
+ '<div class="layout"><div class="stack"><section class="bio"><svg class="emblem" viewBox="-25 -25 50 50">'+em+'</svg><span class="chip">'+(featured===who?'اختيار الأسبوع':'من الأرشيف')+' · '+p[2]+'</span><h2>'+p[0]+'</h2><div class="eng" dir="ltr">'+p[1]+'</div><h3>من الحكاية</h3><p>'+p[3]+'</p><h3>الإنجاز الرياضي</h3><p>'+p[4]+'</p><a href="https://mathshistory.st-andrews.ac.uk/Biographies/'+p[1]+'/" target="_blank" rel="noopener noreferrer">السيرة في أرشيف جامعة سانت أندروز ↗</a></section><div class="panel" id="stamps"><div class="between"><b>تحديات العلماء</b><bdi>'+count(stars)+' / 12</bdi></div><div class="meter">'+repeat(12,i=>'<button data-person="'+i+'" aria-label="'+people[i][0]+'" class="'+(stars&(1<<i)?'win ':'')+(i===who?'current':'')+'">'+(stars&(1<<i)?'✓':i+1)+'</button>')+'</div><button class="link" id="return">العودة إلى عالِم الأسبوع</button></div></div>'+
+ '<div class="stack"><section class="panel"><span class="chip">جرّب بنفسك</span><h2>'+p[5]+'</h2><p class="muted">'+p[6]+'</p><div id="graphic"><svg id="picture" viewBox="0 0 500 225" dir="ltr" aria-label="'+p[5]+'"></svg><div id="formula" dir="ltr"></div></div><div class="scale"><input type="range" id="value" aria-label="'+p[5]+'" min="'+p[7]+'" max="'+p[8]+'" value="'+p[9]+'"><output id="variable"></output></div>'+(who===3?'<small>البرتقالي يمثّل الباقي في كل شريط. الرقمان بعد السهمين يبيّنان الباقيين.</small>':'')+'</section>'+
+ '<section class="panel question"><span class="chip">تحدّي الطالب</span><h3>'+p[10]+'</h3><div id="challenge" class="action"><input dir="ltr" required maxlength="12" aria-label="إجابتك" inputmode="numeric" placeholder="؟"><button class="primary">تحقّق</button></div><div id="result" role="status"></div></section></div></div>'+footer();
+ $('value').oninput=e=>plot(+e.target.value);plot(p[9]);
+ $('select').onchange=e=>{who=+e.target.value;scholar()};
+ $('return').onclick=()=>{who=featured;scholar()};
+ all('[data-person]').forEach(b=>b.onclick=()=>{who=+b.dataset.person;scholar()});
+ function success(){
+ $('challenge').hidden=true;$('result').className='note ok';$('result').innerHTML='أحسنت! <bdi dir="ltr">'+p[13]+'</bdi>';
+ $('stamps').querySelector('bdi').textContent=count(stars)+' / 12';
+ const badge=all('[data-person]')[who];badge.classList.add('win');badge.textContent='✓'}
+ if(done)success();
+ submitBox('challenge',val=>{if(!/^[0-9]+$/.test(val)||Number(val)!==p[11])return note('result','حاول مرة أخرى. '+p[12]);stars|=1<<who;save();success()})
+}
+function mistakes(){
+ const [title,q,steps,wrong,fill,answer,why,solution]=cases[idx];
+ $('app').innerHTML='<div class="title"><div><h1>اكتشف الخطأ</h1><p class="muted">اختر أول خطوة خاطئة، ثم صحّحها بنفسك.</p></div><span class="chip">تمّ التصحيح <bdi>'+count(scores)+' / 12</bdi></span></div>'+
+ '<div class="layout"><section class="panel"><span class="chip">المسألة '+(idx+1)+'</span><h2>'+title+'</h2><div class="math" dir="ltr">'+q+'</div><div class="steps">'+steps.map((x,i)=>'<button class="step"><b>'+(i+1)+'</b><bdi dir="ltr">'+x+'</bdi></button>').join('')+'</div><div class="meter">'+repeat(cases.length,i=>'<button class="'+(i===idx?'current ':'')+(scores&1<<i?'win':'')+'">'+(i+1)+'</button>')+'</div><div class="between"><button id="prev">→ السابقة</button><button id="next">التالية ←</button></div></section>'+
+ '<section class="panel" id="fix"><span class="chip">دفتر التصحيح</span><h2>أين بدأ الخطأ؟</h2><p>قد تكون الخطوة الأخيرة نتيجة لخطأ سابق. راجع الخطوات بالترتيب.</p><div id="feedback" role="status"></div><div id="repair" hidden><div class="math" dir="ltr">'+fill+'</div><div class="action" id="correction"><input required dir="ltr" maxlength="15" placeholder="؟" aria-label="القيمة الصحيحة"><button class="primary">تحقّق من التصحيح</button></div><div id="answer" role="status"></div></div></section></div>'+footer();
+ const buttons=all('.step');
+ const jump=n=>{idx=(n+cases.length)%cases.length;mistakes();scrollTo(0,0)};
+ $('next').onclick=()=>jump(idx+1);$('prev').onclick=()=>jump(idx-1);all('.meter button').forEach((b,i)=>b.onclick=()=>jump(i));
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  if(i!==wrong){note('feedback',i<wrong?'هذه الخطوة صحيحة. تابع إلى ما بعدها.':'راجع الخطوات السابقة. الخطأ بدأ قبل هذه الخطوة.');return}
+  b.classList.add('mark');buttons.forEach(x=>x.disabled=x!==b);$('repair').hidden=false;note('feedback','اكتشفت موضع الخطأ! اكتب العدد مكان علامة الاستفهام.',true);$('correction').querySelector('input').focus()
+ });
+ submitBox('correction',v=>{
+  if(!/^-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/.test(v)||Number(v)!==answer)return note('answer','جرّب مجددًا. '+why);
+  scores|=1<<idx;save();$('correction').hidden=true;buttons[wrong].className='step fixed';buttons[wrong].querySelector('bdi').textContent=fill.replace('?',answer);
+  buttons.forEach((b,i)=>{if(i>wrong)b.hidden=true;b.disabled=true});
+  $('repair').querySelector('.math').textContent=solution;note('feedback','أحسنت، هذا الحل بعد التصحيح.',true);
+  note('answer',why,true);all('.meter button')[idx].classList.add('win');document.querySelector('.title bdi').textContent=count(scores)+' / 12';if(scores===4095)note('feedback','أحسنت! صحّحت المسائل الاثنتي عشرة.',true);
+ });
+}
+const rates=[1,3.5,4],symbols=['₪','$','€'];
+function icon(i){
+ const art=[
+ rect(36,14,75,86,'#164d48',7)+rect(40,11,75,85,'#178d78',7)+rect(54,25,46,27,'#fff6d6')+repeat(5,j=>line(33,24+j*14,44,24+j*14,inkColor,4))+line(62,35,91,35)+line(62,43,82,43),
+ rect(58,8,32,25,inkColor,11)+rect(34,17,80,84,'#af412a',24)+rect(38,15,72,80,orange,23)+rect(44,54,60,38,'#ffac63',12)+line(51,64,97,64)+rect(65,31,18,13,'#ffdf99')+rect(89,64,4,12,inkColor),
+ rect(40,10,68,90,inkColor,11)+rect(48,19,52,18,'#c6ebdb')+label(84,33,'42',dark,13)+repeat(12,j=>rect(48+j%3*18,44+Math.floor(j/3)*13,14,10,j%3===2?yellow:'#eaf6f1',3)),
+ '<g transform="rotate(-26 75 55)">'+rect(15,39,120,35,'#f0ad37',4)+repeat(22,j=>line(22+j*5,40,22+j*5,j%5===0?57:50,inkColor,1.5))+'</g>',
+ repeat(5,j=>rect(43+14*j,24-(j%3)*6,10,60,[redColor,teal,yellow][j%3],2)+poly([[43+j*14,24-j%3*6],[48+j*14,13-j%3*6],[53+j*14,24-j%3*6]],'#ffe3bb'))+rect(37,52,79,46,'#664790',9)+rect(37,55,79,7,'#946bbe'),
+ rect(59,11,32,23,inkColor,5)+rect(51,29,48,74,'#28898d',15)+rect(51,48,48,31,'#f7f2dc',0)+circle(75,63,10,'#df7454')+line(60,38,60,44,'#9cdbd8',4)
+ ];
+ return '<svg viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="99" rx="52" ry="7" fill="#19353217"/>'+art[i]+'</svg>'
+}
+const inkColor='#193f45',redColor='#c54835';
+const inventory=()=>market.stock.flat().reduce((s,n)=>s+n,0);
+const gain=()=>market.cash+inventory()-20000;
+function unit(i){
+ const [,base,percent]=goods[i],discount=Math.round(base*percent/100),vat=Math.round((base-discount)*tax/100);
+ return {base,discount,vat,cost:base-discount+vat}
+}
+function totals(){
+ let t={base:0,discount:0,vat:0,cost:0,items:0};
+ cart.forEach((n,i)=>{const p=unit(i);for(const k in p)t[k]+=n*p[k];t.items+=n});return t
+}
+const sum=(title,v)=>'<div class="sum"><span>'+title+'</span><bdi>'+v+'</bdi></div>';
+function record(row){market.log.unshift(row);market.log.length=Math.min(market.log.length,15)}
+function checkout(){
+ const t=totals();
+ if(!t.items)return;
+ if(t.cost>market.cash)return note('receipt','الميزانية لا تكفي. خفّض الكمية أو اختر منتجًا أرخص.');
+ if(cart.some((n,i)=>market.stock[i].length+n>99))return note('receipt','الحدّ الأقصى لكل صنف ٩٩ قطعة. بِع بعض المخزون أولًا.');
+ cart.forEach((n,i)=>{if(!n)return;const cost=unit(i).cost;market.stock[i].push(...Array(n).fill(cost));record([0,i,n,cost*n,0]);market.buys+=n});
+ market.cash-=t.cost;market.spent+=t.cost;cart.fill(0);save();shop();
+ note('receipt','اشتريت '+t.items+' قطعة بتكلفة '+money(t.cost)+' . جرّب بيع قطعة من المخزون.',true)
+}
+function sale(i){
+ const raw=clean($('price'+i).value);
+ if(!/^\d{1,5}(?:\.\d{1,2})?$/.test(raw)||Number(raw)<=0||Number(raw)>10000)return null;
+ const cents=Math.round(Number(raw)*100);
+ return Math.round(cents*rates[currency])
+}
+function sell(i){
+ const amount=sale(i),stock=market.stock[i];if(!stock.length)return;
+ if(!amount)return note('saleNote','أدخل سعرًا موجبًا حتى ١٠٠٠٠ بمنزلتين عشريتين على الأكثر.');
+ const cost=stock.shift();market.cash+=amount;market.sales++;market.revenue+=amount;record([1,i,1,amount,cost]);save();shop();
+ note('saleNote','بعت '+goods[i][0]+' مقابل '+money(amount)+' · '+profit(amount-cost),true)
+}
+const profit=p=>p===0?'تعادل':(p>0?'ربح ':'خسارة ')+money(Math.abs(p));
+const exchange=n=>(n/100/rates[currency]).toFixed(2)+' '+symbols[currency];
+function basket(){
+ all('[data-buy]').forEach(b=>{const n=cart[b.dataset.buy];b.textContent=n?'في السلّة '+n+' · أضف':'+ أضف للسلّة'});
+ const t=totals();
+ $('basket').innerHTML=cart.map((n,i)=>!n?'':'<div class="sum"><span>'+goods[i][0]+'</span><div class="qty"><button aria-label="أنقص '+goods[i][0]+'" data-minus="'+i+'">−</button>'+n+'<button aria-label="زد '+goods[i][0]+'" data-plus="'+i+'">+</button></div><bdi>'+money(n*unit(i).cost)+'</bdi></div>').join('')+
+ (!t.items?'<p class="muted">اختر منتجًا من الرف لتبدأ.</p>':'')+
+ sum('قبل الخصم',money(t.base))+sum('الخصومات','− '+money(t.discount))+sum('ضريبة الشراء '+tax+'%','+ '+money(t.vat))+sum('الإجمالي',money(t.cost))+
+ (currency?sum('ما يعادله تقريبًا',exchange(t.cost)):'')+sum('الرصيد بعد الشراء',money(market.cash-t.cost))+
+ '<button id="pay" class="primary full" '+(!t.items||t.cost>market.cash?'disabled':'')+'>تأكيد الشراء</button>';
+ $('pay').onclick=checkout;all('[data-minus]').forEach(b=>b.onclick=()=>{cart[b.dataset.minus]--;basket()});
+ all('[data-plus]').forEach(b=>b.onclick=()=>addItem(+b.dataset.plus));
+ note('receipt',t.cost>market.cash?'ينقصك '+money(t.cost-market.cash)+' لإتمام الشراء. قلّل الكمية.':'')
+}
+function addItem(i){if(market.stock[i].length+cart[i]>=99)return note('receipt','وصلت للحد الأقصى لهذا الصنف.');cart[i]++;basket()}
+function shop(){
+ const m=market,goal=gain()>=2000&&m.sales>=3;
+ $('app').innerHTML='<div class="title"><div><h1>سوق الرياضيات</h1><p class="muted">ابدأ بـ ٢٠٠ شيكل. بِع ٣ قطع على الأقل وحقّق ربحًا صافيًا لا يقلّ عن ٢٠ شيكلًا.</p></div><button id="new">جولة جديدة</button></div>'+
+ '<section class="wallet">'+['الرصيد المتاح','تكلفة المخزون','الربح أو الخسارة','القطع المباعة'].map((x,i)=>'<div><small>'+x+'</small><b dir="ltr">'+[money(m.cash),money(inventory()),money(gain()),m.sales+' / 3'][i]+'</b></div>').join('')+'</section>'+
+ (goal?'<div class="note ok">أحسنت! أنجزت مهمة السوق. يمكنك متابعة التجارة أو بدء جولة أخرى.</div>':'')+
+ '<div class="layout market"><div class="stack"><section class="panel"><div class="between"><label>عملة العرض والبيع <select id="currency">'+['شيكل ₪','دولار $','يورو €'].map((x,i)=>'<option value="'+i+'" '+(currency===i?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>ضريبة الشراء <select id="tax">'+[0,5,10,15].map(v=>'<option value="'+v+'" '+(tax===v?'selected':'')+'>'+v+'%</option>').join('')+'</select></label></div><small>أسعار تدريبية ثابتة: ١ دولار = ٣٫٥ شيكل، ١ يورو = ٤ شواكل. الضريبة افتراضية وتُحسب لكل قطعة بعد الخصم. تسوية الحساب بالشيكل لأقرب أغورة.</small></section>'+
+ '<div class="catalog">'+goods.map(([name,price,d,color],i)=>'<article class="product"><div class="art" style="background:'+color+'">'+icon(i)+(d?'<span dir="ltr">−'+d+'%</span>':'')+'</div><h3>'+name+'</h3><div class="row"><bdi class="price">'+exchange(price-unit(i).discount)+'</bdi>'+(d?'<del dir="ltr">'+exchange(price)+'</del>':'')+'</div><small>مع الضريبة <bdi>'+money(unit(i).cost)+'</bdi></small><button data-buy="'+i+'">+ أضف للسلّة</button></article>').join('')+'</div>'+
+ '<section class="panel"><h2>سجلّ السوق</h2>'+sum('إجمالي المشتريات',money(m.spent))+sum('إيرادات البيع',money(m.revenue))+sum('تكلفة القطع المباعة',money(m.spent-inventory()))+
+ '<details><summary>آخر ١٥ حركة</summary>'+ (m.log.map(([kind,i,n,value,cost])=>sum((kind?'بيع ':'شراء ')+n+' × '+goods[i][0]+(kind?' · '+profit(value-cost):''),(kind?'+ ':'− ')+money(value))).join('')||'<p>لا توجد حركات بعد.</p>')+'</details></section></div>'+
+ '<div class="stack"><section class="panel"><h2>سلّة الشراء</h2><div id="basket"></div><div id="receipt" role="status"></div></section>'+
+ '<section class="panel"><h2>مخزوني</h2><small>حدّد سعر بيع القطعة. تُباع القطعة الأقدم أولًا، والبيع دون ضريبة إضافية.</small><div id="saleNote" role="status"></div>'+
+ (m.stock.map((stock,i)=>!stock.length?'':'<div class="sell"><div class="between"><b>'+goods[i][0]+' × '+stock.length+'</b>تكلفة القطعة <bdi>'+money(stock[0])+'</bdi></div><div class="action"><label>السعر ('+symbols[currency]+') <input inputmode="decimal" id="price'+i+'" dir="ltr" maxlength="10" value="'+(stock[0]*1.2/100/rates[currency]).toFixed(2)+'"></label><button class="primary" data-sell="'+i+'">بيع قطعة</button></div><small id="estimated'+i+'"></small></div>').join('')||'<p>المخزون فارغ.</p>')+'</section></div></div>'+footer();
+ $('new').onclick=()=>$('restart').showModal();
+ $('currency').onchange=e=>{currency=+e.target.value;shop()};$('tax').onchange=e=>{tax=+e.target.value;shop()};
+ all('[data-buy]').forEach(b=>b.onclick=()=>addItem(+b.dataset.buy));basket();
+ all('[data-sell]').forEach(b=>{const i=+b.dataset.sell;b.onclick=()=>sell(i);
+ const input=$('price'+i);input.oninput=()=>{const amount=sale(i),cost=m.stock[i][0];
+ $('estimated'+i).textContent=amount?'المتوقّع: '+profit(amount-cost)+' · '+((amount-cost)/cost*100).toFixed(1)+'% من التكلفة':'اكتب سعرًا صحيحًا'};
+ input.oninput()})
+}
+$('cancel').onclick=()=>$('restart').close();
+$('confirm').onclick=()=>{market=emptyMarket();cart.fill(0);tax=5;currency=0;save();$('restart').close();shop()};
+function draw(){all('[data-tab]').forEach((b,i)=>b.setAttribute('aria-selected',String(i===tab)));[scholar,mistakes,shop][tab]()}
+function go(i){tab=i;draw();scrollTo(0,0)}
+all('[data-tab]').forEach((b,i)=>b.onclick=()=>go(i));
+if(embedded){
+ let received=false;
+ addEventListener('message',e=>{if(e.source!==parent||e.data?.wmActivities!=='restore'||received)return;
+ received=true;persistence=!!e.data.persist;hydrate(e.data.value);draw()});
+ parent.postMessage({wmActivities:'ready'},'*')
+}else try{hydrate(JSON.parse(localStorage.getItem(key)));persistence=true}catch{}
+draw();
+</script>
+</body></html>

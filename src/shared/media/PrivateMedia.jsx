@@ -27,6 +27,7 @@ function PrivateFile({asset,endpoint,token}) {
     };
   }, [asset.asset_id,endpoint,token]);
   if (!url) return <p>{url === null ? 'تعذّر تحميل الملف' : 'تحميل الملف…'}</p>;
+  if(asset.kind==='audio')return <figure><audio controls preload="metadata" src={url} aria-label={asset.caption || 'تسجيل صوتي'}/>{asset.caption && <figcaption>{asset.caption}</figcaption>}</figure>;
   if(asset.kind==='document')return <p><a href={url} download={'document.'+(asset.extension||'pdf')}>{asset.caption || 'تحميل المستند'} ↓</a></p>;
   return <figure>{asset.kind === 'video'
     ? <video controls src={url} aria-label={asset.caption || 'فيديو الدرس'}/>

@@ -1,3 +1,4 @@
+import StudentLibrary from "../StudentLibrary.jsx";
 import { useCallback, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FiPieChart, FiRotateCcw, FiHome, FiBookOpen, FiBarChart2, FiAward, FiBell, FiUser, FiLayers, FiCheckSquare,
@@ -45,6 +46,7 @@ export function Header({name,state,title,panel}) {
       <Link to="/student" aria-label="الرئيسية"><FiHome/></Link>‹
       <Link to={studentPath({semester:state.semester})}>وحداتي</Link>‹<Link to={studentPath({...state,lesson:null})}>دروسي</Link>‹
       <Link to={studentPath(state)}>موارد الدرس</Link>‹<h1>{digits(title)}</h1>
+      <StudentLibrary inline state={state}/>
     </nav>}
   </>;
 }

@@ -1,3 +1,4 @@
+import StudentLibrary from "./StudentLibrary.jsx";
 import { lessonTiles } from './lesson/model.js';
 import LessonDesk from './lesson/LessonDesk.jsx';
 import { Link, Navigate } from 'react-router-dom';
@@ -96,6 +97,7 @@ function pick(id) {
   </>;
   if (activity) return <><LessonResourceDialog key={`${state.lesson}-${activity}`} lessonId={state.lesson} activity={activity} title={view.title} readOnlyChildId={readOnlyChildId} activities={view.items.filter(item => item.id.startsWith("@"))} onSelectActivity={pick} onVideoPlay={() => saveActivity(activity)} onClose={() => close(studentPath(state, basePath))} />{notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}</>;
   return <main className="student-portal" dir="rtl" ref={scroll}>
+    {!readOnlyChildId && !accountOpen && <StudentLibrary state={state}/>}
     <h1 className="sr-only" ref={heading} tabIndex={-1}>{view.title} — {view.hint}</h1>
     {!activity && <StudentHive aboveCenter={!readOnlyChildId && !accountOpen &&
       <Link className="student-continue" to="?panel=resume">أكمل من حيث توقفت <span aria-hidden="true">←</span></Link>}

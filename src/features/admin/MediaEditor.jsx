@@ -59,7 +59,7 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
   const library = teacherLibrary || module === 'student_library';
   const audio = library && category === 'audio';
   const isAudio = file => audio && /\.mp3$/i.test(file.name);
-  const allowHtml = (library && category === 'map') || ['game', 'activity', 'story_video'].includes(module);
+  const allowHtml = (library && category === 'map') || ['game', 'activity', 'story_video','parent_games'].includes(module);
   const types = library ? [...documents,'image/jpeg','image/png','image/webp'] : module === 'film' ? ['video/mp4', 'video/webm'] : module === 'worksheet' ? [...documents,'image/jpeg', 'image/png', 'image/webp'] : [...documents,'image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
   function upload(file) {
     setDetail('');setFinishing(false);

@@ -128,7 +128,8 @@ function ChildReport({child}) {
 export default function FamilyDashboard({childrenList,child,onBack}) {
   return <main className="family-dashboard" dir="rtl"><div className="fd-wrap">
     <header><b dir="ltr">WE MATH</b><nav className="fd-links">
-      <Link to="/parent/materials">أدلة واختبارات الأهل</Link>
+      <Link to={child?"/parent/materials?child_id="+child.id:"/parent/materials"}>محتوى الأهل</Link>
+      {child && <Link to={"/parent/materials?module=parent_weekly&child_id="+child.id}>خطة الأسبوع</Link>}
       <Link to={child?childPath(child.id,"menu"):"/parent/menu"}>عرض الخلايا</Link>
       <Link to="/parent/account">حسابي والخروج</Link>
       {!child && childrenList.length<5 && <Link to="/parent/children/add">+ إضافة طفل</Link>}

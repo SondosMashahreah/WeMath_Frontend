@@ -1,3 +1,4 @@
+import FamilyFields from './FamilyFields.jsx';
 import LibraryFields from './LibraryFields.jsx';
 import ActionDialog, { Feedback, ask, notify } from '../../shared/feedback/ActionDialog.jsx';
 import ActivityMetadataEditor from '../../shared/activity/ActivityMetadataEditor.jsx';
@@ -23,7 +24,8 @@ function curriculumBookLabel(book) {
 
 export default function ContentEditor({ me }) {
   const { id } = useParams(), [params] = useSearchParams(), navigate = useNavigate();
-  const [form, setForm] = useState(() => id ? null : { title: '', workspace_id: Number(params.get('workspace')), module: params.get('module') || '', payload: { ...initial, ...(['parent_guide','parent_quiz','assistant'].includes(params.get('module'))?{category:'general'}:{}), ...(['teachers','students'].includes(params.get('audience'))?{lesson_audience:params.get('audience')}:{}), ...(params.get('module') === 'workshops' ? { category: params.get('category') || '', event_date: dayValid(params.get('event_date')) ? params.get('event_date') : '' } : {}) }, status: 'draft' }), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [dirty, setDirty] = useState(false), [uploadBusy, setUploadBusy] = useState(false);
+  const defaultCategory = me.modules[params.get('module')]?.categories?.general ? 'general' : '';
+  const [form, setForm] = useState(() => id ? null : { title: '', workspace_id: Number(params.get('workspace')), module: params.get('module') || '', payload: { ...initial, category:defaultCategory, ...(['teachers','students'].includes(params.get('audience'))?{lesson_audience:params.get('audience')}:{}), ...(params.get('module') === 'workshops' ? { category: params.get('category') || '', event_date: dayValid(params.get('event_date')) ? params.get('event_date') : '' } : {}) }, status: 'draft' }), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [dirty, setDirty] = useState(false), [uploadBusy, setUploadBusy] = useState(false);
   const editor = useRef(null);
   const blocker = useBlocker(({ currentLocation, nextLocation }) => (dirty || uploadBusy || busy) && (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search));
   const catalog = useCmsData('/api/curriculum/catalog');
@@ -87,7 +89,7 @@ export default function ContentEditor({ me }) {
         <label>جمهور الدرس<select value={form.payload.lesson_audience || 'students'} onChange={e => field('lesson_audience', e.target.value)}>
           <option value="students">الطلاب</option><option value="teachers">المعلمون</option>
         </select></label>}
-      {config.scopes ?
+      {config.family ? <FamilyFields module={form.module} config={config} payload={form.payload} field={field} catalog={catalog} bookLabel={curriculumBookLabel}/> : config.scopes ?
         <LibraryFields config={config} catalog={catalog} payload={form.payload} change={payload=>patch({payload})}
           busy={uploadBusy} bookLabel={curriculumBookLabel}/> : config.resource ? <div className="cms-grid two"><label>الكتاب والصف<select value={chosenBook?.id || ''} onChange={e => { const book = books.find(b => b.id === e.target.value); field('lesson_id', book?.units?.find(unit => unit.lessons?.length)?.lessons[0].id || ''); }}><option value="">اختاري الكتاب</option>{books.map(b => <option key={b.id} value={b.id}>{curriculumBookLabel(b)}</option>)}</select></label><label>الدرس<select value={form.payload.lesson_id} onChange={e => field('lesson_id', e.target.value)}><option value="">اختاري الدرس</option>{chosenBook?.units?.map(u => <optgroup key={u.id} label={u.title}>{u.lessons.map(l => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>)}</select></label>{catalog.error && <Feedback message={"تعذّر تحميل المنهاج. " + catalog.error}/>}</div> : <label>التصنيف<select value={form.payload.category} onChange={e => field('category', e.target.value)}><option value="">اختاري التصنيف</option>{Object.entries(config.categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
       {form.module==='competitions'&&form.payload.category==='scientific'&&<label>تقويم المسابقة المحلية

@@ -6,7 +6,7 @@ import QuestionImage from '../../../../shared/exams/QuestionImage.jsx';
 import { safeExternalUrl } from '../../../../shared/api/client.js';
 import { useCheckpointState, useCheckpointStore } from '../../../../shared/activity/checkpoint.js';
 import TrackedVideo from './TrackedVideo.jsx';
-export default function PublishedItem({ item, media, onVideoPlay, gallery }) {
+export default function PublishedItem({ story, item, media, onVideoPlay, gallery }) {
   const [answers, setAnswers] = useCheckpointState('answers',{}), [checked, setChecked] = useCheckpointState('checked',false);
   const store = useCheckpointStore();
   const url = safeExternalUrl(item.url);
@@ -14,7 +14,7 @@ export default function PublishedItem({ item, media, onVideoPlay, gallery }) {
     {url && <a href={url} target="_blank" rel="noopener noreferrer">فتح المورد ↗</a>}
     {media && url && <TrackedVideo checkpointKey="source" src={url} onPlay={onVideoPlay} />}
     {(item.attachments || []).map((link, i) => safeExternalUrl(link) && <p key={i}><a href={safeExternalUrl(link)} target="_blank" rel="noopener noreferrer">المرفق {i + 1} ↗</a></p>)}
-    {gallery ?? <MediaGallery items={item.media || []} VideoComponent={TrackedVideo} />}
+    {gallery ?? <MediaGallery story={story} items={item.media || []} VideoComponent={TrackedVideo} />}
     {item.game && <GamePlayer game={item.game} title={item.title} />}
     {item.questions?.length > 0 && <div><p>تدريب ذاتي — النتيجة هنا لا تُسجل كعلامة رسمية.</p>{item.questions.some(q=>q.section||q.correction||!q.options.length)?<ImportedPractice questions={item.questions} answers={answers} checked={checked}
       change={(i,v)=>{setAnswers({...answers,[i]:v});setChecked(false);store?.write('workspace.ready',false);}}

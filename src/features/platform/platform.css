@@ -202,3 +202,13 @@ button.student-dialog-close svg {
 /* Competition calendar borrows the existing workshop visual language only. */
 .wm-competitions-page .wm-competition-calendar .wm-calendar-heading h1 { overflow-wrap: anywhere; }
 .wm-competitions-page .wm-competition-calendar .wm-calendar-empty { border-color: #e4d4bd; }
+
+/* The outer hexagon stays within the viewport. Scroll only its reading area. */
+@media screen {
+ .student-access-dialog.platform-dialog .student-access-shell {min-height:0}
+ .platform-dialog .hex-dialog-scroll {scroll-padding-block:14px;overflow-wrap:anywhere}
+ .platform-dialog .hex-dialog-scroll :is(fieldset,article,section) {min-width:0;max-width:100%}
+ .platform-dialog .hex-dialog-scroll :is(video,img) {max-width:100%;max-height:min(44dvh,350px);object-fit:contain}
+ .platform-dialog .hex-dialog-scroll .wm-player:not(:fullscreen) {height:clamp(220px,48dvh,370px)}
+ .platform-dialog .hex-dialog-scroll .platform-ai-conversation {max-height:min(38dvh,300px)}
+}

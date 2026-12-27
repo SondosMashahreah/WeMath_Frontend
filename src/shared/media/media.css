@@ -2,3 +2,13 @@
 .wm-media-gallery figure { margin:0; }
 .wm-media-gallery img,.wm-media-gallery video { display:block; width:auto; max-width:100%; max-height:560px; border-radius:12px; margin:auto; }
 .wm-media-gallery figcaption { white-space:pre-wrap; line-height:1.8; text-align:center; margin:10px 0; }
+.wm-media-gallery,.wm-media-gallery figure {min-width:0;overflow-wrap:anywhere}
+.wm-media-gallery {grid-template-columns:minmax(0,1fr)}
+.wm-media-gallery :is(img,video) {max-height:min(70dvh,760px);object-fit:contain}
+.wm-media-gallery.wm-pages {gap:6px}
+.wm-pages nav {display:flex;align-items:center;justify-content:center;gap:12px}
+.wm-pages nav button {min-height:36px;padding:4px 12px;font-weight:bold}
+@media screen and (min-width:791px) and (min-height:540px) {
+ .ld-panel .activity-reading .wm-pages figure img {max-height:calc(100cqh - 60px)}
+ .ld-panel .activity-reading .wm-pages figure:has(figcaption) img {max-height:calc(100cqh - 116px)}
+}

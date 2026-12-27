@@ -59,3 +59,30 @@
 .cms-root .cms-password-toggle:hover {
   background: #fff0e2;
 }
+
+/* Keep the editing actions close while filling in lengthy forms. */
+@media screen {
+ .cms-shell .cms-main,.cms-editor,.cms-editor fieldset,.cms-editor .cms-media-item {min-inline-size:0}
+ .cms-editor .cms-media-item {overflow-wrap:anywhere}
+ .cms-editor .cms-media-item :is(img,video) {max-height:min(46dvh,400px);object-fit:contain}
+ .cms-root .cms-table-wrap {max-width:100%;overflow:auto}
+ .cms-root .cms-editor :is(input,select,textarea,button) {scroll-margin-block:76px 100px}
+}
+@media screen and (min-width:980px) and (min-height:570px) {
+ .cms-main form.cms-editor>.cms-actions:is(:last-child,:has(+ .cms-muted:last-child)) {
+   position:sticky;bottom:0;z-index:3;gap:8px;flex-wrap:wrap;
+   background:#fffdfa;border-top:1px solid #e8e4dc;padding:10px;
+   box-shadow:0 -5px 18px #263c350d;border-radius:14px
+ }
+}
+@media screen and (min-width:701px) and (max-height:830px) {
+ .cms-shell .cms-sidebar {padding-block:16px;scrollbar-width:thin}
+ .cms-sidebar nav {gap:3px}
+ .cms-sidebar nav a {padding-block:8px}
+ .cms-shell .cms-main {padding:18px clamp(16px,2vw,30px) 32px}
+ .cms-main .cms-panel {padding:18px;margin-bottom:16px}
+ .cms-main .cms-heading {margin-bottom:14px}
+ .cms-main .cms-editor {gap:14px}
+ .cms-root .cms-login-form {gap:12px;padding-block:22px}
+ .cms-root .cms-login-art h1 {font-size:clamp(35px,6vh,48px)}
+}

@@ -30,3 +30,10 @@
 .sd-tab .sd-more {display:inline-block;padding:18px 0}
 .sd-tab .sd-unit summary {cursor:pointer}
 @media(max-width:660px){.sd-tab .sd-grid{grid-template-columns:minmax(0,1fr)}}
+@media screen and (min-width:791px) and (max-height:830px) {
+ .student-dashboard .sd-hero {padding:18px 26px;gap:16px}
+ .student-dashboard .sd-hero h2 {margin:6px 0;font-size:1.8rem}
+ .student-dashboard .sd-orbit {height:112px;min-width:112px}
+ .student-dashboard .sd-stats {margin-block:14px;gap:10px}
+ .student-dashboard .sd-stats>div {padding:12px}
+}

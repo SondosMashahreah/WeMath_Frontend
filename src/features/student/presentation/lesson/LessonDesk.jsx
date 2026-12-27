@@ -105,6 +105,7 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
   const ActiveIcon=icons[active];
   const demo=lesson.resources.find(r=>r.id===active && r.demo);
   return <div className="ld-grid">
+    <div className="ld-rail">
     <nav className="ld-hive" aria-label="موارد الدرس">
       {slots.map(id=>{
         const value=cells[id], Icon=icons[id];
@@ -117,10 +118,12 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
         </button>;
       })}
     </nav>
-    <div className="ld-column">
       <Stats data={data} error={dashboard.error} reload={refresh}/>
+    </div>
+    <div className="ld-column">
       <div className="ld-bar" aria-live="polite">
         <ActiveIcon/><strong>{types[active]}</strong>
+        {selected && <bdi title={selected.item.title}>{selected.item.title}</bdi>}
         {cells[active]!==null && <span>{digits(cells[active]+'٪')}</span>}
       </div>
       <section className="ld-panel" ref={panel} tabIndex={-1} aria-label={types[active]}>

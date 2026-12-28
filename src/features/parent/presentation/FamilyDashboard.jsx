@@ -14,6 +14,21 @@ function FetchState({result}) {
   return null;
 }
 
+function percentage(row){
+ return row.published?n(Math.round(100*row.completed/row.published))+'٪':'لا مواد منشورة';
+}
+function Trend({rows}){
+ const values=rows.filter(r=>r.max_score>0&&!r.ungraded).slice(0,12).reverse();
+ if(!values.length)return null;
+ const points=values.map((r,i)=>[values.length===1?170:36+i*286/(values.length-1),Math.round(100*r.score/r.max_score)]);
+ const date=r=>new Date(r.recorded_at).toLocaleDateString('ar-PS');
+ return <figure style={{margin:'1rem 0'}}><figcaption>تطوّر العلامات · آخر {n(values.length)} نتائج مكتملة التصحيح</figcaption>
+ <svg viewBox="0 0 354 156" width="100%" style={{maxHeight:265}} dir="ltr" role="img" aria-label="العلامات بالنسبة المئوية من الأقدم إلى الأحدث">
+ {[0,50,100].map(y=><g key={y}><text x="1" y={121-y} fontSize="10">{n(y)}٪</text><path stroke="#ddd5ca" d={'M30 '+(118-y)+'h308'}/></g>)}
+ <polyline fill="none" stroke="#166356" strokeWidth="2" points={points.map(([x,y])=>x+','+(118-y)).join(' ')}/>
+ {points.map(([x,y],i)=><g key={i}><circle fill="#ce6327" cx={x} cy={118-y} r="4"><title>{values[i].title} · {date(values[i])}</title></circle><text x={x} y={109-y} textAnchor="middle" fontSize="10">{n(y)}</text></g>)}
+ <text x="30" y="145" fontSize="10">{date(values[0])}</text><text x="338" y="145" textAnchor="end" fontSize="10">{date(values.at(-1))}</text></svg></figure>
+}
 function Metrics({data}) {
   const pct = data.published ? Math.round(data.completed*100/data.published) : null;
   return <div className="fd-metrics">
@@ -36,10 +51,17 @@ function ChildCard({child}) {
   </article>;
 }
 
-function Comparison({periods}) {
+function Comparison({periods,rows=[]}) {
   const [days,setDays] = useState('7');
   const {current, previous} = periods[days];
   const date = iso => n(iso.split('-').reverse().join('/'));
+  const average=period=>{
+    const scores=rows.filter(r=>{
+      const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'}).format(new Date(r.recorded_at));
+      return r.max_score>0&&!r.ungraded&&day>=period.start&&day<=period.end;
+    });
+    return scores.length?n(Math.round(scores.reduce((sum,r)=>sum+100*r.score/r.max_score,0)/scores.length))+'٪':'لا نتائج مكتملة';
+  };
   return <section className="fd-box">
     <h2>تغيّر النشاط بمرور الوقت</h2>
     <div className="fd-links">{['7','30'].map(value=><button key={value} aria-pressed={days===value} onClick={()=>setDays(value)}>{value==='7'?'آخر ٧ أيام':'آخر ٣٠ يومًا'}</button>)}</div>
@@ -48,6 +70,7 @@ function Comparison({periods}) {
       <div className="fd-compare" key={key}><strong>{label}</strong>
         {[current,previous].map((period,i)=><div key={i}><span>{i?'السابقة':'الحالية'}</span><progress aria-label={label+(i?' السابقة':' الحالية')} max={Math.max(1,current[key],previous[key])} value={period[key]}/><b>{n(period[key])}</b></div>)}
       </div>)}
+    <p>متوسط نتائج الاختبارات · الحالية {average(current)} · السابقة {average(previous)}</p>
     <small>تُحتسب المحاولات المتكررة هنا. في ملخص الإنجاز تُحتسب كل مادة مرة واحدة.</small>
   </section>;
 }
@@ -60,8 +83,8 @@ function QuizHistory({rows}){
       {r.max_score>0?<bdi dir="ltr">{n(r.score)} / {n(r.max_score)}</bdi>:<span>دون علامة آلية</span>}
       <small>{new Date(r.recorded_at).toLocaleString('ar-PS',{timeZone:'Asia/Jerusalem',
         year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>
-      {r.kind==='lesson_quiz'&&<small>{!r.max_score?'أسئلة للمراجعة الذاتية':
-        r.ungraded===0?'اختبار درس · تصحيح آلي':'العلامة للأسئلة المصحّحة آليًا فقط'}</small>}
+      {r.kind==='lesson_quiz'&&<small>{!r.max_score?'بانتظار التصحيح':
+        r.ungraded===0?'اختبار درس · اكتمل التصحيح':'علامة جزئية · بانتظار التصحيح'}</small>}
     </article>)}
     {count<rows.length&&<button type="button" onClick={()=>show(count+5)}>عرض محاولات أقدم</button>}
   </>;
@@ -85,7 +108,7 @@ function ChildReport({child}){
       <section className="fd-box"><h2>نتائج الاختبارات</h2>
         <FetchState result={results}/>
         {results.data&&!results.data.results.length&&<p>لا توجد نتائج مسجّلة بعد.</p>}
-        {results.data&&<QuizHistory rows={results.data.results}/>}
+        {results.data&&<><Trend rows={results.data.results}/><QuizHistory rows={results.data.results}/></>}
       </section>
       {data&&<>
         <section className="fd-box"><h2>نتائج التدريبات</h2>
@@ -93,11 +116,12 @@ function ChildReport({child}){
           {practice.map((r,i)=><p key={i}>{r.title} · <bdi dir="ltr">{n(r.score)} / {n(r.maximum)}</bdi>
             <br/><small>{new Date(r.at).toLocaleDateString('ar-PS',{timeZone:'Asia/Jerusalem'})}</small></p>)}
         </section>
-        <Comparison periods={data.periods}/>
+        <Comparison rows={results.data?.results} periods={data.periods}/>
         <section className="fd-box"><h2>الإنجاز حسب الوحدة</h2>
           {!data.units.length&&<p>لا توجد وحدات متاحة لهذا الصف.</p>}
-          {data.units.map(unit=><p key={unit.id}><strong>{unit.title}</strong> · {unit.period_label}
-            <br/>{n(unit.lessons_completed)} من {n(unit.lessons)} دروس · {n(unit.completed)} من {n(unit.published)} مواد</p>)}
+          {data.units.map(unit=><details key={unit.id}><summary><strong>{unit.title}</strong> · {percentage(unit)}</summary> · {unit.period_label}
+            <br/>{n(unit.lessons_completed)} من {n(unit.lessons)} دروس · {n(unit.completed)} من {n(unit.published)} مواد
+            {unit.items?.map(l=><p key={l.id}>{l.title} · {percentage(l)}</p>)}</details>)}
         </section>
       </>}
     </div>

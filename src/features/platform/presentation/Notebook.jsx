@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom';
 import {useState} from 'react';
 import {FiPlus,FiTrash2,FiBookOpen,FiPrinter,FiCheck} from 'react-icons/fi';
 import './notebook.css';
@@ -66,6 +67,11 @@ export default function Notebook({book,lesson,title,setTitle,value,onChange,onSa
   const [preview,setPreview]=useState(false);
   const unit=book.units.find(u=>u.lessons.some(l=>l.id===lesson.id));
   return <main className="nb-page" dir="rtl">
+    {preview&&createPortal(<article dir="rtl" className="nb-print">
+      <header>WE MATH · دفتر التحضير · الصف {book.grade} · {book.period_label||book.title} · {unit?.title}</header>
+      <h1>{title||lesson.title}</h1>{title&&title!==lesson.title&&<p>{lesson.title}</p>}
+      <PlanSheet value={value}/>
+    </article>,document.body)}
     <form className="nb-frame" onSubmit={onSave}>
       <header className="nb-heading"><div><small><FiBookOpen/> دفتر التحضير · الصف {book.grade}</small>
         <h1>{lesson.title}</h1><p>{book.period_label||book.title} · {unit?.title}</p></div>
@@ -77,7 +83,7 @@ export default function Notebook({book,lesson,title,setTitle,value,onChange,onSa
       </fieldset>
       <footer>{error&&<p role="alert">{error}</p>}
         <button type="button" onClick={e=>{if(preview||e.currentTarget.form.reportValidity())setPreview(!preview)}}>{preview?'العودة للتحرير':'معاينة الورقة'}</button>
-        {preview&&<button type="button" onClick={()=>window.print()}><FiPrinter/> طباعة</button>}
+        {preview&&<button type="button" onClick={()=>window.print()}><FiPrinter/> طباعة A4</button>}
         <button disabled={busy} className="nb-save"><FiCheck/>{busy?'جارٍ الحفظ…':'حفظ التحضير'}</button>
       </footer>
     </form>

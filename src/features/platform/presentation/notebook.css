@@ -49,3 +49,14 @@
  .nb-sheet tr,.nb-note{break-inside:avoid}
  .nb-sheet td{height:90px}
 }
+@page notebook {size:A4 portrait;margin:14mm} @media print{.nb-page{page:notebook}.nb-sheet thead{display:table-header-group}}
+.nb-print{display:none}
+@media print{
+ body:has(>.nb-print)>:not(.nb-print){display:none!important}
+ html:has(.nb-print),body:has(.nb-print){display:block!important;height:auto!important;overflow:visible!important;background:white!important}
+ body>.nb-print{page:notebook;display:block;color:#1b392e;font:13pt/1.55 Amiri,serif}
+ .nb-print header{border-bottom:2px solid #224b3e;padding-bottom:8pt}
+ .nb-print h1{font-size:19pt}
+ .nb-print .nb-sheet{container-type:normal}
+ .nb-print .nb-sheet :is(td,th){padding:6pt}
+}

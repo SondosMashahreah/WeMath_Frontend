@@ -17,6 +17,7 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
   const current=useRef(null),request=useRef(crypto.randomUUID()),stats=useRef({}),token=useRef(getToken());
   const owner=useRef(crypto.randomUUID()),restartKey=useRef(null);
   const install=useCallback(row=>{
+    if(row?.deadline)row.until=Date.now()+Date.parse(row.deadline)-Date.parse(row.server_now);
     const draft=row&&restore(row);
     const store=createCheckpointStore(draft?.checkpoint??row?.checkpoint??{});
     const counters={seconds:Math.max(row?.active_seconds||0,draft?.seconds||0),
@@ -67,6 +68,12 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
         try{
           const row=await apiRequest('/api/learning/activities/'+ctx.row.id,{method:'PUT',token:token.current,
             keepalive:new Blob([JSON.stringify(body)]).size<60000,body});
+          if(row.deadline)row.until=ctx.row.until;
+          if(row.deadline&&row.status==='completed'){
+            clearDraft(row,owner.current);
+            if(current.current===ctx)install(row);
+            return true;
+          }
           ctx.pending=null;ctx.row=row;
           counters.seconds=row.active_seconds+Math.max(0,counters.seconds-body.active_seconds);
           ctx.dirty=row.status!=='completed'&&(store.version()!==revision||counters.interactions>body.interactions||
@@ -88,7 +95,7 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
     setSaving(true);
     ctx.flight=flush().finally(()=>{ctx.flight=null;if(current.current===ctx)setSaving(false)});
     return ctx.flight;
-  },[activity,item,cache]);
+  },[activity,item,cache,install]);
   const store=session?.store,active=!!session?.row&&session.row.status!=='completed';
   useEffect(()=>{
     const ctx=current.current;
@@ -102,6 +109,7 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
     const unsubscribe=store.subscribe(schedule);
     if(ctx.dirty)schedule();
     const tick=setInterval(()=>{
+      if(ctx.row.until&&Date.now()>=ctx.row.until){ctx.dirty=true;sync();return}
       const s=ctx.counters;
       if(document.visibilityState==='visible'&&Date.now()-s.lastInput<30000){
         s.seconds++;ctx.dirty=true;setDirty(true);

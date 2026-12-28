@@ -11,6 +11,19 @@ function activityLink(row){return `/student/books/${encodeURIComponent(row.book_
 function date(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('ar-PS-u-nu-arab',{dateStyle:'medium',timeZone:'Asia/Jerusalem'}).format(d);}
 function Card({row,completed=false}){return <article className="sd-resource"><span className="sd-tag">{labels[row.activity]||'نشاط'}</span><h3>{row.title}</h3><p>{row.lesson_title}</p>{row.status==='updated'&&<p>حدّث المعلم المادة؛ ستبدأ محاولة على النسخة الجديدة.</p>}{completed&&<><small>{date(row.updated_at)}</small>{row.activity!=='worksheet'&&row.result?.kind==='practice'&&<p>نتيجة تدريبية: {easternDigits(row.result.score)} / {easternDigits(row.result.max_score)}</p>}</>}<Link to={activityLink(row)}>{completed?'فتح النشاط':row.status==='new'?'ابدأ النشاط':'تابع من حيث توقفت'} ←</Link></article>;}
 function Empty({children}){return <p className="sd-empty">{children}</p>;}
+import {useState} from 'react';
+function History(){
+ const [offset,set]=useState(0);
+ const {data,error,loading}=useRemote('/api/learning/activities/history?offset='+offset);
+ return <details className="sd-section"><summary>سجل المحاولات والنتائج</summary>
+ {loading?'جاري التحميل…':error?.message}
+ {data?.items.map(r=><p key={r.id}><b>{r.title}</b> · {date(r.started_at)} · {new Date(r.started_at).toLocaleTimeString('ar-PS')}
+  {' · '}{r.status==='completed'?'مكتملة':'قيد العمل'} {r.result?.max_score>0&&<bdi dir="ltr">{easternDigits(r.result.score)} / {easternDigits(r.result.max_score)}</bdi>}
+  {!!r.result?.ungraded&&' · بانتظار التصحيح'}</p>)}
+ {data&&!data.items.length&&'لا توجد محاولات بعد'}
+ {offset>0&&<button onClick={()=>set(offset-30)}>الأحدث</button>}
+ {data?.more&&<button onClick={()=>set(offset+30)}>الأقدم</button>}</details>
+}
 export default function StudentDashboard({profile,panel}){
  const location=useLocation();
  const topics=new URLSearchParams(location.search);
@@ -21,6 +34,7 @@ export default function StudentDashboard({profile,panel}){
  return <main className="lesson-desk" dir="rtl">
   <Header name={name} panel={panel}/>
   <div className="student-dashboard sd-tab">
+   {panel!=='notices'&&<History/>}
    {stats&&<><Insights key={profile.id} showNotices={panel==='notices'}/><Tasks/></>}
    {loading&&<p role="status">جارٍ تحميل تقدمك…</p>}
    {error&&<section className="sd-error" role="alert"><h2>تعذّر تحميل سجل التعلّم</h2><p>{error.message}</p><button onClick={reload}>إعادة المحاولة</button><Link to="/student/curriculum">افتح المنهاج والكتب</Link></section>}

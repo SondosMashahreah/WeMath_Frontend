@@ -6,7 +6,7 @@ import { getAdminToken } from './api.js';
 import HtmlPlayer from '../../shared/media/HtmlPlayer.jsx';
 const isHtml = file => /\.html?$/i.test(file.name);
 const documents=['application/pdf',...['wordprocessingml.document','spreadsheetml.sheet','presentationml.presentation'].map(t=>'application/vnd.openxmlformats-officedocument.'+t)];
-function Preview({ item }) {
+export function Preview({ item }) {
   if (item.kind === 'html') return <HtmlPlayer preview token={getAdminToken()}
     src={API_BASE_URL+'/api/cms/media/'+encodeURIComponent(item.asset_id)} title="معاينة المحتوى التفاعلي" />;
   return <FilePreview item={item} />;

@@ -7,6 +7,7 @@ import GameBuilder from "../../shared/games/GameBuilder.jsx";
 import { emptyGame } from "../../shared/games/model.js";
 import MediaEditor from './MediaEditor.jsx';
 import { dayValid } from "../../shared/calendar/dates.js";
+import ExamInput from '../../shared/exams/ExamInput.jsx';
 import ExamBuilder from './ExamBuilder.jsx';
 import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from 'react';
@@ -79,6 +80,7 @@ export default function ContentEditor({ me }) {
   if (!config || !workspace || ((!id || !me.is_admin) && !workspace.modules.includes(form.module))) return <div role="alert" className="cms-panel">اختاري لوحة وقسمًا مسموحًا من <Link to="/admin">الرئيسية</Link>.</div>;
   const fileGroup=['competition_guide','workshop_guide'].includes(form.module);
   const paper = ['quiz','worksheet','parent_quiz'].includes(form.module);
+  const TitleField=paper?ExamInput:"input";
   const canPublish = me.is_admin || workspace.can_publish;
   const books = catalog.data?.books || [], chosenBook = books.find(b => b.units?.some(u => u.lessons?.some(l => l.id === form.payload.lesson_id)));
   return <>
@@ -98,7 +100,7 @@ export default function ContentEditor({ me }) {
       {error && <Feedback message={error} clear={setError} tone="error"/>}{notice && <Feedback message={notice} clear={setNotice} tone="success"/>}
       {form.module==='assistant'&&<p>تظهر الإرشادات للجميع في صفحة Algo. لا تضع بيانات شخصية أو مفاتيح اتصال هنا.</p>}
       {form.module.startsWith('parent_')&&<p>هذه المادة متاحة للأهل المسجّلين فقط بعد النشر.</p>}
-      <div className="wm-basics"><label>عنوان المادة *<input required minLength={2} maxLength={180} value={form.title} onChange={e => {manualTitle.current=!!e.target.value.trim();patch({ title: e.target.value });}} placeholder={config.resource?'يُقترح العنوان عند اختيار الدرس':'اكتبي عنوانًا واضحًا للمادة'} /></label>
+      <div className="wm-basics"><label>عنوان المادة *<TitleField required minLength={2} maxLength={180} value={form.title} onChange={e => {manualTitle.current=!!e.target.value.trim();patch({ title: e.target.value });}} placeholder={config.resource?'يُقترح العنوان عند اختيار الدرس':'اكتبي عنوانًا واضحًا للمادة'} /></label>
       {form.module === 'class_activity' && <p>النشاط الصفي مخصّص للمعلّمين فقط.</p>}
       {config.resource && workspace.team_type === 'admin' && !['plan','game','class_activity'].includes(form.module) &&
         <label>جمهور الدرس<select value={form.payload.lesson_audience || 'students'} onChange={e => field('lesson_audience', e.target.value)}>

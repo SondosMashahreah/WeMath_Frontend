@@ -68,5 +68,8 @@
 
 .wm-inline-preview {background:#fffbf6;padding:8px 12px;border-radius:8px;line-height:1.8;overflow-wrap:anywhere}
 
-/* Keep operators and Arabic-Indic digits in the same order as the formula preview. */
-.wm-keyboard input[dir="ltr"] {direction:ltr;unicode-bidi:bidi-override}
+.wm-keyboard input[dir="rtl"],.wm-paper :is(input,textarea)[dir="rtl"],.wm-math-field :is(input,textarea) {
+  direction:rtl; text-align:right; unicode-bidi:isolate;
+}
+.wm-keyboard .wm-slots,.wm-formula-live,.wm-math-field,.wm-inline-preview {direction:rtl}
+.wm-keyboard .wm-formula-live,.wm-inline-preview {text-align:right}

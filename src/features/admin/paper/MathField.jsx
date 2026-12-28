@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import {localizeInput} from '../../../shared/exams/ExamInput.jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import katex from 'katex';
 import MathText from '../../../shared/exams/MathText.jsx';
 import { easternDigits, westernDigits } from '../../../shared/i18n/easternDigits.js';
@@ -12,7 +13,7 @@ const layouts = [
   ['قيمة مطلقة','|x|',['القيمة'],([a])=>`\\left|${a}\\right|`],
   ['لوغاريتم','log',['الأساس','العدد'],([a,b])=>`\\log_{${a}}(${b})`],
   ['نهاية','lim',['المتغيّر','عندما يقترب من','الدالة'],([a,b,c])=>`\\lim_{${a}\\to ${b}} ${c}`],
-  ['تكامل','∫',['من','إلى','الدالة','المتغيّر'],([a,b,c,d])=>`\\int_{${a}}^{${b}} ${c}\\,d${d}`],
+  ['تكامل','∫',['من','إلى','الدالة','المتغيّر'],([a,b,c,d])=>`\\int_{${a}}^{${b}} ${c}\\,\\text{د}${d}`],
   ['مجموع','∑',['البداية','النهاية','الحد'],([a,b,c])=>`\\sum_{${a}}^{${b}} ${c}`],
   ['مصفوفة','[⋮]',['أ١١','أ١٢','أ٢١','أ٢٢'],([a,b,c,d])=>`\\begin{bmatrix}${a}&${b}\\\\${c}&${d}\\end{bmatrix}`],
 ];
@@ -45,17 +46,6 @@ function rangeFor(text,start,end) {
   return {start,end,source:text.slice(start,end),marker:'$'};
 }
 
-// Localize the visible input without moving the caret during mid-expression edits.
-function localizeInput(event){
-  const node=event.currentTarget;
-  const text=easternDigits(westernDigits(node.value));
-  if(text===node.value)return text;
-  const {selectionStart,selectionEnd}=node;
-  node.value=text;
-  node.setSelectionRange(selectionStart,selectionEnd);
-  return text;
-}
-
 function Keyboard({range, commit, close, room}) {
   const modal=useRef(null), source=useRef(null), fields=useRef([]);
   const [expression,setExpression]=useState(()=>easternDigits(westernDigits(range.source)));
@@ -69,6 +59,7 @@ function Keyboard({range, commit, close, room}) {
     return ()=>dialog.close?.();
   },[]);
   const parts=draft?.values;
+  useLayoutEffect(()=>{if(draft?.layout)fields.current[0]?.focus()},[draft?.layout]);
   const complete=!draft || parts.every(v=>v.trim());
   const combined=draft ? expression.slice(0,draft.start)+draft.layout[3](parts.map(v=>v.trim()||'\\square'))+expression.slice(draft.end) : expression;
   const formula=westernDigits(combined).trim();
@@ -103,7 +94,6 @@ function Keyboard({range, commit, close, room}) {
     const {selectionStart:start,selectionEnd:end}=source.current;
     setActive(0);
     setDraft({layout,start,end,values:layout[2].map((_,i)=>i===0?expression.slice(start,end):'')});
-    window.requestAnimationFrame(()=>fields.current[0]?.focus());
   }
   function append(){
     const cursor=combined.length-(expression.length-draft.end);
@@ -116,13 +106,13 @@ function Keyboard({range, commit, close, room}) {
     <div className="wm-formula-live" aria-live="polite">
       {formula && !error ? <MathText>{'$'+formula+'$'}</MathText> : error || 'اختاري قالبًا أو اكتبي معادلة'}
     </div>
-    <input dir="ltr" aria-label="المعادلة" placeholder="x + ٢ = ٥" ref={source} maxLength={2000}
+    <input dir="rtl" aria-label="المعادلة" placeholder="س + ٢ = ٥" ref={source} maxLength={2000}
       value={expression} readOnly={!!draft} onChange={e=>setExpression(localizeInput(e))}/>
     {!draft ? <div className="wm-layouts">{layouts.map(layout=>
-      <button type="button" key={layout[0]} onClick={()=>startLayout(layout)}><b dir="ltr">{layout[1]}</b>{layout[0]}</button>)}</div> :
+      <button type="button" key={layout[0]} onClick={()=>startLayout(layout)}><b dir="rtl">{layout[1]}</b>{layout[0]}</button>)}</div> :
       <div className="wm-slots">
         {draft.layout[2].map((label,i)=><label key={label}>{label}
-          <input ref={el=>{fields.current[i]=el;}} dir="ltr" maxLength={2000} value={parts[i]}
+          <input ref={el=>{fields.current[i]=el;}} dir="rtl" maxLength={2000} value={parts[i]}
             onFocus={()=>setActive(i)} onChange={e=>changePart(i,localizeInput(e))}/></label>)}
         <button type="button" disabled={!complete || !!error} onClick={append}>إكمال القالب</button>
         <button type="button" onClick={()=>setDraft(null)}>إلغاء القالب</button>
@@ -131,8 +121,8 @@ function Keyboard({range, commit, close, room}) {
       <button type="button" key={name} aria-pressed={palette===name} onClick={()=>setPalette(name)}>{name}</button>)}
       <button type="button" aria-label="حذف الرمز السابق" onClick={()=>insert('⌫')}>⌫</button>
     </div>
-    <div className="wm-math-keys" dir={palette==='عربي'?'rtl':'ltr'}>{palettes[palette].map(key=>
-      <button type="button" key={key} onMouseDown={e=>e.preventDefault()} onClick={()=>insert(key)}>{key==='²'||key==='³'?<span dir="ltr">x<sup>{key==='²'?'٢':'٣'}</sup></span>:easternDigits(key)}</button>)}</div>
+    <div className="wm-math-keys" dir="rtl">{palettes[palette].map(key=>
+      <button type="button" key={key} onMouseDown={e=>e.preventDefault()} onClick={()=>insert(key)}>{key==='²'||key==='³'?<span dir="rtl">x<sup>{key==='²'?'٢':'٣'}</sup></span>:easternDigits(key)}</button>)}</div>
     <footer><button type="button" className="cms-primary" disabled={!complete || !formula || !!error} onClick={()=>commit(formula)}>إدراج المعادلة</button>
       <button type="button" onClick={()=>{setExpression('');setDraft(null);}}>مسح</button></footer>
   </dialog>;
@@ -153,8 +143,8 @@ export default function MathField({label,value='',onChange,limit,lines,placehold
     window.requestAnimationFrame(()=>{ref.current?.focus();ref.current?.setSelectionRange(pos,pos);});
   }
   return <div className="wm-math-field">
-    <label>{label}<Control ref={ref} rows={lines} maxLength={limit} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}/></label>
-    <button type="button" aria-label={'رياضيات · '+label} title="إدراج معادلة أو تعديلها عند المؤشر" onClick={open} dir="ltr">ƒx</button>
+    <label>{label}<Control ref={ref} rows={lines} maxLength={limit} dir="rtl" value={easternDigits(westernDigits(value))} placeholder={placeholder} onChange={e=>onChange(westernDigits(localizeInput(e)))}/></label>
+    <button type="button" aria-label={'رياضيات · '+label} title="إدراج معادلة أو تعديلها عند المؤشر" onClick={open} dir="rtl">ƒx</button>
     {value.includes('$') && <div className="wm-inline-preview"><MathText>{value}</MathText></div>}
     {range && <Keyboard range={range} room={limit-value.length+range.end-range.start-range.marker.length*2}
       close={()=>setRange(null)} commit={commit}/>}

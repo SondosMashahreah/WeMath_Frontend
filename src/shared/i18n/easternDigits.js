@@ -20,14 +20,14 @@ export const DISPLAY_LOCALE = 'ar-PS-u-nu-arab';
 // This bridges old and new components, including lazily loaded admin, calendars,
 // simulations, SVG labels, and third-party React widgets. Never mutate input values,
 // URLs, dates in form fields, SVG geometry, datasets, IDs or API payloads.
-const EXCLUDE = 'script,style,noscript,textarea,input,code,pre,[contenteditable="true"],[data-ascii-digits],.katex-mathml';
+const EXCLUDE = 'annotation,script,style,noscript,textarea,input,code,pre,[contenteditable="true"],[data-ascii-digits],.katex-mathml';
 const ATTRIBUTES = ['aria-label', 'aria-description', 'title', 'placeholder', 'alt'];
 function excluded(element) {
   return !element || Boolean(element.closest(EXCLUDE));
 }
 // Dialogs may be portalled outside .cms-root. Use the route as well.
 function display(value, element) {
-  if (element.closest('[data-math-digits], .wm-inline-preview .exam-formula')) return easternDigits(value);
+  if (element.closest('[data-math-digits], .wm-paper, .wm-word, .exam-preview, .exam-math-text, .wm-response')) return easternDigits(westernDigits(value));
   const admin = /(?:^|\/)admin(?:\/|$)/.test(location.pathname) || element.closest('.cms-root');
   return admin ? westernDigits(value) : easternDisplay(value);
 }

@@ -1,3 +1,4 @@
+import {localizeInput} from './ExamInput.jsx';
 import { Fragment } from 'react';
 import ResponseField from './ResponseField.jsx';
 import QuestionImage from './QuestionImage.jsx';
@@ -22,8 +23,8 @@ export default function ImportedPractice({worksheet=false,questions,answers,chec
         {q.options.length?q.options.map((v,j)=><label style={{display:'block'}} key={j}>
           <input type="radio" checked={answers[i]===j} onChange={()=>change(i,j)}/> <MathText>{v}</MathText></label>):
           <ResponseField q={q} value={answers[i]} onChange={v=>change(i,v)}/>}
-        {q.correction&&answers[i]===1&&<textarea className="wm-response-text" placeholder="صحّحي العبارة الخاطئة" maxLength={500}
-          value={answers['fix'+i]||''} onChange={e=>change('fix'+i,e.target.value)}/>}
+        {q.correction&&answers[i]===1&&<textarea dir="rtl" className="wm-response-text" placeholder="صحّحي العبارة الخاطئة" maxLength={500}
+          value={answers['fix'+i]||''} onChange={e=>change('fix'+i,localizeInput(e))}/>}
         {checked&&<p role="status">{q.options.length?(answers[i]===q.correct?'إجابة صحيحة':<>الإجابة الصحيحة <MathText>{q.options[q.correct]}</MathText></>):<>للمراجعة الذاتية <MathText>{q.solution}</MathText></>} <MathText>{q.explanation}</MathText></p>}
       </fieldset>
     </Fragment>)}

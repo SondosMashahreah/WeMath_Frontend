@@ -1,3 +1,4 @@
+import ExamInput,{ExamNumber} from '../../../shared/exams/ExamInput.jsx';
 import ImageDrop from '../../../shared/exams/ImageDrop.jsx';
 import MathField from './MathField.jsx';
 
@@ -9,13 +10,13 @@ export default function QuestionFields({q, patch, worksheet}) {
     patch({grid:Array.from({length:rows},(_,i)=>Array.from({length:cols},(_,j)=>grid[i]?.[j]||''))});
   }
   return <>
-    {q.section&&<label>عنوان المجموعة<input value={q.section} maxLength={1500} onChange={e=>patch({section:e.target.value})}/></label>}
+    {q.section&&<label>عنوان المجموعة<ExamInput value={q.section} maxLength={1500} onChange={e=>patch({section:e.target.value})}/></label>}
     <div className="wm-question-meta">
       <label>نوع السؤال<select value={q.type||'mcq'} onChange={e=>patch({
         type:e.target.value, options:e.target.value==='true_false'?['صح','خطأ']:e.target.value==='mcq'?['','','','']:[],correct:-1,
         correction:false,solution:'',grid:e.target.value==='table'?[['',''],['','']]:[],
       })}><option value="mcq">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option><option value="written">إجابة كتابية</option><option value="numeric">إجابة عددية</option><option value="table">جدول</option><option value="line">خط الأعداد</option></select></label>
-      {!worksheet&&<label>العلامة<input type="number" min={1} max={100} value={q.points??1} onChange={e=>patch({points:Number(e.target.value)})}/></label>}
+      {!worksheet&&<label>العلامة<ExamNumber min={1} max={100} value={q.points??1} onChange={points=>patch({points})}/></label>}
     </div>
     <MathField label="نص السؤال" value={q.prompt} limit={1500} lines={2} placeholder="اكتبي السؤال أو أدرجي معادلة من ƒx" onChange={prompt=>patch({prompt})}/>
     {choice&&!binary && <>
@@ -36,11 +37,11 @@ export default function QuestionFields({q, patch, worksheet}) {
         <button type="button" disabled={grid[0]?.length<=1} onClick={()=>resize(grid.length,grid[0].length-1)}>حذف آخر عمود</button>
       </div>
       <div className="wm-response"><table><tbody>{grid.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>
-        <input aria-label={'خلية '+(i+1)+' '+(j+1)} maxLength={300} value={v} onChange={e=>patch({grid:grid.map((r,a)=>a===i?r.map((c,b)=>b===j?e.target.value:c):r)})}/>
+        <ExamInput aria-label={'خلية '+(i+1)+' '+(j+1)} maxLength={300} value={v} onChange={e=>patch({grid:grid.map((r,a)=>a===i?r.map((c,b)=>b===j?e.target.value:c):r)})}/>
       </td>)}</tr>)}</tbody></table></div>
     </>}
     {q.type==='line'&&<div className="wm-options">{['line_start','line_end'].map((k,i)=><label key={k}>{i?'نهاية الخط':'بداية الخط'}
-      <input type="number" min={-1000} max={1000} value={q[k]??(i?6:-6)} onChange={e=>patch({[k]:Number(e.target.value)})}/></label>)}<small>حدّدي حتى ٤١ نقطة متتالية.</small></div>}
+      <ExamNumber min={-1000} max={1000} value={q[k]??(i?6:-6)} onChange={n=>patch({[k]:n})}/></label>)}<small>حدّدي حتى ٤١ نقطة متتالية.</small></div>}
     {binary&&<label className="cms-inline-check"><input type="checkbox" checked={!!q.correction} onChange={e=>patch({correction:e.target.checked})}/>طلب تصحيح العبارة الخاطئة</label>}
     {choice?<label>الإجابة الصحيحة<select value={q.correct} onChange={e=>patch({correct:Number(e.target.value)})}>
       <option value={-1}>اختاري الإجابة الصحيحة</option>

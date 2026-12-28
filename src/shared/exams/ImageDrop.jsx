@@ -1,3 +1,4 @@
+import ExamInput from './ExamInput.jsx';
 import {useRef,useState} from 'react';
 import QuestionImage from './QuestionImage.jsx';
 import './image-drop.css';
@@ -53,7 +54,7 @@ export default function ImageDrop({q,patch}){
       <small>PNG · JPG · WebP · حتى 8 ميغابايت</small>
     </button>
     {error&&<p role="alert">{error}</p>}
-    {present&&<><label>وصف الصورة<input maxLength={300} value={q.image_alt||''} onChange={e=>patch({image_alt:e.target.value})}/></label>
+    {present&&<><label>وصف الصورة<ExamInput maxLength={300} value={q.image_alt||''} onChange={e=>patch({image_alt:e.target.value})}/></label>
       <button type="button" onClick={()=>patch({drawing:'',image_url:'',image_alt:''})}>إزالة الصورة</button></>}
   </div>
 }

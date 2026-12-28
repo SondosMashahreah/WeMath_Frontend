@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { FiFileText } from 'react-icons/fi';
 import { API_BASE_URL } from '../../shared/api/client.js';
 import { getAdminToken } from './api.js';
+import ExamInput from '../../shared/exams/ExamInput.jsx';
+import MathText from '../../shared/exams/MathText.jsx';
 import QuestionPreview from '../../shared/exams/QuestionPreview.jsx';
 import './word-import.css';
 
@@ -85,17 +87,17 @@ export default function WordImport({workspaceId,module,worksheet,sources=[],onIm
         </label>
         {result&&<>
           <h3>{result.title||'معاينة الأسئلة'}</h3>
-          <p>{result.instructions}</p>
+          <p><MathText>{result.instructions}</MathText></p>
           <p>حدّدي الإجابات الصحيحة في المحرّر قبل النشر. الأسئلة المفتوحة للمراجعة الذاتية ولا تُحتسب في التصحيح الآلي.</p>
           {result.warnings.map(w=><p key={w} className="wm-caution">{w}</p>)}
           {chosen.some(q=>q.options.length>0)&&<label>مفتاح إجابات البنود المحدّدة ({chosen.filter(q=>q.options.length).length} إجابات، اختياري)
-            <input placeholder="مثال أ ج د صح خطأ" value={key} disabled={busy} onChange={e=>setKey(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/>
+            <ExamInput placeholder="مثال أ ج د صح خطأ" value={key} disabled={busy} onChange={e=>setKey(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}}/>
             <small>اكتبي حروف الاختيارات ثم صح أو خطأ حسب ترتيب البنود، وتجاوزي الأسئلة المفتوحة.</small>
           </label>}
           <label className="cms-inline-check"><input type="checkbox" disabled={busy||sources.length>=30} checked={archive} onChange={e=>setArchive(e.target.checked)}/>حفظ أصل الملف لمسؤولي اللوحة دون إرفاقه بنسخة الطالب</label>
           <button type="button" disabled={busy} onClick={()=>{setSelected(selected.map(()=>!selected.every(Boolean)));setKey('');}}>{selected.every(Boolean)?'إلغاء تحديد الكل':'تحديد الكل'}</button>
           {result.questions.map((q,i)=><section key={i}>
-            {q.section && q.section!==result.questions[i-1]?.section&&<h4>{q.section}</h4>}
+            {q.section && q.section!==result.questions[i-1]?.section&&<h4><MathText>{q.section}</MathText></h4>}
             <label className="cms-inline-check"><input type="checkbox" disabled={busy} checked={selected[i]} onChange={()=>{setSelected(selected.map((v,j)=>i===j?!v:v));setKey('');}}/>البند {i+1}</label>
             <QuestionPreview worksheet={worksheet} question={q} answers={false}/>
           </section>)}

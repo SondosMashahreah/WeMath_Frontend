@@ -1,3 +1,4 @@
+import InitiativeFeed from '../InitiativeFeed.jsx';
 import CompetitionPage from "../CompetitionPage.jsx";
 import { CATEGORIES, hiveItem, pageControls, TITLES } from "../../domain/navigation.js";
 import { useContentRoute } from "../../application/useContentRoute.js";
@@ -34,6 +35,8 @@ if (!category) {
   if (!list.data) return <LoadDialog state={list} onClose={() => go(base)} />;
   if (entryId && !detail.data) return <LoadDialog state={detail} onClose={() => close(listURL)} />;
   if (entryId && (detail.data.section !== section || detail.data.category !== category)) return <RouteFeedback back={contentPath(base, category)} />;
+  if(section==="initiatives")return <InitiativeFeed base={base} category={category} rows={list.data.items}
+    total={list.data.total} offset={offset} filters={filters} update={update} entry={entryId?detail.data:null}/>;
   if (entryId && section === "teacher_resources") return <EntryDetail key={entryId} entry={detail.data} fullPage onClose={() => close(listURL)} />;
   const rows = list.data.items, title = filters.month ? `تقويم ${filters.month}` : `${CATEGORIES[section][category]}${filters.archived ? " — الأرشيف" : ""}`;
   const items = [...rows.map(row => hiveItem(row.id, row.title)), hiveItem("$search", filters.q ? `بحث: ${filters.q}` : "بحث"), ...(!privateArea ? [hiveItem("$archive", filters.archived ? "المحتوى الحالي" : "الأرشيف")] : []), ...(section === "competitions" ? [hiveItem("$calendar", filters.month ? "كل المواعيد" : "التقويم")] : []), ...pageControls(list.data.total, offset)];

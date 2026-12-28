@@ -1,6 +1,5 @@
 import MaterialFeed from '../../features/platform/presentation/MaterialFeed.jsx';
 import Studio from '../../features/studio/Studio.jsx';
-import TeacherGamesPage from "../../features/platform/presentation/pages/TeacherGamesPage.jsx";
 import { Suspense } from "react";
 import AdminApp from "./LazyAdmin.jsx";
 import AppLayout from "../layouts/AppLayout.jsx";
@@ -77,15 +76,12 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
         { path: "classes/:roomId", element: <Studio /> },
         { path: "menu", element: <TeacherHomePage /> },
         { path: "account", element: <TeacherHomePage account /> },
-        ...["games", "games/new", "games/:gameId"].map(path => ({ path, element: <TeacherGamesPage /> })),
         { path: "curriculum", children: [
           { index: true, element: <TeacherCurriculumPage /> },
           ...["grades/:grade", "grades/:grade/books/:bookId", "grades/:grade/books/:bookId/units/:unitId", "grades/:grade/books/:bookId/units/:unitId/lessons/:lessonId"].map(path => ({ path, element: <TeacherCurriculumPage /> })),
         ] },
         { path: "plans", children: documentRoutes("plan") },
         { path: "assessments", children: documentRoutes("assessment") },
-        { path: "resources", children: contentRoutes("teacher_resources", "/teachers/resources", "/teachers") },
-        { path: "workshops", children: contentRoutes("workshops", "/teachers/workshops", "/teachers") },
       ] },
     ] },
     ...["workshops", "competitions", "initiatives"].map(section => ({ path: section, children: contentRoutes(section) })),

@@ -1,3 +1,4 @@
+import {teacherKinds,teacherPath} from "../platform/domain/teacherKinds.js";
 import Insights from '../insights/Insights.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -9,8 +10,8 @@ import PublishedItem from '../student/presentation/activity/PublishedItem.jsx';
 import { Status } from './Tasks.jsx';
 import './studio.css';
 
-const kinds={class_activity:'نشاط صفي',worksheet:'ورقة عمل',quiz:'اختبار',game:'لعبة أو مختبر',activity:'نشاط',film:'فيديو',story_video:'قصة'};
-const tools=[['curriculum','المنهاج'],['plans','تحضيراتي'],['assessments','اختباراتي'],['games','ألعابي'],['resources','مكتبتي'],['workshops','الورشات'],['menu','الخلايا'],['account','حسابي والخروج']];
+const kinds=teacherKinds;
+
 
 function Overview({rooms,run}) {
   const {catalog,error,retry}=useCurriculum();
@@ -64,7 +65,8 @@ function Assign({room,run,manage}) {
   const [unit,setUnit]=useState(room.lessons[0]?.unit||''),[lessonId,setLesson]=useState(''),[index,setIndex]=useState(''),[ids,setIds]=useState([]);
   const lessons=room.lessons.filter(l=>l.unit===unit);
   const lesson=lessons.find(l=>l.id===lessonId)||lessons[0];
-  const item=lesson?.items[index];
+  const available=lesson?.items.filter(v=>Object.hasOwn(kinds,v.activity))||[];
+  const item=available[index];
   const members=room.members.filter(m=>m.approved&&m.eligible);
   const teams=[...new Set(members.map(m=>m.team).filter(Boolean))];
   if(!lesson)return <section>لا توجد دروس في هذا الكتاب.</section>;
@@ -81,9 +83,9 @@ function Assign({room,run,manage}) {
       <label>الدرس<select value={lesson.id} onChange={e=>{setLesson(e.target.value);setIndex('');}}>{lessons.map(l=><option value={l.id} key={l.id}>{room.taught.includes(l.id)?'✓ ':''}{l.title}</option>)}</select></label>
       <button onClick={()=>manage(taught?'undo':'taught',{lesson:lesson.id})}>{taught?'✓ تم التدريس · تراجع':'تحديد كدرس تم تدريسه'}</button>
     </div>
-    <nav><Link to={'/teachers/plans/new?'+query}>تحضير الدرس</Link><Link to={'/teachers/assessments/new?'+query}>إنشاء اختبار</Link><Link to="/teachers/games/new">إنشاء لعبة</Link></nav>
-    {!lesson.items.length?<p>لا توجد مادة منشورة هنا بعد. تظهر الأنشطة بعد اعتمادها ونشرها لهذا الدرس.</p>:
-      <label>المادة المنشورة<select value={index} onChange={e=>setIndex(e.target.value)}><option value="">اختر النشاط</option>{lesson.items.map((v,i)=><option key={v.resource_key} value={i}>{kinds[v.activity]} · {v.title}</option>)}</select></label>}
+    <nav><Link to={'/teachers/plans/new?'+query}>تحضير الدرس</Link><Link to={'/teachers/assessments/new?'+query}>إنشاء اختبار</Link></nav>
+    {!available.length?<p>لا توجد مادة منشورة هنا بعد. تظهر الأنشطة بعد اعتمادها ونشرها لهذا الدرس.</p>:
+      <label>المادة المنشورة<select value={index} onChange={e=>setIndex(e.target.value)}><option value="">اختر النشاط</option>{available.map((v,i)=><option key={v.resource_key} value={i}>{kinds[v.activity]} · {v.title}</option>)}</select></label>}
     {item&&<div key={item.revision}>
       <Preview room={room.id} lesson={lesson.id} item={item}/>
       {!members.length?<p>اقبل طلبات الطلاب قبل الإسناد.</p>:<form onSubmit={assign}>
@@ -142,8 +144,8 @@ export default function Studio() {
   const manage=(action,values={})=>run('/manage',{action,...values});
   return <main className="st-page" dir="rtl"><div className="st-shell studio">
     <header><span>WE MATH · استوديو المعلّم</span><h1>{roomId?data?.name:'أهلًا '+user.full_name}</h1>
-      <Link to={roomId?'/teachers':'/'}>{roomId?'جميع الشعب':'الرئيسية'} ←</Link></header>
-    <nav>{tools.map(([to,label])=><Link key={to} to={'/teachers/'+to}>{label}</Link>)}</nav>
+      <Link to="/teachers/account">حسابي والخروج</Link><Link to={roomId?'/teachers':'/'}>{roomId?'جميع الشعب':'الرئيسية'} ←</Link></header>
+    <nav aria-label="مواد المعلّم">{Object.entries(teacherKinds).map(([id,label])=><Link key={id} to={teacherPath(id)}>{label}</Link>)}</nav>
     {error?<p role="alert">{error.message} <button onClick={retry}>إعادة المحاولة</button></p>:!data?<p>تحميل الاستوديو…</p>:null}
     {message&&<p className="st-message" role="status">{message}</p>}
     {!roomId&&<Insights teacher key={user.id}/>}

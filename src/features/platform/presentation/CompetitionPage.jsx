@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, hiveItem } from '../domain/navigation.js';
 import { contentPath } from '../../../shared/routing/paths.js';
@@ -8,7 +7,7 @@ import RouteFeedback from '../../../shared/presentation/RouteFeedback.jsx';
 import HivePage from './HivePage.jsx';
 import LoadDialog from './LoadDialog.jsx';
 import EntryDetail from './EntryDetail.jsx';
-import CompetitionCalendar from '../../../shared/calendar/CompetitionCalendar.jsx';
+import WorkshopCalendar from '../../../shared/calendar/WorkshopCalendar.jsx';
 
 import './competition-guide.css';
 
@@ -48,10 +47,10 @@ function CompetitionGuide({ competition, back }) {
   </main>;
 }
 
-function CalendarEvent({ entryId, close }) {
+function CalendarEvent({ entryId, category, competitionKey, close }) {
   const result = usePlatformData(`/api/platform/entries/${encodeURIComponent(entryId)}`);
   if (!result.data) return <LoadDialog state={result} onClose={close} />;
-  if (result.data.section !== 'competitions' || result.data.category !== 'scientific') return <RouteFeedback back='/competitions/scientific' />;
+  if (result.data.section !== 'competitions' || result.data.category !== category || (competitionKey && result.data.details?.competition_key !== competitionKey)) return <RouteFeedback back='/competitions/scientific' />;
   return <EntryDetail entry={result.data} onClose={close} />;
 }
 
@@ -62,32 +61,32 @@ export default function CompetitionPage({ base = '/competitions', home = '/' }) 
   const screen = params.get('screen');
   const chosen = LOCAL.find(item => item.id === entryId);
   const eventId = params.get('event');
-  const competitionOptions = useMemo(() => [hiveItem('$archive-placeholder', 'الأرشيف'), hiveItem('$calendar', 'التقويم')], []);
 
   if (category && !Object.hasOwn(CATEGORIES.competitions, category)) return <RouteFeedback back={base} />;
-  if (!category) return <HivePage title='المسابقات' items={Object.entries(CATEGORIES.competitions).map(([id, name]) => hiveItem(id, name))} onSelect={id => go(contentPath(base, id))} onBack={() => go(home)} />;
-  if (category === 'international') return <HivePage title='عالمية' items={competitionOptions} onSelect={() => {}} onBack={() => go(base)} />;
-  if (!entryId) return <HivePage title='محلية' hint='اختر مسابقة لعرض دليلها والتقويم والأرشيف' items={LOCAL} onSelect={id => go(contentPath(base, category, id))} onBack={() => go(base)} />;
-  if (!chosen) return <RouteFeedback back={contentPath(base, category)} />;
-
-  const chosenPath = contentPath(base, category, chosen.id);
-  if (screen === 'guide') return <CompetitionGuide competition={chosen} back={chosenPath} />;
-  if (screen !== 'calendar') return <HivePage title={chosen.label} items={[...competitionOptions, hiveItem('$guide', 'الدليل التنظيمي', { lines: ['الدليل', 'التنظيمي'] })]} onSelect={id => {
-    if (id === '$guide') go(`${chosenPath}?screen=guide`);
-    if (id === '$calendar') go(`${chosenPath}?screen=calendar`);
-    // Archive is intentionally not implemented yet.
-  }} onBack={() => go(contentPath(base, category))} />;
-
-  const closeEvent = () => setParams(previous => { const next = new URLSearchParams(previous); next.delete('event'); return next; });
-  return <main className='wm-workshops-page wm-competitions-page' dir='rtl'>
-    <div className='wm-workshops-container'>
-      <nav className='wm-breadcrumb' aria-label='مسار المسابقات'>
-        <Link to={home}>الرئيسية</Link><span>/</span><Link to={base}>المسابقات</Link><span>/</span>
-        <Link to={contentPath(base, category)}>محلية</Link><span>/</span>
-        <Link to={chosenPath}>{chosen.label}</Link><span>/</span><span>التقويم</span>
+  if (!category) return <HivePage title="المسابقات" items={Object.entries(CATEGORIES.competitions).map(([id, name])=>hiveItem(id,name))}
+    onSelect={id=>go(contentPath(base,id))} onBack={()=>go(home)}/>;
+  const local=category==='scientific', branch=contentPath(base,category);
+  if (local&&!entryId) return <HivePage title="محلية" items={LOCAL} onSelect={id=>go(contentPath(base,category,id))} onBack={()=>go(base)}/>;
+  if (local&&!chosen || !local&&entryId) return <RouteFeedback back={branch}/>;
+  const path=local?contentPath(base,category,chosen.id):branch;
+  const title=chosen?.label||'المسابقات العالمية';
+  if(local&&screen==='guide')return <CompetitionGuide competition={chosen} back={path}/>;
+  if(screen!=='calendar'&&screen!=='archive')return <HivePage title={title}
+    items={[hiveItem('calendar','التقويم'),hiveItem('archive','الأرشيف'),...(local?[hiveItem('guide','الدليل التنظيمي')]:[])]}
+    onSelect={id=>go(path+'?screen='+id+(id==='archive'?'&view=past':''))} onBack={()=>go(local?branch:base)}/>;
+  function event(id){
+    const next=new URLSearchParams(params);
+    if(id)next.set('event',id);else next.delete('event');
+    setParams(next);
+  }
+  return <main className="wm-workshops-page wm-competitions-page" dir="rtl">
+    <div className="wm-workshops-container">
+      <nav className="wm-breadcrumb"><Link to={home}>الرئيسية</Link> / <Link to={base}>المسابقات</Link> /
+        {local&&<><Link to={branch}>محلية</Link> / </>}<Link to={path}>{title}</Link>
       </nav>
-      <CompetitionCalendar competitionId={chosen.id} title={chosen.label} onOpen={row => setParams(previous => { const next = new URLSearchParams(previous); next.set('event', row.id); return next; })} />
-      {eventId && <CalendarEvent entryId={eventId} close={closeEvent} />}
+      <WorkshopCalendar section="competitions" category={category} competitionKey={chosen?.id}
+        title={title} onOpen={row=>event(row.id)}/>
+      {eventId&&<CalendarEvent entryId={eventId} category={category} competitionKey={chosen?.id} close={()=>event(null)}/>}
     </div>
   </main>;
 }

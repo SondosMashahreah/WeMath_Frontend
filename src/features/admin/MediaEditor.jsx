@@ -37,17 +37,18 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
   const [busy, setBusy] = useState(false), [dragging, setDragging] = useState(false), [progress, setProgress] = useState(0), [error, setError] = useState(''), [localPreview, setLocalPreview] = useState(null);
   const [usage,setUsage]=useState(null), [detail,setDetail]=useState(''), [version,refresh]=useState(0);
   const [removing,setRemoving]=useState(false);
+  const photoOnly = ['workshops','competitions'].includes(module);
   const htmlOnly = ['game','parent_games'].includes(module);
   const videoOnly = ['film','parent_video'].includes(module);
   const [finishing,setFinishing]=useState(false);
   useEffect(()=>{
-    if(teacherLibrary||htmlOnly||module==='plan'||!workspaceId||busy)return;
+    if(teacherLibrary||photoOnly||htmlOnly||module==='plan'||!workspaceId||busy)return;
     const abort=new AbortController();
     videoUsage(workspaceId,module,abort.signal).then(data=>{
       if(!abort.signal.aborted)setUsage(data);
     }).catch(()=>{if(!abort.signal.aborted)setUsage(null);});
     return ()=>abort.abort();
-  },[workspaceId,module,busy,version,teacherLibrary,htmlOnly]);
+  },[workspaceId,module,busy,version,teacherLibrary,htmlOnly,photoOnly]);
   async function removePending(id){
     if (!await ask('سيُحذف الرفع المعلّق ولن تتمكّني من استكماله.', 'إلغاء الرفع')) return;
     setRemoving(true);
@@ -62,7 +63,7 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
   const allowHtml = ['game','activity','story_video','parent_games'].includes(module);
   const images = ['image/jpeg','image/png','image/webp'];
   const videos = ['video/mp4','video/webm'];
-  const types = module==='t_slides' ? [documents[3]] : library || module==='plan' ? [...documents,...images]
+  const types = photoOnly ? images : module==='t_slides' ? [documents[3]] : library || module==='plan' ? [...documents,...images]
     : videoOnly ? videos : htmlOnly ? [] : [...images,...videos];
   function upload(file) {
     setDetail('');setFinishing(false);
@@ -126,7 +127,7 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
   }
   const edit = (index, fields) => onChange(value.map((item, i) => i === index ? { ...item, ...fields } : item));
   function move(index, by) { const items = [...value]; [items[index], items[index + by]] = [items[index + by], items[index]]; onChange(items); }
-  return <fieldset><legend>{['film','parent_video'].includes(module) ? 'رفع الفيديو ومعاينته' : teacherLibrary ? 'ملفات المعلّم' : module==='story_video'?'صور القصة أو فيديو':'محتوى تفاعلي'}</legend><p>احفظي المسودة بعد الرفع. يبقى الملف خاصًا بلوحتك حتى النشر.</p>
+  return <fieldset><legend>{photoOnly?'صورة الحدث':module==='initiatives'?'صورة أو فيديو':['film','parent_video'].includes(module) ? 'رفع الفيديو ومعاينته' : teacherLibrary ? 'ملفات المعلّم' : module==='story_video'?'صور القصة أو فيديو':'محتوى تفاعلي'}</legend><p>احفظي المسودة بعد الرفع. يبقى الملف خاصًا بلوحتك حتى النشر.</p>
     {allowHtml && <section className="cms-media-item">
       <label>رفع ملف HTML تفاعلي
         <input type="file" accept=".html,.htm" disabled={busy || removing} onChange={e => {
@@ -150,9 +151,9 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
         </div>)}</>}
     </section>}
     {!htmlOnly && <div className={`cms-media-drop ${dragging ? 'dragging' : ''}`} onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); select(Array.from(e.dataTransfer.files)); }}>
-      <strong>{videoOnly ? 'اسحبي الفيديو هنا أو اختاريه من جهازك' : module==='t_slides' ? 'اختاري عرض PowerPoint' :
+      <strong>{photoOnly?'اسحبي الصورة هنا أو اختاريها من جهازك':videoOnly ? 'اسحبي الفيديو هنا أو اختاريه من جهازك' : module==='t_slides' ? 'اختاري عرض PowerPoint' :
         library || module==='plan' ? 'اختاري ملف المادة' : 'اسحبي صورة أو فيديو هنا أو اختاري من جهازك'}</strong>
-      <small>{module==='t_slides' ? 'PPTX · 25 MB' : library || module==='plan' ? 'PDF · DOCX · XLSX · PPTX · JPG · PNG · WebP' :
+      <small>{photoOnly?'JPG · PNG · WebP حتى 8 MB':module==='t_slides' ? 'PPTX · 25 MB' : library || module==='plan' ? 'PDF · DOCX · XLSX · PPTX · JPG · PNG · WebP' :
         (videoOnly ? '' : 'JPG · PNG · WebP حتى 8 MB · ') + 'MP4 · WebM ' + (usage?.enabled===false?'64 MB':'2 GB')}</small>
       <input ref={input} type="file" multiple accept={types.join(',')} disabled={busy} aria-label="اختيار من الجهاز"
         onChange={e => { select(Array.from(e.target.files)); e.target.value = ''; }} />

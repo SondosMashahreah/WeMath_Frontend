@@ -1,3 +1,4 @@
+import SectionManager from './SectionManager.jsx';
 import { Feedback, ask } from '../../shared/feedback/ActionDialog.jsx';
 import { SectionLinks } from './Dashboard.jsx';
 const symbols = {parent_guide:'▤',parent_quiz:'✓',assistant:'✦',quiz:'▤', plan:'▣',class_activity:'✎',worksheet:'▧', film:'▷', activity:'✧', game:'◇', story_video:'▻', workshops:'◷', competitions:'♜', initiatives:'✦'};
@@ -8,7 +9,13 @@ import { templateColumns, parseCSV } from './csv.js';
 import { useCmsData } from './useCmsData.js';
 import { STATUS } from './constants.js';
 import { Pager } from './Team.jsx';
-export default function ContentList({ me }) {
+export default function ContentList({me}){
+  const [params]=useSearchParams();
+  const section=params.get('area');
+  return ['workshops','competitions','initiatives'].includes(section)
+    ? <SectionManager me={me} section={section}/> : <Materials me={me}/>;
+}
+function Materials({ me }) {
   const [params, setParams] = useSearchParams(), [revision, setRevision] = useState(0), [error, setError] = useState(''), [importRows, setImportRows] = useState(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
   const workspace = params.get('workspace_id') || '', offset = Math.max(0, Number(params.get('offset')) || 0);
   const data = useCmsData(`/api/cms/content?${params.toString()}`, revision);
@@ -18,12 +25,14 @@ export default function ContentList({ me }) {
   const boards = me.workspaces.filter(w=>!area || w.team_type==='admin' || (lessonArea?w.team_type===area:w.modules.some(matches)));
   const selected = boards.find(w => String(w.id) === workspace) || (!workspace && boards.length===1 ? boards[0] : null);
   const main = boards.find(w => w.team_type === 'admin');
-  const allowedModules = Object.keys(me.modules).filter(key =>
+  const allowedModules = (area==='teachers'?me.team_modules.teachers:Object.keys(me.modules)).filter(key =>
     matches(key) && me.modules[key] && (selected ? selected.modules.includes(key) : boards.some(w => w.modules.includes(key))));
   const module = allowedModules.includes(params.get('module')) ? params.get('module') : '';
   function destination(key) {
     const candidates = boards.filter(w => w.active && w.modules.includes(key));
     const target = selected || main || (candidates.length === 1 && candidates[0]);
+    if(['workshops','competitions','initiatives'].includes(key))
+      return '?area='+key+'&workspace_id='+(target||candidates[0]).id;
     return target ? '/admin/content/new?workspace='+target.id+'&module='+key+(lessonArea?'&audience='+area:'') :
       '?workspace_id='+candidates[0].id+'&module='+key;
   }
@@ -51,7 +60,7 @@ export default function ContentList({ me }) {
     <div className="cms-module-grid cms-entry-cards">
       {allowedModules.map(key=><Link key={key} to={destination(key)}>
         <span className="cms-module-icon" aria-hidden="true">{symbols[key] || '▥'}</span>
-        <strong>{key==='quiz'?'إضافة اختبار':me.modules[key].label}</strong>
+        <strong>{key==='quiz'?(area==='teachers'?'اختبار':'إضافة اختبار'):me.modules[key].label}</strong>
       </Link>)}
     </div>
     {!allowedModules.length && <p className="cms-empty">لا توجد أقسام متاحة في هذه اللوحة حاليًا.</p>}

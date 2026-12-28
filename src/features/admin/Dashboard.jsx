@@ -15,8 +15,8 @@ const areas = {
 };
 export function SideMenu({me}) {
   const path=useLocation().pathname.replace(/\/+$/,'').split('/')[2]||'';
-  const active=!me.is_admin?path:path==='workspaces'?'team':['','team','accounts','audit'].includes(path)?path:'manage';
-  const links=me.is_admin ? [['','نظرة عامة',FiGrid],['accounts','المستخدمون والحسابات',FiUsers],['manage','إدارة المحتوى',FiFolder],['team','الفِرق والصلاحيات',FiLayers],['audit','سجل العمليات',FiActivity]]
+  const active=!me.is_admin?path:path==='workspaces'?'team':['','team','accounts','audit','coverage'].includes(path)?path:'manage';
+  const links=me.is_admin ? [['','نظرة عامة',FiGrid],['accounts','المستخدمون والحسابات',FiUsers],['manage','إدارة المحتوى',FiFolder],['coverage','خريطة اكتمال المحتوى',FiCheckCircle],['team','الفِرق والصلاحيات',FiLayers],['audit','سجل العمليات',FiActivity]]
     : [['','محتوى المنصة',FiFolder],...(me.workspaces.some(w=>w.modules.includes('workshops')) ? [['workshops','إدارة الورشات',FiCalendar]] : []),...(me.workspaces.some(w=>w.modules.includes('quiz')) ? [['exam-bank','بنك الاختبارات',FiClipboard]] : [])];
   return <nav aria-label="إدارة المنصة">{links.map(([path,label,Icon])=>
     <NavLink className={active===path?'active':''} key={path} end={!path} to={path?'/admin/'+path:'/admin'}>
@@ -25,7 +25,7 @@ export function SideMenu({me}) {
 
 export function ContentHub(){
   return <>
-    <div className="wm-links"><Link to="/admin/community/home">إدارة المنصة والمجتمع ← الرئيسية والإعلانات والأخبار والوسائط والفعاليات والمزيد</Link></div>
+    <div className="wm-links"><Link to="/admin/coverage">خريطة اكتمال المحتوى</Link><Link to="/admin/community/home">إدارة المنصة والمجتمع ← الرئيسية والإعلانات والأخبار والوسائط والفعاليات والمزيد</Link></div>
     <div className="cms-heading"><h1>إدارة المحتوى</h1><Link to="/admin/mine">جميع المواد ←</Link></div>
     <div className="wm-areas">{Object.entries(areas).map(([id,[name,description,Icon]])=>
       <Link key={id} to={'/admin/mine?area='+id}><Icon/><h2>{name}</h2><span>{description}</span><FiArrowLeft/></Link>)}</div>

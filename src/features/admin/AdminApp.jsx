@@ -1,3 +1,4 @@
+import Coverage from "./Coverage.jsx";
 import {AdminCommunity} from "../Community.jsx";
 import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
 import Accounts from './Accounts.jsx';
@@ -92,6 +93,7 @@ export default function AdminApp() {
         {me.is_admin ? <>
           <Route index element={<Overview/>}/>
           <Route path="accounts" element={<Accounts/>}/>
+          <Route path="coverage" element={<Coverage me={me} refresh={refresh}/>}/>
           <Route path="community/:kind" element={<AdminCommunity/>}/>
           <Route path="manage" element={<ContentHub/>}/>
           <Route path="teacher-history" element={<TeacherHistory/>}/>

@@ -1,14 +1,12 @@
 // Study plans are private, server-generated. Never accept model-supplied URLs.
-import { parentChatScope } from "./agentContext.js";
+
 
 const KINDS = new Set(["review", "resume", "new", "refresh"]);
 const safePart = part => /^[A-Za-z0-9_.-]{1,120}$/.test(part) && part !== "." && part !== "..";
 
 export function safeLessonPath(path, role, contextPath) {
   if (typeof path !== "string") return false;
-  const scope = parentChatScope(contextPath || "");
-  const prefix = role === "student" ? "/student" :
-    role === "parent" && scope.startsWith("child:") ? "/parent/children/" + scope.slice(6) + "/curriculum" : null;
+  const prefix = role === "student" ? "/student" : null;
   if (!prefix || !path.startsWith(prefix + "/")) return false;
   const pieces = path.slice(prefix.length + 1).split("/");
   return pieces.length === 6 && pieces[0] === "books" && pieces[2] === "units" &&

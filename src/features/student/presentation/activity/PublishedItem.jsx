@@ -1,3 +1,4 @@
+import {PlanSheet} from '../../../platform/presentation/Notebook.jsx';
 import ImportedPractice from '../../../../shared/exams/ImportedPractice.jsx';
 import GamePlayer from '../../../../shared/games/GamePlayer.jsx';
 import MediaGallery from '../../../../shared/media/MediaGallery.jsx';
@@ -11,6 +12,7 @@ export default function PublishedItem({ worksheet=false, story, item, media, onV
   const store = useCheckpointStore();
   const url = safeExternalUrl(item.url);
   return <article className="cms-published-resource"><h3>{item.title}</h3><p style={{ whiteSpace: 'pre-wrap' }}><MathText>{item.text || ''}</MathText></p>
+    {item.preparation&&<PlanSheet value={item.preparation}/> }
     {url && <a href={url} target="_blank" rel="noopener noreferrer">فتح المورد ↗</a>}
     {media && url && <TrackedVideo checkpointKey="source" src={url} onPlay={onVideoPlay} />}
     {(item.attachments || []).map((link, i) => safeExternalUrl(link) && <p key={i}><a href={safeExternalUrl(link)} target="_blank" rel="noopener noreferrer">المرفق {i + 1} ↗</a></p>)}

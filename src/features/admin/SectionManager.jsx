@@ -96,6 +96,14 @@ export default function SectionManager({me,section}){
       <div className="cms-heading"><h2>المنشورات</h2><button className="cms-primary" onClick={()=>create()}>+ إضافة منشور</button></div>
       <InitiativeList query={{module:section,category,workspace_id:board.id}} open={open}/>
     </section>:<section className="cms-panel">
+      {section==='competitions'&&me.is_admin&&<details className="wm-external-dates">
+        <summary>أدلة المسابقة</summary>
+        <p>تظهر خلية الأدلة للزوّار عند نشر أول دليل في هذا القسم.</p>
+        <button className="cms-primary" onClick={()=>navigate('/admin/content/new?'+new URLSearchParams({
+          workspace:boards.find(w=>w.team_type==='admin')?.id||board.id,module:'competition_guide',category,competition_key:key
+        }),{state:{back:base+'?'+params}})}>+ إضافة دليل PDF</button>
+        <InitiativeList query={{module:'competition_guide',category,competition_key:key}} open={open}/>
+      </details>}
       {me.is_admin&&<ExistingEvents key={category+key} section={section} category={category} competitionKey={key} board={board} open={open}/>}
       <WorkshopCalendar section={section} competitionKey={key} category={category} title={title}
         workspaceId={board.id} onOpen={open} onCreate={create}/>

@@ -1,3 +1,4 @@
+import {API_BASE_URL} from '../../../shared/api/client.js';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, hiveItem } from '../domain/navigation.js';
 import { contentPath } from '../../../shared/routing/paths.js';
@@ -26,24 +27,15 @@ const LOCAL = [
   }),
 ];
 
-function CompetitionGuide({ competition, back }) {
-  const file = '/competitions/2027/' + competition.id + '.pdf';
-  return <main className="wm-local-guide" dir="rtl" lang="ar">
+function CompetitionGuide({items,back,title}){
+  return <main className="wm-local-guide" dir="rtl">
     <Link to={back}>→ العودة إلى المسابقة</Link>
-    <header>
-      <p>متحف الرياضيات · جامعة القدس</p>
-      <h1>{competition.label}</h1>
-      <h2>الدليل التنظيمي ٢٠٢٧</h2>
-      <p>{competition.id === 'local-super-pi'
-        ? 'المشاركة والاختبار، مواعيد التسجيل والتكريم، ومصدر التدريب.'
-        : 'شروط المشاركة، محاور التحكيم، المواعيد ومادة الكتاب. ضوابط المعرض والتحكيم في الصفحة الأخيرة.'}</p>
-      <nav aria-label="خيارات الدليل">
-        <a href={file} download>تحميل دليل المسابقة (PDF)</a>
-        <a href={file} target="_blank" rel="noopener noreferrer">فتح في تبويب جديد ↗</a>
-        <a href="/competitions/2027/national-guide.pdf" target="_blank" rel="noopener noreferrer">الدليل الكامل والروزنامة الموحّدة ↗</a>
-      </nav>
-    </header>
-    <iframe key={file} title={'دليل ٢٠٢٧ · ' + competition.label} src={file + '#view=FitH'} />
+    <header><h1>أدلة {title}</h1></header>
+    {items.map(row=><header key={row.id}>
+      <h2>{row.title}</h2><p>{row.body}</p>
+      <nav>{row.media.map((m,i)=><a key={m.asset_id} target="_blank" rel="noopener noreferrer"
+        href={API_BASE_URL+'/api/media/'+encodeURIComponent(m.asset_id)}>{m.caption||'الدليل '+(i+1)} · PDF ↗</a>)}</nav>
+    </header>)}
   </main>;
 }
 
@@ -60,6 +52,9 @@ export default function CompetitionPage({ base = '/competitions', home = '/' }) 
   const [params, setParams] = useSearchParams();
   const screen = params.get('screen');
   const chosen = LOCAL.find(item => item.id === entryId);
+  const guides=usePlatformData(category==='international'||chosen?
+    '/api/platform/competitions/guides?'+new URLSearchParams({category,competition_key:chosen?.id||''}):null);
+  const hasGuides=!!guides.data?.items?.length;
   const eventId = params.get('event');
 
   if (category && !Object.hasOwn(CATEGORIES.competitions, category)) return <RouteFeedback back={base} />;
@@ -70,9 +65,10 @@ export default function CompetitionPage({ base = '/competitions', home = '/' }) 
   if (local&&!chosen || !local&&entryId) return <RouteFeedback back={branch}/>;
   const path=local?contentPath(base,category,chosen.id):branch;
   const title=chosen?.label||'المسابقات العالمية';
-  if(local&&screen==='guide')return <CompetitionGuide competition={chosen} back={path}/>;
+  if(screen==='guide'&&!guides.data)return <LoadDialog state={guides} onClose={()=>go(path)}/>;
+  if(screen==='guide'&&hasGuides)return <CompetitionGuide title={title} items={guides.data.items} back={path}/>;
   if(screen!=='calendar'&&screen!=='archive')return <HivePage title={title}
-    items={[hiveItem('calendar','التقويم'),hiveItem('archive','الأرشيف'),...(local?[hiveItem('guide','الدليل التنظيمي')]:[])]}
+    items={[hiveItem('calendar','التقويم'),hiveItem('archive','الأرشيف'),...(hasGuides?[hiveItem('guide','الأدلة')]:[])]}
     onSelect={id=>go(path+'?screen='+id+(id==='archive'?'&view=past':''))} onBack={()=>go(local?branch:base)}/>;
   function event(id){
     const next=new URLSearchParams(params);

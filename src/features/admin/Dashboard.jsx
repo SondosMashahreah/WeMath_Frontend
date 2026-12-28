@@ -7,7 +7,6 @@ import { useCmsData } from './useCmsData.js';
 const areas = {
   students:['الطلاب','الدروس وأوراق العمل والأنشطة والألعاب',FiBookOpen],
   teachers:['المعلّمون','دفتر التحضير وأوراق العمل والاختبارات ومواد الدروس',FiUserCheck],
-  parents:['الأهل','الأنشطة والألعاب وشرح الدروس وخطط المتابعة والأدلة والاختبارات',FiHeart],
   workshops:['الورشات','المواعيد والتقويم والتسجيل',FiCalendar],
   competitions:['المسابقات','المسابقات المحلية والعالمية والنتائج',FiAward],
   initiatives:['المبادرات وقصص النجاح','مبادرات المدارس والمعلمين والطلاب',FiStar],
@@ -34,7 +33,7 @@ export function ContentHub(){
 export function SectionLinks({area}) {
   return <><div className="wm-links">
     <Link to="/admin/manage">→ إدارة المحتوى</Link>
-    {['parents','students'].includes(area)&&<Link to={'/admin/exam-bank?area='+area}>بنك الاختبارات</Link>}
+    {['students'].includes(area)&&<Link to={'/admin/exam-bank?area='+area}>بنك الاختبارات</Link>}
     {area==='workshops'&&<Link to="/admin/workshops">تقويم الورشات</Link>}
     {['workshops','competitions','initiatives'].includes(area)&&<Link to={'/admin/legacy?section='+area}>المحتوى السابق</Link>}
     {!area&&<Link to="/admin/legacy">المحتوى السابق للأقسام العامة</Link>}

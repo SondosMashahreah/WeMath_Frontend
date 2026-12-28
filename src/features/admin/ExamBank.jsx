@@ -23,7 +23,7 @@ export function BankBrowser({ worksheet=false, audience, workspaceId, onChoose, 
 }
 export default function ExamBank({me}){
   const [params]=useSearchParams();
-  const audience=me.is_admin?(['parents','teachers'].includes(params.get('area'))?params.get('area'):'students'):undefined;
+  const audience=me.is_admin?(['teachers'].includes(params.get('area'))?params.get('area'):'students'):undefined;
   return <ScopedBank key={audience} me={me} audience={audience}/>;
 }
 function ScopedBank({me,audience}){

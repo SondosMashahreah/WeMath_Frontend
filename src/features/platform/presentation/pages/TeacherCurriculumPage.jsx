@@ -30,7 +30,13 @@ export default function TeacherCurriculumPage() {
   }
   const back = () => go(lesson ? path({ ...params, lessonId: null }) : unit ? path({ ...params, unitId: null }) : book ? path({ grade }) : gradeId ? "/teachers/curriculum?kind="+kind : "/teachers");
   const newDocument = kind => go(`${documentPath(kind, "new")}?${query({ grade, book: book.id, lesson: lesson.id })}`);
-  if (lesson) return <ContentWorkspace role="مساحة المعلم" title={lesson.title} subtitle={`${unit.title} · الصف ${grade}`} onBack={() => go(path({ ...params, lessonId: null }))} note="أدوات الدرس المتاحة في حسابك."><TeacherResources initial={kind} key={lesson.id+kind} lessonId={lesson.id}/><div className="platform-actions"><button onClick={()=>go("/teachers/plans")}>تحضيراتي</button><button onClick={()=>go("/teachers/assessments")}>اختباراتي</button></div><h2>أدوات الدرس</h2><p>اختر ما تريد إعداده لهذا الدرس.</p><div className="platform-actions"><button onClick={() => newDocument("plan")}>حضّر هذا الدرس</button><button onClick={() => newDocument("assessment")}>أنشئ اختبارًا</button></div></ContentWorkspace>;
+  if(lesson&&kind==='plan')return <ContentWorkspace role="دفتر التحضير" title={lesson.title} subtitle={unit.title+' · الصف '+grade}
+    onBack={()=>go(path({...params,lessonId:null}))}>
+    <div className="platform-actions"><button onClick={()=>newDocument('plan')}>فتح تحضير الدرس</button>
+    <button onClick={()=>go('/teachers/plans')}>جميع تحضيراتي</button></div>
+    <TeacherResources initial="plan" key={lesson.id} lessonId={lesson.id}/>
+  </ContentWorkspace>;
+  if (lesson) return <ContentWorkspace role="مساحة المعلم" title={lesson.title} subtitle={`${unit.title} · الصف ${grade}`} onBack={() => go(path({ ...params, lessonId: null }))} note="أدوات الدرس المتاحة في حسابك."><TeacherResources initial={kind} key={lesson.id+kind} lessonId={lesson.id}/><div className="platform-actions"><button onClick={()=>go("/teachers/plans")}>تحضيراتي</button><button onClick={()=>go("/teachers/assessments")}>اختباراتي</button></div><h2>أدوات الدرس</h2><p>اختر ما تريد إعداده لهذا الدرس.</p><div className="platform-actions"><button onClick={() => newDocument("plan")}>فتح تحضير الدرس</button><button onClick={() => newDocument("assessment")}>أنشئ اختبارًا</button></div></ContentWorkspace>;
   return <HivePage title={unit?.title || (book && bookLabel(book)) || (gradeId ? `الصف ${grade}` : teacherKinds[kind]+" · اختر الصف")} items={items} onBack={back} onSelect={select}>
 
     {book && search.params.get("panel") === "book" && <PlatformDialog title={book.title} subtitle={bookLabel(book)} onClose={() => search.update({ panel: null }, true)}>{externalURL(book.source_url) ? <a className="student-primary-button" href={externalURL(book.source_url)} target="_blank" rel="noopener noreferrer">فتح الكتاب من المصدر ↗</a> : <p>رابط الكتاب غير متاح.</p>}</PlatformDialog>}

@@ -11,7 +11,6 @@ import CompleteProfilePage from "../../features/account/presentation/pages/Compl
 import StudentPage from "../../features/student/presentation/pages/StudentPage.jsx";
 import ParentLayout from "../../features/parent/presentation/ParentLayout.jsx";
 import ParentPage from "../../features/parent/presentation/pages/ParentPage.jsx";
-import ChildCurriculumPage from "../../features/parent/presentation/pages/ChildCurriculumPage.jsx";
 import TeacherAccessPage from "../../features/platform/presentation/pages/TeacherAccessPage.jsx";
 import TeacherHomePage from "../../features/platform/presentation/pages/TeacherHomePage.jsx";
 import TeacherCurriculumPage from "../../features/platform/presentation/pages/TeacherCurriculumPage.jsx";
@@ -58,14 +57,12 @@ export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="
       { path: "register", element: <AccessPage role="parent" mode="register" /> },
       { element: <RequireAccount role="parent" />, children: [{ element: <ParentLayout />, children: [
         { index: true, element: <ParentPage /> },
-        { path: "materials", element: <MaterialFeed family/> },
         { path: "menu", element: <ParentPage page="menu" /> },
         { path: "children/:childId/menu", element: <ParentPage page="menu" /> },
         { path: "account", element: <ParentPage key="account" page="account" /> },
         ...["add", "create", "link"].map(page => ({ path: `children/${page}`, element: <ParentPage key={page} page={page} /> })),
         { path: "children/:childId", element: <ParentPage /> },
-        ...["edit", "password", "progress", "results"].map(page => ({ path: `children/:childId/${page}`, element: <ParentPage key={page} page={page} /> })),
-        { path: "children/:childId/curriculum", children: journeyRoutes(<ChildCurriculumPage />) },
+        ...["edit", "progress", "results"].map(page => ({ path: `children/:childId/${page}`, element: <ParentPage key={page} page={page} /> })),
       ] }] },
     ] },
     { path: "teachers", children: [

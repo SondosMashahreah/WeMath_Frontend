@@ -48,7 +48,6 @@ const DESTINATIONS = {
 const CHILD_ROUTES = [
   [/^(?:تقدم ابني|تقدم ابنتي|التقدم|لوحة التقدم)$/, "progress", "تقدم الابن"],
   [/^(?:نتائج ابني|نتائج ابنتي|النتائج)$/, "results", "نتائج الابن"],
-  [/^(?:منهاج ابني|منهاج ابنتي|المنهاج)$/, "curriculum", "منهاج الابن"],
 ];
 const ACTIVITIES = [
   [/^(?:ورقة العمل|ورقة عمل)$/, "worksheet", "ورقة العمل"],
@@ -78,7 +77,7 @@ export function navigationAction(message, role, pathname = "") {
     }
   }
 
-  if (role === "student" || role === "parent") {
+  if (role === "student") {
     const base = pathname.replace(/\/$/, "").replace(/\/activities\/[^/]+$/, "");
     const current = safeLessonPath(base, role, pathname);
     const activity = ACTIVITIES.find(([pattern]) => pattern.test(target));
@@ -117,7 +116,7 @@ export function activeNavigation(turn, role, pathname) {
 export function catalogOptions(turn, role, pathname) {
   if (turn?.localOnly !== true || !Array.isArray(turn.navigationOptions) ||
       turn.navigationOrigin?.role !== role || turn.navigationOptions.length > 5) return [];
-  if (role === "parent" && parentChatScope(turn.navigationOrigin.from) !== parentChatScope(pathname)) return [];
+  if (role === "parent") return [];
   const scope = parentChatScope(pathname);
   const prefix = role === "student" ? "/student" : role === "parent" && scope.startsWith("child:")
     ? "/parent/children/" + scope.slice(6) + "/curriculum" : null;

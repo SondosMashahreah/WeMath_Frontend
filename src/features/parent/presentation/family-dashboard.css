@@ -47,3 +47,8 @@
   .fd-box ol{overflow:visible;max-height:none}
   .fd-compare,.fd-box li,.fd-box details,.fd-metrics{break-inside:avoid}
 }
+
+.fd-box .fd-attempt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:14px 0;border-top:1px solid #eadfce;overflow-wrap:anywhere}
+.fd-attempt bdi{color:#164b3d;background:#e6efe8;padding:4px 10px;border-radius:10px;font-weight:700}
+.fd-attempt small{grid-column:1/-1;color:#695142}
+@media print{.fd-attempt{break-inside:avoid}}

@@ -16,25 +16,31 @@ function ActivityBody({item,activity,tracking,readOnly,onVideoPlay,inline}){
     const marker=end.current;
     if(!marker||readOnly||completed||item.questions?.length||item.game||item.media?.some(m=>m.kind==='video')||
       (item.url&&['film','story_video'].includes(activity)))return;
-    let timer,visible=false;
-    function update(){
-      clearTimeout(timer);
-      if(visible&&document.visibilityState==='visible')timer=setTimeout(()=>{
-        const reader=marker.closest('.activity-reading');
-        if(reader?.querySelector('.wm-pages nav button:last-child:not(:disabled)'))return;
-        if(item.media?.some(m=>m.kind==='html')&&document.activeElement?.tagName!=='IFRAME'&&!tracking.stats.current.interactions)return;
-        store.write('workspace.ready',true);
-      },5000);
-    }
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()});
-    observer.observe(marker);
-    document.addEventListener('visibilitychange',update);
+    let visible=false,seconds=0;
     const reader=marker.closest('.activity-reading');
-    reader?.addEventListener('click',update);
-    window.addEventListener('blur',update);
-    return ()=>{observer.disconnect();clearTimeout(timer);reader?.removeEventListener('click',update);
-      document.removeEventListener('visibilitychange',update);window.removeEventListener('blur',update)};
-  },[store,completed,readOnly,item,activity,stage,tracking.stats]);
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});
+    observer.observe(marker);
+    const engage=tracking.interact;
+    function frameFocus(){
+      if(reader?.contains(document.activeElement)&&document.activeElement.tagName==='IFRAME')engage();
+    }
+    const timer=setInterval(()=>{
+      const stats=tracking.stats.current;
+      if(document.visibilityState!=='visible'||!stats.interactions||Date.now()-stats.lastInput>30000)return;
+      seconds++;
+      if(!visible||seconds<12||stats.seconds<5)return;
+      if(reader?.querySelector('.wm-pages nav button:last-child:not(:disabled)'))return;
+      const embedded=(item.media||[]).filter(m=>m.kind==='html');
+      if(embedded.some(m=>store.read('orbit.'+m.asset_id,null)?.solved===false))return;
+      if(embedded.length&&document.activeElement?.tagName!=='IFRAME'&&!embedded.every(m=>store.read('orbit.'+m.asset_id,null)?.solved))return;
+      store.write('workspace.ready',true);
+      clearInterval(timer);
+    },1000);
+    reader?.addEventListener('wheel',engage,{passive:true});
+    window.addEventListener('blur',frameFocus);
+    return ()=>{observer.disconnect();clearInterval(timer);
+      reader?.removeEventListener('wheel',engage);window.removeEventListener('blur',frameFocus)};
+  },[store,completed,readOnly,item,activity,stage,tracking.stats,tracking.interact]);
   async function restart(){try{setRestartError('');await tracking.restart();}catch(e){setRestartError(e.message);}}
   return <div className="activity-workspace" onPointerDownCapture={tracking.interact} onKeyDownCapture={tracking.interact}>
     {!inline && <><div className="activity-heading"><span>WE MATH / رحلة نشاط</span><h2>{item.title}</h2><p>{goal}</p></div>

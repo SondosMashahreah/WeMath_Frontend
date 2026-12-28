@@ -52,12 +52,27 @@ function Comparison({periods}) {
   </section>;
 }
 
+function QuizHistory({rows}){
+  const [count,show]=useState(5);
+  return <>
+    {rows.slice(0,count).map(r=><article key={r.id} className="fd-attempt">
+      <strong>{r.title}</strong>
+      {r.max_score>0?<bdi dir="ltr">{n(r.score)} / {n(r.max_score)}</bdi>:<span>دون علامة آلية</span>}
+      <small>{new Date(r.recorded_at).toLocaleString('ar-PS',{timeZone:'Asia/Jerusalem',
+        year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>
+      {r.kind==='lesson_quiz'&&<small>{!r.max_score?'أسئلة للمراجعة الذاتية':
+        r.ungraded===0?'اختبار درس · تصحيح آلي':'العلامة للأسئلة المصحّحة آليًا فقط'}</small>}
+    </article>)}
+    {count<rows.length&&<button type="button" onClick={()=>show(count+5)}>عرض محاولات أقدم</button>}
+  </>;
+}
+
 function ChildReport({child}){
   const base='/api/parents/children/'+child.id;
   const report=useRemote(incomplete(child)?null:base+'/learning');
   const results=useRemote(base+'/results');
   const data=report.data;
-  const practice=data?[...data.review,...data.successful].filter(r=>r.activity!=='worksheet').sort((a,b)=>b.at.localeCompare(a.at)):[];
+  const practice=data?[...data.review,...data.successful].filter(r=>!['worksheet','quiz'].includes(r.activity)).sort((a,b)=>b.at.localeCompare(a.at)):[];
   return <>
     <div className="fd-tools"><button onClick={()=>{report.reload();results.reload()}}>تحديث الإحصائيات</button>
       <button onClick={()=>window.print()}>طباعة التقرير</button></div>
@@ -70,13 +85,13 @@ function ChildReport({child}){
       <section className="fd-box"><h2>نتائج الاختبارات</h2>
         <FetchState result={results}/>
         {results.data&&!results.data.results.length&&<p>لا توجد نتائج مسجّلة بعد.</p>}
-        {results.data?.results.map(r=><p key={r.id}><strong>{r.title}</strong> · <bdi dir="ltr">{n(r.score)} / {n(r.max_score)}</bdi>
-          <br/><small>{new Date(r.recorded_at).toLocaleDateString('ar-PS',{timeZone:'Asia/Jerusalem'})}</small></p>)}
+        {results.data&&<QuizHistory rows={results.data.results}/>}
       </section>
       {data&&<>
-        <section className="fd-box"><h2>نتائج التدريب الأخيرة</h2>
-          {!practice.length&&<p>لا توجد تدريبات مصححة بعد.</p>}
-          {practice.map((r,i)=><p key={i}>{r.title} · <bdi dir="ltr">{n(r.score)} / {n(r.maximum)}</bdi></p>)}
+        <section className="fd-box"><h2>نتائج التدريبات</h2>
+          {!practice.length&&<p>لا توجد تدريبات مصحّحة خارج الاختبارات.</p>}
+          {practice.map((r,i)=><p key={i}>{r.title} · <bdi dir="ltr">{n(r.score)} / {n(r.maximum)}</bdi>
+            <br/><small>{new Date(r.at).toLocaleDateString('ar-PS',{timeZone:'Asia/Jerusalem'})}</small></p>)}
         </section>
         <Comparison periods={data.periods}/>
         <section className="fd-box"><h2>الإنجاز حسب الوحدة</h2>

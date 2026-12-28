@@ -82,7 +82,8 @@ function Desk({lesson,state,activity,onVideoPlay}) {
   const data=dashboard.data || lastStats;
   const receipt=useCallback(row=>{
     const {activity,resource_key,status,updated_at,percent}=row;
-    setRows(old=>[{activity,resource_key,status,updated_at,percent},...old.filter(r=>
+    setRows(old=>old.some(r=>r.activity===activity&&String(r.resource_key)===String(resource_key)&&
+      r.status==='completed'&&status!=='completed')?old:[{activity,resource_key,status,updated_at,percent},...old.filter(r=>
       r.activity!==activity || String(r.resource_key)!==String(resource_key))]);
   },[]);
   const refresh=()=>{if(dashboard.data)setLastStats(dashboard.data);dashboard.reload();};

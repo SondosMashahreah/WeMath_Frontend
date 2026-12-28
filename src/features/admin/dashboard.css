@@ -41,15 +41,34 @@
 .cms-root .wm-key a:hover{background:#f0f6f3}
 .wm-key i{width:11px;height:11px;border-radius:50%}
 .wm-key b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
-.wm-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
-.wm-totals>div{padding:14px;background:#edf5f1;color:#18503e;border-radius:14px}
-.wm-totals>div+div{background:#fff2e7;color:#854515}
-.wm-totals b{display:block;font-size:27px;line-height:1.4}
-.cms-root .wm-daily label{display:flex;align-items:center;gap:8px}
-.cms-root .wm-daily input{width:16px;height:16px;accent-color:#24624d}
-.wm-days{margin:14px 0;max-height:292px;overflow:auto;border:1px solid #e0e9e4;border-radius:12px}
-.cms-root .wm-days table{border-spacing:0;border-collapse:separate;min-width:0;width:100%;font-variant-numeric:tabular-nums}
-.cms-root .wm-days :is(th,td){font-size:15px;white-space:normal;text-align:center;padding:10px 5px}
-.cms-root .wm-days th{position:sticky;top:0;background:#23493f;color:white}
-.cms-root .wm-days tr:nth-child(even){background:#f6f9f7}
-.wm-days p{text-align:center;padding:15px}
+.cms-root .wm-roles .wm-ring{width:min(210px,100%);margin:24px auto}
+.cms-root .wm-roles .wm-key a{padding:9px 6px}
+.wm-roles .wm-key a+a{border-top:1px solid #f4efe8}
+.wm-roles small{display:block;color:#705949;margin-top:15px}
+.cms-root .wm-series{--series:#137661;--tint:#e8f4ef;padding:16px 20px;border:1px solid #e6e8e1;border-radius:16px;container-type:inline-size;font-variant-numeric:tabular-nums}
+.cms-root .wm-series[data-metric=actions]{--series:#d36620;--tint:#fff1e4;margin-top:14px}
+.wm-series-head,.wm-series-head h3,.wm-readout{display:flex;align-items:center;gap:9px}
+.cms-root .wm-series h3{margin:0;color:#233f36;font-size:17px}
+.wm-series h3 svg{box-sizing:content-box;padding:8px;color:var(--series);background:var(--tint);border-radius:11px}
+.wm-series-head strong{color:var(--series);font-size:29px;line-height:1.2}
+.wm-readout{font-size:14px;color:#68574a;margin:5px 0;gap:6px}
+.wm-readout b{color:#253d35}
+.wm-plot{color:var(--series);height:118px;position:relative;margin:22px 17px 30px 42px;cursor:crosshair;touch-action:pan-y}
+.wm-plot:focus-visible{outline:2px solid currentColor;outline-offset:6px}
+.wm-plot>*{position:absolute;pointer-events:none}
+.wm-plot svg{inset:0;width:100%;height:100%;overflow:visible}
+.wm-gridline{width:100%;border-top:1px dashed #dedfd8}
+.wm-gridline span,.wm-date-tick span{position:absolute;font:12px/1.2 Arial,sans-serif;color:#626961}
+.wm-gridline span{right:calc(100% + 10px);transform:translateY(-50%)}
+.wm-date-tick,.wm-cursor{height:100%;border-left:1px solid #eeeae4}
+.wm-date-tick span{top:calc(100% + 12px);transform:translateX(-50%)}
+.wm-cursor{border-color:currentColor;opacity:.65}
+.wm-node{width:8px;height:8px;border:1.5px solid white;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
+.wm-node[data-selected=true]{width:12px;height:12px;border-width:2px;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+.cms-root .wm-daily>p{margin:15px 0 0;color:#684d38;font-size:15px}
+.cms-root .wm-no-data{padding:38px 0;text-align:center;color:#68574a}
+@container (max-width:380px){
+ .wm-date-tick:nth-child(even of .wm-date-tick){display:none}
+ .wm-plot{margin-left:28px;height:110px}
+ .wm-series-head{flex-wrap:wrap}
+}

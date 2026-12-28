@@ -1,5 +1,5 @@
 import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { FiActivity, FiBookOpen, FiCalendar, FiCheckCircle, FiFolder, FiGrid, FiHeart, FiLayers, FiMessageCircle, FiStar, FiUsers, FiAward, FiUserCheck, FiArrowLeft, FiClipboard } from 'react-icons/fi';
 import { useCmsData } from './useCmsData.js';
@@ -40,60 +40,110 @@ export function SectionLinks({area}) {
     </div><h1>{areas[area]?.[0] || 'جميع المواد'}</h1></>;
 }
 
-const roleColors=['#176653','#e28743','#4576ac','#98649e','#bd5266','#8a792d','#348793'];
+const roleColors={
+  admin:'#153e35',content_editor:'#e88845',parent:'#7fb7a0',
+  student:'#167966',supervisor:'#824932',teacher:'#d4ac66'
+};
 
 function Roles({counts,users,labels}){
   const entries=Object.entries(counts).sort(([a],[b])=>a.localeCompare(b));
   const sum=entries.reduce((s,[,n])=>s+n,0);
+  const divided=entries.filter(([,n])=>n>0).length>1;
   let offset=0;
-  return <section className="cms-panel"><h2>الحسابات حسب الدور</h2>
+  return <section className="cms-panel wm-roles"><h2>الحسابات حسب الدور</h2>
     <div className="wm-ring">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="51" fill="none" stroke="#edf1ef" strokeWidth="13"/>
-        {entries.map(([role,n],i)=>{
+        <circle cx="60" cy="60" r="51" fill="none" stroke={sum?"transparent":"#eee9e1"} strokeWidth="15"/>
+        {entries.map(([role,n])=>{
           const start=offset, length=sum?100*n/sum:0;
           offset+=length;
+          const gap=divided?Math.min(.7,length/4):0;
           return n>0&&<circle key={role} cx="60" cy="60" r="51" pathLength="100" fill="none"
-            stroke={roleColors[i%roleColors.length]} strokeWidth="13" transform="rotate(-90 60 60)"
-            strokeDasharray={length+' '+(100-length)} strokeDashoffset={-start}/>;
+            stroke={roleColors[role]||'#9c7662'} strokeWidth="15" transform="rotate(-90 60 60)"
+            strokeDasharray={(length-gap)+' '+(100-length+gap)} strokeDashoffset={-start-gap/2}/>;
         })}
       </svg>
       <div><strong>{users}</strong>إجمالي الحسابات</div>
     </div>
-    <div className="wm-key">{entries.map(([role,n],i)=>
+    <div className="wm-key">{entries.map(([role,n])=>
       <Link key={role} to={'/admin/accounts?role='+encodeURIComponent(role)}>
-        <i style={{background:roleColors[i%roleColors.length]}}/>{labels[role]||role}<b>{n}</b>
+        <i style={{background:roleColors[role]||'#9c7662'}}/>{labels[role]||role}<b>{n}</b>
       </Link>)}</div>
     <small>توزيع الأدوار يشمل كل أدوار الحساب الواحد.</small>
   </section>;
 }
 
+const shortDate=day=>day.slice(5).split('-').reverse().join('/');
+const fullDate=day=>day.split('-').reverse().join('/');
+
+function DailyLine({series,metric,title,Icon}){
+  const [point,setPoint]=useState(null);
+  const id=useId();
+  const counts=series.map(d=>d[metric]);
+  const total=counts.reduce((a,b)=>a+b,0);
+  const peak=Math.max(0,...counts);
+  const last=counts.length-1;
+  const highest=counts.lastIndexOf(peak);
+  const selected=point??highest;
+  const intervals=peak<=4?Math.max(1,peak):4;
+  const step=Math.max(1,Math.ceil(peak/intervals));
+  const ceiling=step*intervals;
+  const x=i=>last?100*i/last:50;
+  const y=n=>100-100*n/ceiling;
+  const line=counts.map((n,i)=>x(i)+','+y(n)).join(' ');
+  const dates=[...new Set(Array.from({length:7},(_,i)=>Math.round(i*last/6)))];
+  function inspect(event){
+    const box=event.currentTarget.getBoundingClientRect();
+    setPoint(Math.max(0,Math.min(last,Math.round(last*(event.clientX-box.left)/box.width))));
+  }
+  return <section className="wm-series" data-metric={metric} aria-label={title}>
+    <div className="wm-series-head">
+      <h3><Icon aria-hidden="true"/>{title}</h3>
+      <strong>{total}</strong>
+    </div>
+    {!total?<p className="wm-no-data">لا توجد {title} خلال هذه الفترة.</p>:<>
+      <div className="wm-readout">
+        {point===null?'أعلى عدد يومي':'العدد اليومي'} <b>{counts[selected]}</b>
+        <span>·</span> <time dir="ltr">{fullDate(series[selected].day)}</time>
+      </div>
+      <div className="wm-plot" dir="ltr" role="slider" tabIndex={0} aria-label={title+' حسب اليوم'}
+        aria-valuemin={1} aria-valuemax={last+1} aria-valuenow={selected+1}
+        aria-valuetext={fullDate(series[selected].day)+'، '+counts[selected]}
+        onPointerMove={inspect} onPointerDown={inspect}
+        onPointerLeave={e=>{if(e.pointerType==='mouse')setPoint(null)}}
+        onBlur={()=>setPoint(null)} onKeyDown={e=>{
+          const next={Home:0,End:last,ArrowLeft:selected-1,ArrowDown:selected-1,ArrowRight:selected+1,ArrowUp:selected+1};
+          if(Object.hasOwn(next,e.key)){e.preventDefault();setPoint(Math.min(last,Math.max(0,next[e.key])))}
+        }}>
+        {Array.from({length:intervals+1},(_,i)=>
+          <div className="wm-gridline" key={i} style={{top:y(i*step)+'%'}}><span>{i*step}</span></div>)}
+        {dates.map(i=><div key={i} className="wm-date-tick" style={{left:x(i)+'%'}}>
+          <span>{shortDate(series[i].day)}</span></div>)}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id={id} x2="0" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".22"/><stop offset="1" stopColor="currentColor" stopOpacity=".02"/>
+          </linearGradient></defs>
+          <polygon points={'0,100 '+line+' 100,100'} fill={'url(#'+id+')'}/>
+          <polyline points={line} stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round" strokeLinecap="round" fill="none"/>
+        </svg>
+        {point!==null&&<i className="wm-cursor" style={{left:x(point)+'%'}}/>}
+        {counts.map((n,i)=>(n||i===selected||last<8)?<i className="wm-node" key={i}
+          data-selected={selected===i} style={{left:x(i)+'%',top:y(n)+'%'}}/>:null)}
+      </div>
+    </>}
+  </section>;
+}
+
 function Activity({data,days,setDays}){
-  const [all,setAll]=useState(false);
-  const entries=[...data.series].reverse();
-  const rows=all?entries:entries.filter(d=>d.registrations||d.actions);
-  const total=key=>entries.reduce((s,d)=>s+d[key],0);
   return <section className="cms-panel wm-daily">
     <div className="cms-row"><h2>نشاط المنصة</h2>
       <select aria-label="الفترة" value={days} onChange={e=>setDays(Number(e.target.value))}>
         <option value="7">آخر 7 أيام</option><option value="30">آخر 30 يومًا</option>
       </select>
     </div>
-    <div className="wm-totals">
-      <div>حسابات جديدة<b>{total('registrations')}</b></div>
-      <div>عمليات مسجّلة<b>{total('actions')}</b></div>
-    </div>
-    <label><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> عرض الأيام بدون نشاط</label>
-    <div className="wm-days">
-      <table aria-label="النشاط اليومي من الأحدث إلى الأقدم">
-        <thead><tr><th>التاريخ</th><th>حسابات جديدة</th><th>عمليات مسجّلة</th></tr></thead>
-        <tbody>{rows.map(d=><tr key={d.day}>
-          <td><time dateTime={d.day} dir="ltr">{d.day.split('-').reverse().join('/')}</time></td>
-          <td>{d.registrations}</td><td>{d.actions}</td>
-        </tr>)}</tbody>
-      </table>
-      {!rows.length&&<p>لا يوجد نشاط خلال الفترة المحددة.</p>}
-    </div>
+    <DailyLine series={data.series} metric="registrations" title="حسابات جديدة" Icon={FiUsers}/>
+    <DailyLine series={data.series} metric="actions" title="عمليات مسجّلة" Icon={FiActivity}/>
     <p>شارك {data.learners} من الطلاب في الأنشطة خلال الفترة، وأكمل الطلاب {data.completed} محاولة.</p>
   </section>;
 }

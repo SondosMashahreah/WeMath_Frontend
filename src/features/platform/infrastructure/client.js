@@ -1,3 +1,4 @@
+import {requestJSON,failure} from '../../../shared/api/reliable.js';
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8100").replace(/\/$/, "");
 export const TEACHER_SESSION_KEY = "wemath.teacher.session.v1";
 export function teacherToken() { try { return sessionStorage.getItem(TEACHER_SESSION_KEY) || ""; } catch { return ""; } }
@@ -6,20 +7,12 @@ export function query(values) { return new URLSearchParams(Object.entries(values
 
 export async function request(path, { method = "GET", body, teacher = false, signal } = {}) {
   const token = teacher ? teacherToken() : "";
-  let response;
-  try {
-    response = await fetch(`${API_BASE}${path}`, { method, signal, headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
-  } catch (error) {
-    if (error.name === "AbortError") throw error;
-    throw new Error("تعذّر الاتصال بالخادم. تأكد من تشغيل الباك ثم أعد المحاولة.", { cause: error });
-  }
-  const data = await response.json().catch(() => ({}));
+  const {response,data} = await requestJSON(`${API_BASE}${path}`, { method, signal, headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
   if (!response.ok) {
     if (response.status === 401 && teacher && token === teacherToken()) {
       setTeacherToken(""); window.dispatchEvent(new Event("wemath:teacher-expired"));
     }
-    const detail = typeof data.detail === "string" ? data.detail : response.status === 422 ? "راجع الحقول المطلوبة وصحة الخيارات قبل الحفظ." : "تعذّر إتمام الطلب. حاول مجددًا.";
-    throw new Error(detail);
+    throw new Error(failure(response.status,data));
   }
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   return data;

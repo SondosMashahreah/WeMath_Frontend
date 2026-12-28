@@ -3,7 +3,6 @@ import ContentWorkspace from '../../../shared/presentation/ContentWorkspace.jsx'
 import { useRemote } from '../../../shared/api/useRemote.js';
 import { easternDigits } from '../../../shared/i18n/easternDigits.js';
 import ActivityWorkspace from './activity/ActivityWorkspace.jsx';
-import PublishedItem from './activity/PublishedItem.jsx';
 export default function LessonResourceDialog({lessonId,activity,title,onClose,readOnlyChildId,onVideoPlay,activities=[],onSelectActivity}){
   const path=readOnlyChildId?`/api/parents/children/${readOnlyChildId}/lessons/${lessonId}`:`/api/learning/lessons/${lessonId}`;
   const {data,error,loading,reload}=useRemote(path),[params,setParams]=useSearchParams();
@@ -17,7 +16,7 @@ export default function LessonResourceDialog({lessonId,activity,title,onClose,re
     {data&&<nav className="activity-breadcrumbs" aria-label="مسار النشاط"><span>الصف {easternDigits(data.book.grade||'')}</span><span>{data.book.period_label}</span><span>{data.book.title}</span><span>{data.unit_title}</span><span>{data.title}</span><strong>{resource?.label}</strong></nav>}
     {items.length>1&&<div className="activity-item-picker"><label>المادة داخل النشاط<select value={String(item?.content_id||'')} onChange={e=>setParams({resource:e.target.value})}>{items.map((i,n)=><option value={String(i.content_id)} key={i.content_id}>{easternDigits(n+1)}. {i.title}</option>)}</select></label><span>{easternDigits(selected+1)} / {easternDigits(items.length)}</span></div>}
     {item&&<ActivityWorkspace key={`${lessonId}-${activity}-${item.content_id}`} lessonId={lessonId} activity={activity} item={item} readOnly={Boolean(readOnlyChildId)} onVideoPlay={onVideoPlay} onBack={onClose} onNext={next} hasNext={selected+1<items.length||Boolean(nextActivity)}/>}
-    {resource?.demo&&<div className="activity-empty"><h2>المحتوى المعتمد قادم</h2><p>هذا القسم يحتوي مثالًا تجريبيًا، ولا يُسجَّل كإنجاز. ستظهر الأنشطة هنا بعد نشرها للدرس.</p>{resource.text&&<PublishedItem item={{...resource,title:resource.label,content_id:'demo'}}/>}</div>}
+    {resource?.demo&&<p role="status">لم تُنشر مادة لهذا القسم بعد.</p>}
     {!loading&&!error&&!resource&&<p role="status">لا يوجد محتوى متاح لهذا المورد حاليًا.</p>}
     {resource&&!resource.demo&&!items.length&&<p role="status">لم تُنشر مادة لهذا النشاط بعد.</p>}
   </ContentWorkspace>;

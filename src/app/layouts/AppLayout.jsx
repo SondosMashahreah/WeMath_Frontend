@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import BeeExperience from "../../components/BeeExperience.jsx";
 import { BEE_THEME } from "../../lib/beeConfig.js";
@@ -32,6 +32,6 @@ export default function AppLayout() {
     }
   }}
 />
-    <Outlet />
+    <Suspense fallback={<p role="status" dir="rtl">جارٍ فتح الصفحة…</p>}><Outlet /></Suspense>
   </div>;
 }

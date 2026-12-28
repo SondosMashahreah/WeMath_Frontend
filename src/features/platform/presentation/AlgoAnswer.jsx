@@ -1,4 +1,8 @@
-import MathText from "../../../shared/exams/MathText.jsx";
+import {lazy, Suspense} from 'react';
+const Formula = lazy(()=>import('../../../shared/exams/MathText.jsx'));
+function MathText({children}){
+  return children.includes('$')?<Suspense fallback={children}><Formula>{children}</Formula></Suspense>:children;
+}
 import "./algo-answer.css";
 
 function inline(text) {

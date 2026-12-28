@@ -1,25 +1,25 @@
-import MaterialFeed from '../../features/platform/presentation/MaterialFeed.jsx';
-import Studio from '../../features/studio/Studio.jsx';
-import { Suspense } from "react";
+const MaterialFeed = lazy(() => import('../../features/platform/presentation/MaterialFeed.jsx'));
+const Studio = lazy(() => import('../../features/studio/Studio.jsx'));
+import { Suspense, lazy } from "react";
 import AdminApp from "./LazyAdmin.jsx";
 import AppLayout from "../layouts/AppLayout.jsx";
 import RequireAccount from "./RequireAccount.jsx";
 import RouteErrorPage from "./RouteErrorPage.jsx";
 import RouteFeedback from "../../shared/presentation/RouteFeedback.jsx";
-import AccessPage from "../../features/account/presentation/pages/AccessPage.jsx";
-import CompleteProfilePage from "../../features/account/presentation/pages/CompleteProfilePage.jsx";
-import StudentPage from "../../features/student/presentation/pages/StudentPage.jsx";
-import ParentLayout from "../../features/parent/presentation/ParentLayout.jsx";
-import ParentPage from "../../features/parent/presentation/pages/ParentPage.jsx";
-import TeacherAccessPage from "../../features/platform/presentation/pages/TeacherAccessPage.jsx";
-import TeacherHomePage from "../../features/platform/presentation/pages/TeacherHomePage.jsx";
-import TeacherCurriculumPage from "../../features/platform/presentation/pages/TeacherCurriculumPage.jsx";
-import TeacherDocumentsPage from "../../features/platform/presentation/pages/TeacherDocumentsPage.jsx";
-import TeacherDocumentPage from "../../features/platform/presentation/pages/TeacherDocumentPage.jsx";
-import TeacherDocumentEditorPage from "../../features/platform/presentation/pages/TeacherDocumentEditorPage.jsx";
-import WorkshopsPage from "../../features/platform/presentation/pages/WorkshopsPage.jsx";
-import ContentPage from "../../features/platform/presentation/pages/ContentPage.jsx";
-import AssistantPage from "../../features/platform/presentation/pages/AssistantPage.jsx";
+const AccessPage = lazy(() => import("../../features/account/presentation/pages/AccessPage.jsx"));
+const CompleteProfilePage = lazy(() => import("../../features/account/presentation/pages/CompleteProfilePage.jsx"));
+const StudentPage = lazy(() => import("../../features/student/presentation/pages/StudentPage.jsx"));
+const ParentLayout = lazy(() => import("../../features/parent/presentation/ParentLayout.jsx"));
+const ParentPage = lazy(() => import("../../features/parent/presentation/pages/ParentPage.jsx"));
+const TeacherAccessPage = lazy(() => import("../../features/platform/presentation/pages/TeacherAccessPage.jsx"));
+const TeacherHomePage = lazy(() => import("../../features/platform/presentation/pages/TeacherHomePage.jsx"));
+const TeacherCurriculumPage = lazy(() => import("../../features/platform/presentation/pages/TeacherCurriculumPage.jsx"));
+const TeacherDocumentsPage = lazy(() => import("../../features/platform/presentation/pages/TeacherDocumentsPage.jsx"));
+const TeacherDocumentPage = lazy(() => import("../../features/platform/presentation/pages/TeacherDocumentPage.jsx"));
+const TeacherDocumentEditorPage = lazy(() => import("../../features/platform/presentation/pages/TeacherDocumentEditorPage.jsx"));
+const WorkshopsPage = lazy(() => import("../../features/platform/presentation/pages/WorkshopsPage.jsx"));
+const ContentPage = lazy(() => import("../../features/platform/presentation/pages/ContentPage.jsx"));
+const AssistantPage = lazy(() => import("../../features/platform/presentation/pages/AssistantPage.jsx"));
 
 // Pages come from the URL; forms own transient UI state. The layout stays mounted.
 const journeyRoutes = element => [

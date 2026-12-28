@@ -1,3 +1,4 @@
+import '../shared/hive/basic.css';
 import { useEffect, useRef, useState } from "react";
 import { BEE_THEME, HIVE_ITEMS } from "../lib/beeConfig.js";
 import HiveIcon from "./HiveIcon.jsx";
@@ -69,6 +70,18 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
   const hover = event => engine.current?.hover(event.currentTarget.dataset.hoverId);
   const clearHover = () => engine.current?.hover(null);
 
+  function selectItem(item,event){
+  if (item.id === "students") onStudentRequest?.();
+  else if (item.id === "parents") onParentRequest?.();
+  else if (item.id === "steam") openExternal(STEAM_URL);
+  else if (item.id === "research") openExternal(PARP_URL);
+  else if (item.id === "museum") openExternal(MUSEUM_URL);
+  else if (item.id === "alquds") openExternal(ALQUDS_URL);
+  else onSectionRequest?.(
+    item.id,
+    event.currentTarget.getBoundingClientRect()
+  );
+  }
   return (
     <main ref={host} className="bee-experience" hidden={!active} data-stage={stage} data-renderer={rendererState}
       data-menu={menuOpen ? "open" : "closed"} aria-label="WE MATH"
@@ -104,18 +117,7 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
             data-cell={item.id} data-hover-id={item.id} aria-label={item.label}
             onPointerEnter={hover} onPointerLeave={clearHover} onFocus={hover} onBlur={clearHover}
 
-onClick={event => {
-  if (item.id === "students") onStudentRequest?.();
-  else if (item.id === "parents") onParentRequest?.();
-  else if (item.id === "steam") openExternal(STEAM_URL);
-  else if (item.id === "research") openExternal(PARP_URL);
-  else if (item.id === "museum") openExternal(MUSEUM_URL);
-  else if (item.id === "alquds") openExternal(ALQUDS_URL);
-  else onSectionRequest?.(
-    item.id,
-    event.currentTarget.getBoundingClientRect()
-  );
-}}
+            onClick={event=>selectItem(item,event)}
           >
             <span className="bee-cell-content bee-mobile-content" dir={item.id === "steam" || item.id === "museum" ? "ltr" : "rtl"} aria-hidden="true">
               <HiveIcon name={item.id} />
@@ -131,10 +133,11 @@ onClick={event => {
         </div>
       </>}
 
-      {rendererState === "error" && <div className="bee-error" role="alert" dir="rtl">
-        <p>تعذّر تشغيل المشهد ثلاثي الأبعاد. جرّبي متصفحًا يدعم WebGL 2 مع تفعيل تسريع الرسومات.</p>
-        <button type="button" onClick={() => window.location.reload()}>إعادة المحاولة</button>
-      </div>}
+      {rendererState === "error" && !modalOpen && <nav className="wm-basic-nav" aria-label="الأقسام" dir="rtl">
+        <h2>WE MATH</h2>
+        <div>{HIVE_ITEMS.map(item=><button type="button" key={item.id}
+          onClick={event=>selectItem(item,event)}>{item.label}</button>)}</div>
+      </nav>}
     </main>
   );
 }

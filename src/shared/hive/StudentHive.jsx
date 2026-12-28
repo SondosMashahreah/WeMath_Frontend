@@ -1,3 +1,4 @@
+import './basic.css';
 import { useEffect, useRef, useState } from "react";
 import {
   FaQuestionCircle,
@@ -128,6 +129,13 @@ export default function StudentHive({ aboveCenter, view, selectedLesson, onSelec
         </Cell>; })}
       </div>
     </>}
-    {status === "error" && <div className="bee-error" role="alert"><p>تعذّر عرض الخلايا. جرّب متصفحًا يدعم WebGL 2.</p><button onClick={onBack}>رجوع</button></div>}
+    {status === "error" && <nav className="wm-basic-nav" dir="rtl" aria-label={view.title}>
+      <h2>{view.title}</h2>{aboveCenter}
+      <div>{view.items.map(item=>item.href?
+        <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer" onClick={()=>onSelect(item.id)}>{item.label}</a>:
+        <button type="button" key={item.id} aria-pressed={item.kind==='lesson'?selectedLesson===item.id:undefined}
+          onClick={()=>onSelect(item.id)}>{item.label}</button>)}</div>
+      <button type="button" onClick={onBack}>رجوع</button>
+    </nav>}
   </div>;
 }

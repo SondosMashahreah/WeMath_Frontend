@@ -62,9 +62,10 @@
 .role-algo .role-algo-launcher[data-open=false] {
   transform:translate(-34px,-16dvh) rotate(24deg);transition:transform .22s ease;
 }
-.role-algo-launcher[data-open=false] .algo-rig > :not(.algo-head),
+.role-algo-launcher[data-open=false] .algo-arm-r > circle ~ path,
+.role-algo-launcher[data-open=false] :is(.algo-leg,.algo-forearm,.algo-hand-r),
 .role-algo-launcher[data-open=false] .algo-shadow {display:none}
-.role-algo-launcher[data-open=false] .algo-mascot-button {height:60px;overflow:hidden}
+.role-algo-launcher[data-open=false] .algo-mascot-button {height:80px;overflow:hidden}
 .role-algo-launcher[data-open=false] .algo-mascot-art {transform:translateY(-1px)}
 .role-algo .role-algo-launcher[data-open=false]:is(:hover,:focus-within) {
   transform:translate(-18px,-16dvh) rotate(12deg)

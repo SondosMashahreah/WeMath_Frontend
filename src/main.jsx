@@ -8,6 +8,7 @@ import "./index.css";
 import App from "./App.jsx";
 import { createBrowserRouter } from "react-router-dom";
 import { routes } from "./app/routing/routes.jsx";
+import "./styles/palette.css";
 installEasternDigits();
 const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
 

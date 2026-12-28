@@ -1,0 +1,115 @@
+/* Keep the hive renderer, hexagonal controls and illustration colours independent. */
+:root {
+  --wm-pine:#214b3e;
+  --wm-deep:#17392f;
+  --wm-sage:#e6efe8;
+  --wm-orange:#f58a3d;
+  --wm-amber:#ffb271;
+  --wm-rust:#97400e;
+  --wm-peach:#ffe6cd;
+  --wm-beige:#f4ebdf;
+  --wm-paper:#fffcf6;
+  --wm-brown:#482f21;
+  --wm-cocoa:#705440;
+  --wm-edge:#dfcebb;
+  --wm-lift:0 6px 22px rgb(80 49 21 / 6%);
+}
+
+@media screen {
+  /* A quiet canvas around the content, without tinting photos, math or diagrams. */
+  body :is(.content-workspace,.lesson-desk,.st-page,.family-dashboard,.nb-page,.wm-workshops-page,
+    .initiative-page,.wm-local-guide,.wm-feed,.algo-ai-page) {
+    color:var(--wm-brown);
+    background:radial-gradient(ellipse 70% 30rem at 94% 0%,#fff7ed,transparent),var(--wm-beige);
+  }
+  body :is(.nb-paper,.fd-box,.wm-insights,.content-workspace-card,.wm-feed details,
+    .initiative-grid article,.wm-calendar-card,.wm-workshop-item,.algo-ai-chat-card) {
+    color:var(--wm-brown);background:var(--wm-paper);border-color:var(--wm-edge);box-shadow:var(--wm-lift);
+  }
+  body :is(.content-workspace-title,.fd-box,.nb-heading,.initiative-page,.wm-feed,.wm-calendar-heading,.wm-calendar-agenda,.wi-heading)
+    :is(h1,h2,h3), body .wm-feed summary {color:var(--wm-pine)}
+  body :is(.fd-box,.initiative-page,.nb-page,.wm-workshops,.wm-feed,.content-workspace-main,.st-shell)
+    :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):focus-visible {
+    outline:2px solid var(--wm-pine);outline-offset:2px;
+  }
+
+  /* Lesson desk and learning progress */
+  .lesson-desk .ld-top {background:var(--wm-pine);color:var(--wm-paper);box-shadow:0 4px 14px #17392f18}
+  .lesson-desk .ld-top a {color:var(--wm-paper)}
+  .lesson-desk .ld-brand,.lesson-desk .ld-user a:hover {color:var(--wm-amber)}
+  .lesson-desk .ld-user b {color:var(--wm-brown);background:var(--wm-peach);border-color:var(--wm-amber)}
+  .lesson-desk .ld-top nav :is(a[aria-current],a:hover) {background:var(--wm-orange);color:#311c0e;box-shadow:none}
+  .lesson-desk .ld-top :focus-visible {outline-color:var(--wm-amber)}
+  .lesson-desk .ld-crumb a,.lesson-desk .ld-caption {color:var(--wm-pine)}
+  .lesson-desk .ld-panel {background:var(--wm-paper);border-color:var(--wm-pine);box-shadow:var(--wm-lift)}
+  .lesson-desk .ld-panel .cms-published-resource>h3 {color:var(--wm-pine)}
+  .lesson-desk .ld-panel .activity-hints {background:var(--wm-peach);color:var(--wm-brown)}
+  .lesson-desk .ld-panel .activity-workspace .student-primary-button,
+  .lesson-desk .ld-panel .activity-next button:not(:disabled) {background:var(--wm-orange);color:#311c0e;border-color:transparent}
+  .lesson-desk .ld-panel .activity-finish {background:var(--wm-sage);color:var(--wm-deep)}
+  .content-workspace .content-workspace-header {background:var(--wm-pine);color:var(--wm-paper);border-color:var(--wm-orange)}
+  .content-workspace .content-workspace-sidebar {background:#eadcc9;color:var(--wm-brown);border-color:var(--wm-edge)}
+  .content-workspace .content-workspace-eyebrow {color:var(--wm-rust)}
+  .content-workspace .content-workspace-title h1 {border-inline-start:5px solid var(--wm-orange);padding-inline-start:14px}
+  .content-workspace .platform-actions button:not(.platform-hex-option) {background:var(--wm-sage);border-color:#c6d8cd;color:var(--wm-deep)}
+  .content-workspace .platform-actions button:not(.platform-hex-option):is([aria-pressed=true],:hover) {background:var(--wm-pine);color:var(--wm-paper)}
+  .student-dashboard .sd-hero,.family-dashboard .fd-hero,.st-page .st-shell>header {
+    background:linear-gradient(115deg,var(--wm-deep),var(--wm-pine));color:var(--wm-paper)
+  }
+  .family-dashboard .fd-hero>span,.st-shell>header>span,.student-dashboard .sd-hero>div>span {color:var(--wm-amber)}
+  .st-page .st-shell>header:after {background:var(--wm-orange)}
+  .family-dashboard .fd-action,.family-dashboard button[aria-pressed=true],.student-dashboard .sd-hero a {
+    background:var(--wm-orange);border-color:transparent;color:#311c0e
+  }
+  .family-dashboard .fd-box h2 a,.st-page .studio .st-card {color:var(--wm-pine)}
+  .family-dashboard .fd-box h2,.studio .st-body>section>h2,.wm-feed h1,.initiative-inner>header h1 {
+    border-inline-start:4px solid var(--wm-orange);padding-inline-start:12px
+  }
+  .family-dashboard .fd-metrics>div,.student-dashboard .sd-stats>div,.wm-insights .wi-grid>div {
+    background:var(--wm-sage);color:var(--wm-deep);border-color:#ceded3
+  }
+  .family-dashboard .fd-metrics>div b,.student-dashboard .sd-stats>div b,.wm-insights .wi-grid b {color:var(--wm-rust)}
+  .st-page .studio>nav a {background:var(--wm-paper);border-color:var(--wm-edge);color:var(--wm-brown)}
+  .st-page .studio>nav a:hover {background:var(--wm-peach);border-color:var(--wm-orange)}
+  .nb-frame .nb-heading small {color:var(--wm-rust)}
+  .nb-frame .nb-heading h1 {border-inline-start:5px solid var(--wm-orange);padding-inline-start:14px}
+  .nb-frame footer {background:var(--wm-beige)}
+  body .nb-labels {background:var(--wm-pine)}
+  .nb-frame .nb-heading button:has(svg) {background:var(--wm-peach);color:var(--wm-brown);border-color:#efbc8c}
+
+  /* Calendar, initiatives and guides */
+  .wm-workshops .wm-calendar-heading h1,.wm-local-guide header h1 {color:var(--wm-pine)}
+  .wm-workshops .wm-eyebrow,.wm-local-guide header h2,.initiative-inner nav a {color:var(--wm-rust)}
+  .wm-workshops .wm-primary,.initiative-inner header button,.wm-local-guide nav a:first-child {
+    background:var(--wm-orange);color:#311c0e;border-color:transparent
+  }
+  .wm-category-tabs a[aria-current=page],.wm-workshops .wm-calendar-tabs button[aria-pressed=true],
+  .wm-workshops .wm-calendar-days button[aria-pressed=true] {background:var(--wm-pine);color:white}
+  .wm-workshops .wm-workshop-date {background:var(--wm-sage);color:var(--wm-pine)}
+  .wm-local-guide header:not(:first-of-type),.wm-feed details {background:var(--wm-paper);border-inline-start:4px solid var(--wm-orange)}
+  .wm-local-guide header:not(:first-of-type) {padding:20px;border-radius:14px;box-shadow:var(--wm-lift)}
+  .wm-local-guide header nav a:not(:first-child),.initiative-grid article a {color:var(--wm-pine)}
+
+  /* Algo's chat, both floating and full size */
+  .role-algo .role-algo-panel {background:var(--wm-paper);border-color:var(--wm-edge);color:var(--wm-brown)}
+  .role-algo .role-algo-header,.algo-ai-page .algo-ai-chat-card-head {background:var(--wm-pine);color:var(--wm-paper);border-bottom:3px solid var(--wm-orange)}
+  .role-algo .role-algo-header small,.algo-ai-page .algo-ai-chat-card-head small {color:#ffe1be}
+  .role-algo .role-algo-close,.algo-ai-page .algo-ai-chat-card-head strong {color:var(--wm-paper)}
+  .role-algo .role-algo-welcome button:hover,.role-algo .role-algo-user {background:var(--wm-peach);color:var(--wm-brown)}
+  .role-algo .role-algo-answer {background:var(--wm-sage);color:var(--wm-deep)}
+  .role-algo .role-algo-compose {background:var(--wm-beige)}
+  .role-algo .role-algo-compose button,.algo-ai-page .algo-ai-composer button {background:var(--wm-orange);color:#311c0e;font-weight:700}
+  .algo-ai-page .algo-ai-heading h1,.algo-ai-page .algo-ai-welcome h3 {color:var(--wm-pine)}
+  .algo-ai-page .algo-ai-heading p,.algo-ai-page .algo-ai-welcome p {color:var(--wm-cocoa)}
+  .algo-ai-page .algo-ai-suggestions span {background:var(--wm-sage);color:var(--wm-deep);border-color:#cadccf}
+
+  /* Administration: leave status chips, errors, and coverage indicators semantic. */
+  .cms-root.cms-shell {--cms-ink:var(--wm-brown);--cms-bg:#f7f0e7;--cms-line:#e5d8c8;--cms-muted:var(--wm-cocoa);--cms-orange:var(--wm-orange)}
+  .cms-root .cms-sidebar {background:var(--wm-deep)}
+  .cms-root .cms-sidebar nav a.active,.cms-root button.cms-primary {background:var(--wm-orange);color:#311c0e}
+  .cms-root .cms-topbar {background:var(--wm-paper);border-color:var(--wm-edge)}
+  .cms-root .cms-heading h1,.cms-root .wm-areas h2,.cms-root .cms-panel h2 {color:var(--wm-pine)}
+  .cms-root .cms-eyebrow {color:var(--wm-rust)}
+  .cms-root .wm-areas a,.cms-root .cms-entry-cards a,.cms-root .wm-stats a {background:var(--wm-paper);border-color:var(--wm-edge);color:var(--wm-brown)}
+  .cms-root :is(.wm-areas,.cms-entry-cards,.wm-stats) a:hover {border-color:var(--wm-orange);box-shadow:var(--wm-lift)}
+}

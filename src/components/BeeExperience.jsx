@@ -1,3 +1,4 @@
+import {Community} from "../features/Community.jsx";
 import { useEffect, useRef, useState } from "react";
 import { BEE_THEME, HIVE_ITEMS } from "../lib/beeConfig.js";
 import HiveIcon from "./HiveIcon.jsx";
@@ -74,6 +75,7 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
       data-menu={menuOpen ? "open" : "closed"} aria-label="WE MATH"
       style={{ "--background": BEE_THEME.background, "--ink": BEE_THEME.ink, "--icon": BEE_THEME.icon }}>
       <canvas ref={canvas} className="bee-canvas" aria-hidden="true" />
+      {active && !modalOpen && (finished || rendererState === "error") && <Community role="guest" compact={menuOpen}/>}
       {!skipOnMount.current && <>
         <audio ref={music} preload="auto" src={import.meta.env.BASE_URL + "audio/WeMath-Cinematic.mp3"}
           onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />

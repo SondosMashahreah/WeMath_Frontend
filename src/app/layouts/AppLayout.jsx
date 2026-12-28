@@ -1,3 +1,4 @@
+import {Community} from "../../features/Community.jsx";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import BeeExperience from "../../components/BeeExperience.jsx";
@@ -33,5 +34,6 @@ export default function AppLayout() {
   }}
 />
     <Outlet />
+    {/^\/(student\/dashboard|teachers(\/menu)?|parent(\/menu)?)\/?$/.test(pathname) && <Community key={pathname} role={pathname.startsWith("/teachers") ? "teacher" : pathname.split("/")[1]}/>}
   </div>;
 }

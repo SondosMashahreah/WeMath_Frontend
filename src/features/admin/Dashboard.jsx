@@ -25,6 +25,7 @@ export function SideMenu({me}) {
 
 export function ContentHub(){
   return <>
+    <div className="wm-links"><Link to="/admin/community/home">إدارة المنصة والمجتمع ← الرئيسية والإعلانات والأخبار والوسائط والفعاليات والمزيد</Link></div>
     <div className="cms-heading"><h1>إدارة المحتوى</h1><Link to="/admin/mine">جميع المواد ←</Link></div>
     <div className="wm-areas">{Object.entries(areas).map(([id,[name,description,Icon]])=>
       <Link key={id} to={'/admin/mine?area='+id}><Icon/><h2>{name}</h2><span>{description}</span><FiArrowLeft/></Link>)}</div>

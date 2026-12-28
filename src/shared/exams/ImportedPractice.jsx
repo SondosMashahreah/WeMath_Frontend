@@ -10,14 +10,14 @@ function complete(q,value){
   return !!value?.trim();
 }
 
-export default function ImportedPractice({questions,answers,checked,change,check,reset}){
-  const total=questions.reduce((s,q)=>s+(q.options.length?q.points:0),0);
-  const score=questions.reduce((s,q,i)=>s+(q.options.length&&answers[i]===q.correct?q.points:0),0);
+export default function ImportedPractice({worksheet=false,questions,answers,checked,change,check,reset}){
+  const total=worksheet?0:questions.reduce((s,q)=>s+(q.options.length?q.points:0),0);
+  const score=worksheet?0:questions.reduce((s,q,i)=>s+(q.options.length&&answers[i]===q.correct?q.points:0),0);
   return <div>
     {questions.map((q,i)=><Fragment key={i}>
       {q.section&&q.section!==questions[i-1]?.section&&<h4 className="wm-response-group"><MathText>{q.section}</MathText></h4>}
       <fieldset className="wm-response-task">
-        <legend>{i+1}. <MathText>{q.prompt}</MathText> ({q.points} علامة)</legend>
+        <legend>{i+1}. <MathText>{q.prompt}</MathText> {!worksheet&&<small>({q.points} علامة)</small>}</legend>
         <QuestionImage question={q}/>
         {q.options.length?q.options.map((v,j)=><label style={{display:'block'}} key={j}>
           <input type="radio" checked={answers[i]===j} onChange={()=>change(i,j)}/> <MathText>{v}</MathText></label>):

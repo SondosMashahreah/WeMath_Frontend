@@ -1,6 +1,7 @@
+import ImageDrop from '../../../shared/exams/ImageDrop.jsx';
 import MathField from './MathField.jsx';
 
-export default function QuestionFields({q, patch}) {
+export default function QuestionFields({q, patch, worksheet}) {
   const binary=q.type==='true_false';
   const choice=binary||!q.type||q.type==='mcq';
   const grid=q.grid||[];
@@ -14,7 +15,7 @@ export default function QuestionFields({q, patch}) {
         type:e.target.value, options:e.target.value==='true_false'?['صح','خطأ']:e.target.value==='mcq'?['','','','']:[],correct:-1,
         correction:false,solution:'',grid:e.target.value==='table'?[['',''],['','']]:[],
       })}><option value="mcq">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option><option value="written">إجابة كتابية</option><option value="numeric">إجابة عددية</option><option value="table">جدول</option><option value="line">خط الأعداد</option></select></label>
-      <label>العلامة<input type="number" min={1} max={100} value={q.points??1} onChange={e=>patch({points:Number(e.target.value)})}/></label>
+      {!worksheet&&<label>العلامة<input type="number" min={1} max={100} value={q.points??1} onChange={e=>patch({points:Number(e.target.value)})}/></label>}
     </div>
     <MathField label="نص السؤال" value={q.prompt} limit={1500} lines={2} placeholder="اكتبي السؤال أو أدرجي معادلة من ƒx" onChange={prompt=>patch({prompt})}/>
     {choice&&!binary && <>
@@ -45,12 +46,9 @@ export default function QuestionFields({q, patch}) {
       <option value={-1}>اختاري الإجابة الصحيحة</option>
       {q.options.map((v,j)=><option key={j} value={j}>{binary?v:'الخيار '+(j+1)}</option>)}
     </select></label>:<MathField label="إجابة نموذجية للمراجعة الذاتية (اختياري)" limit={1500} lines={2} value={q.solution||''} onChange={solution=>patch({solution})}/>}
-    {q.drawing&&<button type="button" onClick={()=>patch({drawing:''})}>إزالة الرسم المستورد</button>}
-    <details open={!!q.image_url} className="wm-photo"><summary>صورة السؤال</summary>
-      <div className="wm-options"><label>رابط صورة السؤال<input dir="ltr" maxLength={2000} value={q.image_url||''} onChange={e=>patch({image_url:e.target.value})} placeholder="https://…/image.png"/></label>
-        <label>وصف الصورة<input maxLength={300} value={q.image_alt||''} onChange={e=>patch({image_alt:e.target.value})}/></label>
-      </div>
+    <ImageDrop q={q} patch={patch}/>
+    <details className="wm-explain"><summary>تفسير الإجابة (اختياري)</summary>
+      <MathField label="التفسير" limit={2000} lines={2} value={q.explanation||''} onChange={explanation=>patch({explanation})}/>
     </details>
-    <MathField label="تفسير الإجابة" limit={2000} lines={2} value={q.explanation||''} onChange={explanation=>patch({explanation})}/>
   </>;
 }

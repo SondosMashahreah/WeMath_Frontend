@@ -1,3 +1,4 @@
+import ImageDrop from "../../../shared/exams/ImageDrop.jsx";
 import QuestionPreview from "../../../shared/exams/QuestionPreview.jsx";
 import { useEffect, useRef, useState } from "react";
 import { useCurriculum } from "../../student/application/curriculumContext.js";
@@ -44,9 +45,8 @@ function EditorForm({ catalog, kind, initial, onClose, onSaved }) {
         {content.questions.map((question, index) => <fieldset key={index}><legend>السؤال {index + 1}</legend>
           <label>نوع السؤال<select value={question.type || 'mcq'} onChange={e => setContent(previous => ({ ...previous, questions: previous.questions.map((q, i) => i === index ? { ...q, type: e.target.value, options: e.target.value === 'true_false' ? ['صح', 'خطأ'] : ['', '', '', ''], correct: -1 } : q) }))}><option value="mcq">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option></select></label>
           <label>علامة السؤال<input type="number" min={1} max={100} value={question.points ?? 1} onChange={e => updateQuestion(index, 'points', Number(e.target.value))} /></label>
-          <label>رابط صورة السؤال (HTTPS)<input type="url" dir="ltr" maxLength={2000} value={question.image_url || ''} onChange={e => updateQuestion(index, 'image_url', e.target.value)} /></label>
-          <label>وصف الصورة<input maxLength={300} value={question.image_alt || ''} onChange={e => updateQuestion(index, 'image_alt', e.target.value)} /></label>
           <p>للصيغ الرياضية استخدم {'$\\frac{1}{2} + x^2$'}.</p>
+          <ImageDrop q={question} patch={changes=>setContent(old=>({...old,questions:old.questions.map((q,i)=>index===i?{...q,...changes}:q)}))}/>
           <label>نص السؤال<textarea required maxLength={1500} value={question.prompt} onChange={e => updateQuestion(index, "prompt", e.target.value)} /></label>
           <label>الخيارات — خيار في كل سطر<textarea disabled={question.type === "true_false"} required maxLength={3005} rows={4} value={question.options.join("\n")} onChange={e => updateQuestion(index, "options", e.target.value.split("\n"))} /></label>
           <label>الإجابة الصحيحة<select value={question.correct} onChange={e => updateQuestion(index, "correct", Number(e.target.value))}><option value={-1}>اختر الإجابة الصحيحة</option>{question.options.map((option, i) => <option key={i} value={i}>{i + 1}. {option.slice(0, 50) || "خيار فارغ"}</option>)}</select></label>
@@ -54,7 +54,7 @@ function EditorForm({ catalog, kind, initial, onClose, onSaved }) {
           <QuestionPreview question={question} />
           {content.questions.length > 1 && <button className="student-secondary-button" type="button" onClick={() => setContent({ ...content, questions: content.questions.filter((_, i) => i !== index) })}>حذف السؤال {index + 1}</button>}
         </fieldset>)}
-        <button className="student-secondary-button" type="button" disabled={content.questions.length >= 30} onClick={() => setContent({ ...content, questions: [...content.questions, emptyQuestion()] })}>إضافة سؤال ({content.questions.length}/30)</button>
+        <button className="student-secondary-button" type="button" onClick={() => setContent({ ...content, questions: [...content.questions, emptyQuestion()] })}>إضافة سؤال ({content.questions.length})</button>
       </>}
       {error && <p role="alert">{error}</p>}<button className="student-primary-button" disabled={busy}>{busy ? "جاري الحفظ…" : "حفظ"}</button>
       <button className="student-secondary-button" type="button" disabled={busy} onClick={reset}>تجاهل المسودة والبدء من جديد</button>

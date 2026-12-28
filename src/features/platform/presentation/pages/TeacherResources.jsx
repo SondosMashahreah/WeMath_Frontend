@@ -19,7 +19,7 @@ export default function TeacherResources({lessonId}) {
       </button>)}</div>
     <h3>{group?.label}</h3>
     {!group?.items.length && <p>لا توجد مواد منشورة في هذا القسم بعد.</p>}
-    {group?.items.map(item => <PublishedItem key={item.content_id} item={item}
+    {group?.items.map(item => <PublishedItem worksheet={active==='worksheet'} key={item.content_id} item={item}
       media={['film','story_video'].includes(active)}
       gallery={<div className="wm-media-gallery">{item.media?.map(asset =>
         <PrivateMedia endpoint="/api/platform/teachers/lesson-media/" token={teacherToken()} key={asset.asset_id} asset={asset}/>)}</div>}/>)}

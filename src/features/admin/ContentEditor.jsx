@@ -1,7 +1,7 @@
 import FamilyFields from './FamilyFields.jsx';
 import LibraryFields from './LibraryFields.jsx';
 import ActionDialog, { Feedback, ask, notify } from '../../shared/feedback/ActionDialog.jsx';
-import ActivityMetadataEditor from '../../shared/activity/ActivityMetadataEditor.jsx';
+import './authoring.css';
 import GameBuilder from "../../shared/games/GameBuilder.jsx";
 import { emptyGame } from "../../shared/games/model.js";
 import MediaEditor from './MediaEditor.jsx';
@@ -77,14 +77,14 @@ export default function ContentEditor({ me }) {
       {!busy && !uploadBusy && dirty && <button type="button" data-primary="" onClick={() => save(null,true)}>حفظ ومغادرة</button>}
       {!busy && <button type="button" data-danger="" onClick={() => blocker.proceed()}>{uploadBusy ? 'إيقاف الرفع والمغادرة' : 'مغادرة دون حفظ'}</button>}
     </ActionDialog>}
-    <div className="cms-heading"><div><span className="cms-eyebrow">{workspace.name} / {config.label}</span><h1>{id ? 'تحرير المادة' : 'إضافة مادة جديدة'}</h1><p>ابدئي بنموذج فارغ. احفظي المسودة ثم أرسليها للمراجعة.</p></div><span className={`cms-badge ${form.status}`}>{STATUS[form.status]}</span></div>
+    <div className="cms-heading"><div><span className="cms-eyebrow">{workspace.name} / {config.label}</span><h1>{id ? 'تحرير المادة' : 'إضافة مادة جديدة'}</h1><p>اختاري مكان عرض المادة، ثم أضيفي المحتوى واحفظي المسودة.</p></div><span className={`cms-badge ${form.status}`}>{STATUS[form.status]}</span></div>
     {params.get("lesson") && <div className="wm-links"><Link to="/admin/coverage">→ خريطة اكتمال المحتوى</Link><strong>{chosenBook && curriculumBookLabel(chosenBook)} · {chosenBook?.units.find(u => u.lessons.some(l => l.id === form.payload.lesson_id))?.title} · {chosenBook?.units.flatMap(u => u.lessons).find(l => l.id === form.payload.lesson_id)?.title}</strong></div>}
     {form.module === 'workshops' && <p><Link to={`/admin/workshops?${new URLSearchParams({ workspace: form.workspace_id, category: form.payload.category || 'directorates', ...(form.payload.event_date ? { month: form.payload.event_date.slice(0, 7), day: form.payload.event_date, view: 'day' } : {}) })}`}>← العودة إلى تقويم الورشات</Link> · الموعد مطلوب لنشر الورشة؛ يمكن حفظ المسودة قبل تحديده.</p>}
-    <form ref={editor} inert={busy || undefined} className="cms-panel cms-editor" onSubmit={save}>
+    <form ref={editor} inert={busy || undefined} className="cms-panel cms-editor wm-author" onSubmit={save}>
       {error && <Feedback message={error} clear={setError} tone="error"/>}{notice && <Feedback message={notice} clear={setNotice} tone="success"/>}
       {form.module==='assistant'&&<p>تظهر الإرشادات للجميع في صفحة Algo. لا تضع بيانات شخصية أو مفاتيح اتصال هنا.</p>}
       {form.module.startsWith('parent_')&&<p>هذه المادة متاحة للأهل المسجّلين فقط بعد النشر.</p>}
-      <label>عنوان المادة *<input required minLength={2} maxLength={180} value={form.title} onChange={e => patch({ title: e.target.value })} placeholder="اكتبي عنوانًا واضحًا للمادة" /></label>
+      <div className="wm-basics"><label>عنوان المادة *<input required minLength={2} maxLength={180} value={form.title} onChange={e => patch({ title: e.target.value })} placeholder="اكتبي عنوانًا واضحًا للمادة" /></label>
       {form.module === 'class_activity' && <p>النشاط الصفي مخصّص للمعلّمين فقط.</p>}
       {config.resource && workspace.team_type === 'admin' && !['plan','game','class_activity'].includes(form.module) &&
         <label>جمهور الدرس<select value={form.payload.lesson_audience || 'students'} onChange={e => field('lesson_audience', e.target.value)}>
@@ -100,7 +100,8 @@ export default function ContentEditor({ me }) {
           <option value="local-inclusive-math-tools">إنتاج وسائل الرياضيات التعليمية لذوي الإعاقة</option>
           <option value="local-super-pi">سوبر باي فلسطين</option>
         </select></label>}
-      {paper && <ExamBuilder module={form.module} sources={form.payload.word_sources} onMetadata={(data,source)=>{
+      </div>
+      {paper && <ExamBuilder goal={form.payload.learning_goal||''} onGoal={value=>field('learning_goal',value)} module={form.module} sources={form.payload.word_sources} onMetadata={(data,source)=>{
         setForm(old=>({...old,title:old.title.trim()?old.title:data.title,payload:{...old.payload,
           body:old.payload.body.trim()?old.payload.body:data.instructions,
           word_sources:source?[...(old.payload.word_sources||[]),source]:old.payload.word_sources}}));
@@ -108,22 +109,16 @@ export default function ContentEditor({ me }) {
         workspaceId={form.workspace_id} bankAllowed={me.is_admin || workspace.modules.includes('quiz')}
         title={form.title} instructions={form.payload.body} onInstructions={value=>field('body',value)}
         worksheet={form.module==='worksheet'}/>}
-      <ExtraFields paper={paper}>
-      {config.resource && form.module !== 'game' && <ActivityMetadataEditor value={form.payload} onChange={payload=>patch({payload})}/>}
-      <label>وصف مختصر<textarea rows={2} maxLength={500} value={form.payload.summary} onChange={e => field('summary', e.target.value)} placeholder="عن ماذا تتحدث هذه المادة؟" /></label>
       {!paper && <label>التفاصيل / التعليمات<textarea rows={7} maxLength={30000} value={form.payload.body} onChange={e => field('body', e.target.value)} placeholder="أضيفي المحتوى والتعليمات هنا" /></label>}
-      <label>رابط المورد أو التسجيل (HTTPS)<input type="url" dir="ltr" value={form.payload.source_url} onChange={e => field('source_url', e.target.value)} placeholder="https://" /></label>
-      <label>روابط المرفقات — رابط في كل سطر<textarea rows={3} dir="ltr" value={form.payload.attachments.join('\n')} onChange={e => field('attachments', e.target.value.split('\n'))} onBlur={() => field('attachments', form.payload.attachments.filter(Boolean))} placeholder="روابط PDF، مستندات أو ملفات منشورة" /></label>
-      </ExtraFields>
       {['workshops', 'competitions'].includes(form.module) && <fieldset><legend>تفاصيل الموعد والتسجيل</legend><div className="cms-grid two">{[['event_date', 'تاريخ الفعالية', 'date'], ['registration_start', 'بداية التسجيل', 'date'], ['registration_end', 'نهاية التسجيل', 'date'], ['organizer', 'الجهة المنظمة'], ['audience', 'الفئة المستهدفة'], ['location', 'المكان']].map(([key, label, type]) => <label key={key}>{label}<input type={type || 'text'} value={form.payload[key] || ''} onChange={e => field(key, e.target.value)} /></label>)}</div>{form.module === 'competitions' && <label>رابط النتائج<input type="url" dir="ltr" value={form.payload.results} onChange={e => field('results', e.target.value)} /></label>}</fieldset>}
 
-      {form.module === 'game' && (form.payload.game ? <><GameBuilder value={form.payload.game} onChange={value => field('game', value)} title={form.title} workspaceId={form.workspace_id} bankAllowed={me.is_admin || workspace.modules.includes('quiz')} /><details><summary>إزالة القالب الإلكتروني</summary><p>هذا يزيل محتوى اللعبة من المسودة؛ لن يتغير المنشور حتى إعادة النشر.</p><button type="button" onClick={async () => { if (await ask('إزالة قالب اللعبة من المسودة؟', 'إزالة القالب')) field('game', null); }}>إزالة القالب والإبقاء على الرابط</button></details></> : <button type="button" onClick={() => field('game', emptyGame())}>إنشاء لعبة إلكترونية</button>)}
-      <MediaEditor teacherLibrary={!!config.teacherLibrary} category={form.payload.category} value={form.payload.media || []} onChange={items => field('media', items)} workspaceId={form.workspace_id} module={form.module} onBusy={setUploadBusy} />
+      {form.module === 'game' && (form.payload.game ? <><GameBuilder value={form.payload.game} onChange={value => field('game', value)} title={form.title} workspaceId={form.workspace_id} bankAllowed={me.is_admin || workspace.modules.includes('quiz')} /><details><summary>إزالة القالب الإلكتروني</summary><p>هذا يزيل محتوى اللعبة من المسودة؛ لن يتغير المنشور حتى إعادة النشر.</p><button type="button" onClick={async () => { if (await ask('إزالة قالب اللعبة من المسودة؟', 'إزالة القالب')) field('game', null); }}>إزالة القالب</button></details></> : <button type="button" onClick={() => field('game', emptyGame())}>إنشاء لعبة إلكترونية</button>)}
+      {!paper && (config.teacherLibrary || ['film','parent_video','story_video','activity','class_activity','game','parent_games','t_slides','plan','initiatives'].includes(form.module)) &&
+        <details className="wm-upload" open={['film','parent_video','t_slides'].includes(form.module)||undefined}>
+          <summary>{['film','parent_video'].includes(form.module)?'إضافة فيديو':form.module==='t_slides'?'رفع العرض التقديمي':form.module==='story_video'?'إضافة صورة أو فيديو للقصة':config.teacherLibrary||form.module==='plan'?'إضافة ملف للمعلّم':['game','parent_games'].includes(form.module)?'رفع لعبة HTML':'إضافة محتوى بصري أو تفاعلي'}</summary>
+        <MediaEditor teacherLibrary={!!config.teacherLibrary} category={form.payload.category} value={form.payload.media || []} onChange={items => field('media', items)} workspaceId={form.workspace_id} module={form.module} onBusy={setUploadBusy} /></details>}
       <div className="cms-actions"><button className="cms-primary" disabled={busy || uploadBusy || form.status === 'archived'}>{busy ? 'جاري الحفظ…' : 'حفظ المسودة'}</button>{id && <><button type="button" disabled={busy || uploadBusy || dirty || form.status === 'archived'} onClick={() => transition('review')}>إرسال للمراجعة</button>{canPublish && <><button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('published')}>نشر على المنصة</button><button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('archived')}>أرشفة وسحب من المنصة</button></>}{form.status === 'archived' && <button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('draft')}>استعادة كمسودة</button>}</>}</div>
       <p className="cms-muted">{dirty ? 'لديك تغييرات غير محفوظة. احفظي قبل مغادرة الصفحة.' : 'أي تعديل على مادة منشورة يبقى مسودة؛ النسخة المنشورة لا تتغير حتى تعيدي نشرها أو تسحبيها بالأرشفة.'}</p>
     </form>
   </>;
-}
-function ExtraFields({paper,children}) {
-  return paper ? <details className="wm-extra"><summary>الوصف والمرفقات وأهداف التعلّم</summary>{children}</details> : <>{children}</>;
 }

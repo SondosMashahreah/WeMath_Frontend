@@ -56,7 +56,7 @@ function Preview({room,lesson,item}) {
   const {data,error,retry}=usePlatformData(open?'/api/studio/classes/'+room+'/preview?'+query:null,true);
   return <div>
     <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'إغلاق المعاينة':'معاينة تجربة الطالب'}</button>
-    {open&&(data?<PublishedItem item={data} media={['film','story_video'].includes(item.activity)}/>:error?<p role="alert">{error.message}<button onClick={retry}>إعادة المحاولة</button></p>:<p>تحميل المعاينة…</p>)}
+    {open&&(data?<PublishedItem worksheet={item.activity==='worksheet'} item={data} media={['film','story_video'].includes(item.activity)}/>:error?<p role="alert">{error.message}<button onClick={retry}>إعادة المحاولة</button></p>:<p>تحميل المعاينة…</p>)}
   </div>;
 }
 

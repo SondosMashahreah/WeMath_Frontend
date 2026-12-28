@@ -34,7 +34,7 @@ function applyKey(questions, text){
   return result;
 }
 
-export default function WordImport({workspaceId,module,remaining,sources=[],onImport}) {
+export default function WordImport({workspaceId,module,worksheet,sources=[],onImport}) {
   const dialog=useRef(null);
   const [key,setKey]=useState('');
   const [file,setFile]=useState(null),[result,setResult]=useState(null);
@@ -74,12 +74,12 @@ export default function WordImport({workspaceId,module,remaining,sources=[],onIm
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }
   return <>
-    <button type="button" disabled={!remaining} onClick={()=>{setResult(null);setError('');setFile(null);dialog.current.showModal();}}><FiFileText/> استيراد من Word</button>
+    <button type="button" onClick={()=>{setResult(null);setError('');setFile(null);dialog.current.showModal();}}><FiFileText/> استيراد من Word</button>
     {sources.map((id,i)=><button type="button" key={id} onClick={()=>download(id).catch(e=>notify(e.message,'error'))}>تنزيل الأصل {i+1}</button>)}
     <dialog ref={dialog} dir="rtl" className="wm-word" aria-label="استيراد أسئلة Word" onCancel={e=>{if(busy)e.preventDefault();}}>
       <header><strong>استيراد أسئلة من Word</strong><button type="button" disabled={busy} onClick={()=>dialog.current.close()}>إغلاق</button></header>
       <div className="wm-word-scroll">
-        <p>اختاري ملف DOCX بنص قابل للتحديد وأسئلة مرقّمة. راجعي الفروع والصور والعلامات قبل الإضافة.</p>
+        <p>اختاري ملف DOCX بنص قابل للتحديد وأسئلة مرقّمة. راجعي الفروع والصور قبل الإضافة.</p>
         <label className="wm-word-file">{file?'تغيير الملف · '+file.name:'اختيار ملف Word · حتى ١٠ ميغابايت'}
           <input type="file" accept=".docx" aria-label="ملف Word" disabled={busy} onChange={e=>read(e.target)}/>
         </label>
@@ -97,15 +97,14 @@ export default function WordImport({workspaceId,module,remaining,sources=[],onIm
           {result.questions.map((q,i)=><section key={i}>
             {q.section && q.section!==result.questions[i-1]?.section&&<h4>{q.section}</h4>}
             <label className="cms-inline-check"><input type="checkbox" disabled={busy} checked={selected[i]} onChange={()=>{setSelected(selected.map((v,j)=>i===j?!v:v));setKey('');}}/>البند {i+1}</label>
-            <QuestionPreview question={q} answers={false}/>
+            <QuestionPreview worksheet={worksheet} question={q} answers={false}/>
           </section>)}
         </>}
       </div>
       {error&&<Feedback message={error} clear={setError} tone="error"/>}
       {busy&&<p role="status">جارٍ معالجة الملف…</p>}
-      {result&&<footer><strong>{chosen.length} بندًا · {chosen.reduce((n,q)=>n+q.points,0)} علامة</strong>
-        {chosen.length>remaining&&<span>المتاح {remaining} فقط، قلّلي التحديد</span>}
-        <button type="button" className="cms-primary" disabled={busy||!chosen.length||chosen.length>remaining} onClick={confirm}>إضافة المحدّد للورقة</button>
+      {result&&<footer><strong>{chosen.length} بندًا {!worksheet&&<> · {chosen.reduce((n,q)=>n+q.points,0)} علامة</>}</strong>
+        <button type="button" className="cms-primary" disabled={busy||!chosen.length} onClick={confirm}>إضافة المحدّد للورقة</button>
       </footer>}
     </dialog>
   </>;

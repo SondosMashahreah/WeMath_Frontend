@@ -1,0 +1,7 @@
+.question-drop{display:grid;gap:10px;min-width:0;grid-column:1/-1}
+.question-drop input[hidden]{display:none}
+.question-drop button.question-zone,.cms-root .question-drop button.question-zone{display:grid;width:100%;justify-items:center;gap:5px;padding:16px;border:1.5px dashed #7ca294;color:#174e40;background:#f6faf8;border-radius:14px;white-space:normal;cursor:pointer}
+.question-drop button.question-zone:is(:hover,[data-over=true]),.cms-root .question-drop button.question-zone:is(:hover,[data-over=true]){background:#e0f4eb;border-color:#116149}
+.question-zone img{max-width:100%;max-height:190px;object-fit:contain}
+.question-zone>*{pointer-events:none}
+.question-drop>button:last-child:not(.question-zone){justify-self:start;color:#993f2a}

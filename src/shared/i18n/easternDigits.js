@@ -27,6 +27,7 @@ function excluded(element) {
 }
 // Dialogs may be portalled outside .cms-root. Use the route as well.
 function display(value, element) {
+  if (element.closest('[data-math-digits], .wm-inline-preview .exam-formula')) return easternDigits(value);
   const admin = /(?:^|\/)admin(?:\/|$)/.test(location.pathname) || element.closest('.cms-root');
   return admin ? westernDigits(value) : easternDisplay(value);
 }

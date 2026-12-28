@@ -5,7 +5,7 @@ import { easternDigits, westernDigits } from '../../../shared/i18n/easternDigits
 
 // The same $...$ format is consumed by the bank, question preview and student player.
 const layouts = [
-  ['كسر','½',['البسط','المقام'],([a,b])=>`\\frac{${a}}{${b}}`],
+  ['كسر','١⁄٢',['البسط','المقام'],([a,b])=>`\\frac{${a}}{${b}}`],
   ['جذر','√',['تحت الجذر'],([a])=>`\\sqrt{${a}}`],
   ['أس','xⁿ',['الأساس','الأس'],([a,b])=>`{${a}}^{${b}}`],
   ['جذر نوني','ⁿ√',['رتبة الجذر','تحت الجذر'],([a,b])=>`\\sqrt[${a}]{${b}}`],
@@ -45,9 +45,20 @@ function rangeFor(text,start,end) {
   return {start,end,source:text.slice(start,end),marker:'$'};
 }
 
+// Localize the visible input without moving the caret during mid-expression edits.
+function localizeInput(event){
+  const node=event.currentTarget;
+  const text=easternDigits(westernDigits(node.value));
+  if(text===node.value)return text;
+  const {selectionStart,selectionEnd}=node;
+  node.value=text;
+  node.setSelectionRange(selectionStart,selectionEnd);
+  return text;
+}
+
 function Keyboard({range, commit, close, room}) {
   const modal=useRef(null), source=useRef(null), fields=useRef([]);
-  const [expression,setExpression]=useState(range.source);
+  const [expression,setExpression]=useState(()=>easternDigits(westernDigits(range.source)));
   const [palette,setPalette]=useState('أساسيات');
   const [draft,setDraft]=useState(null);
   const [active,setActive]=useState(0);
@@ -79,10 +90,10 @@ function Keyboard({range, commit, close, room}) {
     const value=node.value, end=node.selectionEnd;
     let start=node.selectionStart;
     if(key==='⌫' && start===end){
-      const command=value.slice(0,end).match(/(?:\\text\{[^{}]*\}|\\mathbb\{R\}|\\[a-z]+ ?|\^\{(?:2|3|\\circ)\})$/);
+      const command=westernDigits(value.slice(0,end)).match(/(?:\\text\{[^{}]*\}|\\mathbb\{R\}|\\[a-z]+ ?|\^\{(?:2|3|\\circ)\})$/);
       start=Math.max(0,end-(command?.[0].length||1));
     }
-    const token=key==='⌫'?'':symbol(key);
+    const token=key==='⌫'?'':easternDigits(symbol(key));
     const updated=value.slice(0,start)+token+value.slice(end);
     if(updated.length>2000)return;
     if(draft)changePart(active,updated);else setExpression(updated);
@@ -98,21 +109,21 @@ function Keyboard({range, commit, close, room}) {
     const cursor=combined.length-(expression.length-draft.end);
     setExpression(combined);setDraft(null);focusAt(source.current,cursor);
   }
-  return <dialog ref={modal} className="wm-keyboard" aria-label="لوحة الرياضيات" dir="rtl"
+  return <dialog data-math-digits="" ref={modal} className="wm-keyboard" aria-label="لوحة الرياضيات" dir="rtl"
     onCancel={e=>{e.preventDefault();close();}}
     onKeyDown={e=>{if(e.key==='Enter' && e.target.tagName==='INPUT'){e.preventDefault();if(complete && !error && formula)commit(formula);}}}>
     <header><strong>لوحة الرياضيات</strong><button type="button" onClick={close} aria-label="إغلاق لوحة الرياضيات">×</button></header>
     <div className="wm-formula-live" aria-live="polite">
       {formula && !error ? <MathText>{'$'+formula+'$'}</MathText> : error || 'اختاري قالبًا أو اكتبي معادلة'}
     </div>
-    <input dir="ltr" aria-label="المعادلة" placeholder="x + 2 = 5" ref={source} maxLength={2000}
-      value={expression} readOnly={!!draft} onChange={e=>setExpression(e.target.value)}/>
+    <input dir="ltr" aria-label="المعادلة" placeholder="x + ٢ = ٥" ref={source} maxLength={2000}
+      value={expression} readOnly={!!draft} onChange={e=>setExpression(localizeInput(e))}/>
     {!draft ? <div className="wm-layouts">{layouts.map(layout=>
       <button type="button" key={layout[0]} onClick={()=>startLayout(layout)}><b dir="ltr">{layout[1]}</b>{layout[0]}</button>)}</div> :
       <div className="wm-slots">
         {draft.layout[2].map((label,i)=><label key={label}>{label}
           <input ref={el=>{fields.current[i]=el;}} dir="ltr" maxLength={2000} value={parts[i]}
-            onFocus={()=>setActive(i)} onChange={e=>changePart(i,e.target.value)}/></label>)}
+            onFocus={()=>setActive(i)} onChange={e=>changePart(i,localizeInput(e))}/></label>)}
         <button type="button" disabled={!complete || !!error} onClick={append}>إكمال القالب</button>
         <button type="button" onClick={()=>setDraft(null)}>إلغاء القالب</button>
       </div>}
@@ -121,7 +132,7 @@ function Keyboard({range, commit, close, room}) {
       <button type="button" aria-label="حذف الرمز السابق" onClick={()=>insert('⌫')}>⌫</button>
     </div>
     <div className="wm-math-keys" dir={palette==='عربي'?'rtl':'ltr'}>{palettes[palette].map(key=>
-      <button type="button" key={key} onMouseDown={e=>e.preventDefault()} onClick={()=>insert(key)}>{easternDigits(key)}</button>)}</div>
+      <button type="button" key={key} onMouseDown={e=>e.preventDefault()} onClick={()=>insert(key)}>{key==='²'||key==='³'?<span dir="ltr">x<sup>{key==='²'?'٢':'٣'}</sup></span>:easternDigits(key)}</button>)}</div>
     <footer><button type="button" className="cms-primary" disabled={!complete || !formula || !!error} onClick={()=>commit(formula)}>إدراج المعادلة</button>
       <button type="button" onClick={()=>{setExpression('');setDraft(null);}}>مسح</button></footer>
   </dialog>;

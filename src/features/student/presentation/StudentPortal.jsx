@@ -14,7 +14,7 @@ import RouteFeedback from "../../../shared/presentation/RouteFeedback.jsx";
 export default function StudentPortal({ curriculum, profile, onHome, onLogout, readOnlyChildId, basePath = "/student", accountOpen = false }) {
   const { state, view, select, activity, valid } = useStudentJourney(curriculum, profile.grade, profile.track, basePath);
   const { go, close, location } = usePageNavigation();
-  const { notice, save: saveActivity, dismiss, saving } = useStudentProgress(valid ? state.lesson : null, activity, Boolean(readOnlyChildId));
+  const { notice, save: saveActivity, dismiss } = useStudentProgress(valid ? state.lesson : null, activity, Boolean(readOnlyChildId));
   const heading = useRef(null), scroll = useRef(null);
   const back = useCallback(() => {
     const pathname = location.pathname.replace(/\/+$/, "");
@@ -91,7 +91,7 @@ function pick(id) {
   if (!valid) return <RouteFeedback back={basePath} message="هذا الدرس أو النشاط لا يتبع المنهاج المتاح لهذا الحساب." />;
   if (state.lesson && activity && !readOnlyChildId && !accountOpen) return <>
     <LessonDesk key={state.lesson} state={state} activity={activity} profile={profile} title={view.title}
-      onVideoPlay={saveActivity} onComplete={()=>saveActivity('completed')} saving={saving}/>
+      onVideoPlay={saveActivity}/>
     {notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}
   </>;
   if (activity) return <><LessonResourceDialog key={`${state.lesson}-${activity}`} lessonId={state.lesson} activity={activity} title={view.title} readOnlyChildId={readOnlyChildId} activities={view.items.filter(item => item.id.startsWith("@"))} onSelectActivity={pick} onVideoPlay={() => saveActivity(activity)} onClose={() => close(studentPath(state, basePath))} />{notice && <HexDialog title={notice.title} onClose={dismiss}><p role="status">{notice.text}</p><button className="student-primary-button" onClick={dismiss}>متابعة</button></HexDialog>}</>;

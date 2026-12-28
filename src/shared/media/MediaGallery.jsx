@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import {useCheckpointState} from '../activity/checkpoint.js';
 import { API_BASE_URL } from '../api/client.js';
 import './media.css';
 import HtmlPlayer from './HtmlPlayer.jsx';
 export default function MediaGallery({ story, items = [], VideoComponent = 'video' }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useCheckpointState('story.page',0);
   if (story && items.length > 1 && items.every(item => item.kind === 'image')) {
     const index = Math.min(page, items.length - 1);
     const item = items[index];

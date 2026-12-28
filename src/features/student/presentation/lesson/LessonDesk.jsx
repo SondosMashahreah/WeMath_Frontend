@@ -63,7 +63,7 @@ function Stats({data,error,reload}) {
 }
 
 
-function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
+function Desk({lesson,state,activity,onVideoPlay}) {
   const navigate=useNavigate(), location=useLocation(), panel=useRef(null);
   const dashboard=useRemote('/api/learning/activities/dashboard');
   const [lastStats,setLastStats]=useState(null);
@@ -80,7 +80,6 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
   const selected=options.find(e=>e.activity===active && e.key===preferred);
   const next=options.find(e=>!e.done && e!==selected) || entries.find(e=>!e.done && e!==selected);
   const data=dashboard.data || lastStats;
-  const finished=data?.units.find(u=>u.id===state.unit)?.items.find(i=>i.id===state.lesson)?.status==='completed';
   const receipt=useCallback(row=>{
     const {activity,resource_key,status,updated_at,percent}=row;
     setRows(old=>[{activity,resource_key,status,updated_at,percent},...old.filter(r=>
@@ -147,12 +146,6 @@ function Desk({lesson,state,activity,onVideoPlay,onComplete,saving}) {
             <Link to={studentPath(state)}>العودة إلى موارد الدرس</Link>
           </div>}
       </section>
-      <footer className="ld-foot">
-        <Link to={studentPath(state)}>موارد الدرس</Link>
-        <Link to={studentPath({...state,lesson:null})}>دروس الوحدة</Link>
-        {finished ? <strong>أنهيت الدرس ✓</strong> :
-          <button disabled={saving} onClick={async()=>{if(await onComplete())refresh();}}>أنهيت الدرس ✓</button>}
-      </footer>
     </div>
   </div>;
 }

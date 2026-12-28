@@ -1,4 +1,4 @@
-import {API_BASE_URL} from '../../../shared/api/client.js';
+import MediaGallery from '../../../shared/media/MediaGallery.jsx';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, hiveItem } from '../domain/navigation.js';
 import { contentPath } from '../../../shared/routing/paths.js';
@@ -33,8 +33,7 @@ function CompetitionGuide({items,back,title}){
     <header><h1>أدلة {title}</h1></header>
     {items.map(row=><header key={row.id}>
       <h2>{row.title}</h2><p>{row.body}</p>
-      <nav>{row.media.map((m,i)=><a key={m.asset_id} target="_blank" rel="noopener noreferrer"
-        href={API_BASE_URL+'/api/media/'+encodeURIComponent(m.asset_id)}>{m.caption||'الدليل '+(i+1)} · PDF ↗</a>)}</nav>
+      <MediaGallery items={row.media}/>
     </header>)}
   </main>;
 }

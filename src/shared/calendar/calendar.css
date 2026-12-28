@@ -69,3 +69,11 @@
 .wm-event-filters .wm-status-filter{flex:1 1 180px;min-width:0;margin:0}
 .wm-event-filters .wm-calendar-search label{min-width:0}
 .wm-workshops .wm-calendar-tabs{flex-wrap:wrap}
+
+.wm-file-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.wm-file-grid>div,.wm-event-files {padding:18px;background:#fffcf6;border:1px solid #dfcebb;border-radius:16px;color:#214b3e;min-width:0}
+.wm-file-grid h3,.wm-event-files h2 {margin:0 0 12px;font-size:1.15rem}
+.wm-event-files {margin-bottom:18px;border-inline-start:4px solid #f58a3d}
+.wm-event-files details,.wm-file-grid details {margin-top:12px;overflow-wrap:anywhere}
+.wm-event-files summary,.wm-file-grid summary {cursor:pointer;font-weight:700}
+.wm-event-files p {white-space:pre-wrap}

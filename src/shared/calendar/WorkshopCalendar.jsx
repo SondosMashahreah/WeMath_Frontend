@@ -3,7 +3,29 @@ import { useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
 import { cmsRequest } from '../../features/admin/api.js';
 import { calendarFilters, dateLabel as formatDate, MIN_MONTH, MAX_MONTH, monthDays, shiftMonth, todayInJerusalem } from './dates.js';
+import {useRemote} from '../api/useRemote.js';
+import MediaGallery from '../media/MediaGallery.jsx';
 import './calendar.css';
+
+function EventFiles({section,category,competitionKey,mode}){
+  const query=new URLSearchParams({section,category,competition_key:competitionKey||''});
+  const {data,error,reload}=useRemote('/api/platform/event-files?'+query);
+  if(error)return <button onClick={reload}>إعادة تحميل المرفقات</button>;
+  const groups=mode==='past'?{archive:'ملفات الأرشيف'}:{calendar:'ملفات التقويم'};
+  if(section==='workshops')groups.guide='الأدلة';
+  return Object.entries(groups).map(([key,name])=>{
+    const rows=data?.items?.filter(r=>r.collection===key);
+    if(!rows?.length)return null;
+    return <section key={key} className="wm-event-files">
+      <h2>{name}</h2>
+      {rows.map(row=><details key={row.id}>
+        <summary>{row.title}</summary>
+        {row.body&&<p>{row.body}</p>}
+        <MediaGallery items={row.media}/>
+      </details>)}
+    </section>
+  });
+}
 const modes = { upcoming: 'المواعيد القادمة', past: 'الأرشيف', month: 'التقويم الشهري', undated: 'دون موعد' };
 const statuses = { draft: 'مسودة', review: 'قيد المراجعة', published: 'منشورة', archived: 'مسحوبة من النشر' };
 export default function WorkshopCalendar({ category, title, section='workshops', competitionKey, workspaceId, onOpen, onCreate }) {
@@ -42,6 +64,7 @@ export default function WorkshopCalendar({ category, title, section='workshops',
     next?.focus();
   }
   return <section className="wm-workshops" dir="rtl" aria-label={`تقويم ${title}`}>
+    {!admin&&<EventFiles {...{section,category,competitionKey,mode}}/>}
     <header className="wm-calendar-heading"><div><span className="wm-eyebrow">WE MATH / {admin?'إدارة الفعاليات':'مساحة التعلّم'}</span><h1>{title}</h1><p>اختر يومًا لعرض فعالياته أو تصفّح الأرشيف.</p></div>{onCreate && <button type="button" className="wm-primary" onClick={() => onCreate(day || (month===today.slice(0,7)?today:`${month}-01`))}>＋ إضافة فعالية</button>}</header>
     <div className="wm-event-filters"><form className="wm-calendar-search" key={q} onSubmit={event => { event.preventDefault(); update({ q: new FormData(event.currentTarget).get('search').trim(), page: 1 }); }}><label>ابحث عن فعالية<input name="search" defaultValue={q} maxLength={100} placeholder="عنوان الفعالية…" /></label><button>بحث</button>{q && <button type="button" onClick={() => update({ q: '', page: 1 })}>مسح</button>}</form>
     {admin && <label className="wm-status-filter">حالة المحتوى<select value={status} onChange={e => update({ status: e.target.value, page: 1 })}><option value="">كل الحالات النشطة</option>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}

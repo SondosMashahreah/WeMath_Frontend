@@ -15,13 +15,14 @@ const local={
 
 function InitiativeList({query,open}){
   const [params,setParams]=useSearchParams();
-  const offset=Math.max(0,Number(params.get('offset'))||0);
+  const pageKey=query.collection?query.collection+'_offset':'offset';
+  const offset=Math.max(0,Number(params.get(pageKey))||0);
   const {data,error}=useCmsData('/api/cms/content?'+new URLSearchParams({...query,offset}));
-  const page=n=>{const next=new URLSearchParams(params);next.set('offset',n);setParams(next)};
+  const page=n=>{const next=new URLSearchParams(params);next.set(pageKey,n);setParams(next)};
   if(error)return <p role="alert">{error.message||String(error)}</p>;
   if(!data)return <p role="status">جارٍ تحميل المنشورات…</p>;
   return <>
-    {data.items.length===0&&<p>لا توجد منشورات في هذه الصفحة بعد.</p>}
+    {data.items.length===0&&<p>{query.collection?'لا توجد ملفات بعد.':'لا توجد منشورات في هذه الصفحة بعد.'}</p>}
     {data.items.map(row=><article className="cms-panel cms-row" key={row.id}>
       <strong>{row.title}</strong><span>{STATUS[row.status]}</span>
       <button onClick={()=>open(row)}>فتح وتعديل</button>
@@ -90,20 +91,29 @@ export default function SectionManager({me,section}){
     {(!category||scoped&&!key)?<div className="wm-areas">
       {Object.entries(scoped?local:categories).map(([id,label])=>
         <Link key={id} to={url(scoped?{category,competition_key:id}:{category:id})}>
-          <h2>{label}</h2><span>{section==='initiatives'?'المنشورات وإضافة محتوى':!scoped&&section==='competitions'&&id==='scientific'?'اختيار المسابقة':'التقويم والأرشيف'} ←</span>
+          <h2>{label}</h2><span>{section==='initiatives'?'المنشورات وإضافة محتوى':!scoped&&section==='competitions'&&id==='scientific'?'اختيار المسابقة':'التقويم والأرشيف والأدلة'} ←</span>
         </Link>)}
     </div>:section==='initiatives'?<section className="cms-panel">
       <div className="cms-heading"><h2>المنشورات</h2><button className="cms-primary" onClick={()=>create()}>+ إضافة منشور</button></div>
       <InitiativeList query={{module:section,category,workspace_id:board.id}} open={open}/>
     </section>:<section className="cms-panel">
-      {section==='competitions'&&me.is_admin&&<details className="wm-external-dates">
-        <summary>أدلة المسابقة</summary>
-        <p>تظهر خلية الأدلة للزوّار عند نشر أول دليل في هذا القسم.</p>
-        <button className="cms-primary" onClick={()=>navigate('/admin/content/new?'+new URLSearchParams({
-          workspace:boards.find(w=>w.team_type==='admin')?.id||board.id,module:'competition_guide',category,competition_key:key
-        }),{state:{back:base+'?'+params}})}>+ إضافة دليل PDF</button>
-        <InitiativeList query={{module:'competition_guide',category,competition_key:key}} open={open}/>
-      </details>}
+      {me.is_admin&&<section aria-label="إدارة الملفات">
+        <h2>ملفات {title}</h2>
+        <div className="wm-file-grid">
+          {Object.entries({calendar:'التقويم',archive:'الأرشيف',guide:'الأدلة'}).map(([collection,name])=>{
+            const module=section==='competitions'?'competition_guide':'workshop_guide';
+            const query={module,category,competition_key:key,collection};
+            return <div key={collection}>
+              <h3>{name}</h3>
+              <button className="cms-primary" onClick={()=>navigate('/admin/content/new?'+new URLSearchParams({
+                ...query,workspace:boards.find(w=>w.team_type==='admin')?.id||board.id
+              }),{state:{back:base+'?'+params}})}>{collection==='guide'?'+ إضافة دليل':'+ إرفاق ملف في '+name}</button>
+              <details><summary>إدارة الملفات</summary><InitiativeList query={query} open={open}/></details>
+            </div>
+          })}
+        </div>
+        <p>تظهر الملفات بعد النشر. يمكنك رفع مستندات وصور دون إضافة موعد.</p>
+      </section>}
       {me.is_admin&&<ExistingEvents key={category+key} section={section} category={category} competitionKey={key} board={board} open={open}/>}
       <WorkshopCalendar section={section} competitionKey={key} category={category} title={title}
         workspaceId={board.id} onOpen={open} onCreate={create}/>

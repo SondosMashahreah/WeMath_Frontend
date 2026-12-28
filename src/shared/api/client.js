@@ -9,11 +9,11 @@ export function setToken(token) {
   memoryToken = token;
   try { if (token) globalThis.sessionStorage?.setItem(SESSION_KEY, token); else globalThis.sessionStorage?.removeItem(SESSION_KEY); } catch { /* In-memory session still works when storage is blocked. */ }
 }
-export async function apiRequest(path, { method = "GET", body, signal, token = getToken(), auth = true } = {}) {
+export async function apiRequest(path, { method = "GET", body, signal, keepalive = false, token = getToken(), auth = true } = {}) {
   let response;
   const started = globalThis.performance?.now?.() ?? Date.now();
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, { method, signal,
+    response = await fetch(`${API_BASE_URL}${path}`, { method, signal, keepalive,
       headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(auth && token ? { Authorization: `Bearer ${token}` } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });

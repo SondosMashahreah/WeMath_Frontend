@@ -26,7 +26,7 @@ function Materials({ me }) {
   const selected = boards.find(w => String(w.id) === workspace) || (!workspace && boards.length===1 ? boards[0] : null);
   const main = boards.find(w => w.team_type === 'admin');
   const allowedModules = (area==='teachers'?me.team_modules.teachers:Object.keys(me.modules)).filter(key =>
-    key!=='competition_guide' && matches(key) && me.modules[key] && (selected ? selected.modules.includes(key) : boards.some(w => w.modules.includes(key))));
+    !['competition_guide','workshop_guide'].includes(key) && matches(key) && me.modules[key] && (selected ? selected.modules.includes(key) : boards.some(w => w.modules.includes(key))));
   const module = allowedModules.includes(params.get('module')) ? params.get('module') : '';
   function destination(key) {
     const candidates = boards.filter(w => w.active && w.modules.includes(key));

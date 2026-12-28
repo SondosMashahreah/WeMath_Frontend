@@ -14,7 +14,7 @@ export default function MaterialFeed(){
       {error?<p role="alert">تعذّر تحميل المواد <button onClick={reload}>إعادة المحاولة</button></p>:
         !data?<p>تحميل…</p>:!data.items.length?<p>لا توجد مواد منشورة حاليًا.</p>:null}
       {data?.items.map(item=>
-        <details key={item.content_id}><summary>{item.title}</summary><p>{item.summary}</p><PublishedItem item={item}/></details>)}
+        <details key={item.content_id}><summary>{item.title}</summary><PublishedItem item={{...item,text:item.text||item.summary}}/></details>)}
       {offset>0&&<button onClick={()=>move(Math.max(0,offset-10))}>السابق</button>}
       {offset+10<data?.total&&<button onClick={()=>move(offset+10)}>التالي</button>}
     </div>

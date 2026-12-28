@@ -23,5 +23,5 @@ export default function TrackedVideo({checkpointKey, ...props}){
       record(video);
     }}
     onPause={e=>record(e.currentTarget,true)}
-    onEnded={e=>record(e.currentTarget,true)}/>;
+    onEnded={e=>{record(e.currentTarget,true);store?.write('ended.'+checkpointKey,true)}}/>;
 }

@@ -25,7 +25,6 @@ export function SideMenu({me}) {
 
 export function ContentHub(){
   return <>
-    <div className="wm-links"><Link to="/admin/coverage">خريطة اكتمال المحتوى</Link><Link to="/admin/community/home">إدارة المنصة والمجتمع ← الرئيسية والإعلانات والأخبار والوسائط والفعاليات والمزيد</Link></div>
     <div className="cms-heading"><h1>إدارة المحتوى</h1><Link to="/admin/mine">جميع المواد ←</Link></div>
     <div className="wm-areas">{Object.entries(areas).map(([id,[name,description,Icon]])=>
       <Link key={id} to={'/admin/mine?area='+id}><Icon/><h2>{name}</h2><span>{description}</span><FiArrowLeft/></Link>)}</div>
@@ -43,30 +42,81 @@ export function SectionLinks({area}) {
     </div><h1>{areas[area]?.[0] || 'جميع المواد'}</h1></>;
 }
 
+const roleColors=['#176653','#e28743','#4576ac','#98649e','#bd5266','#8a792d','#348793'];
+
+function Roles({counts,users,labels}){
+  const entries=Object.entries(counts).sort(([a],[b])=>a.localeCompare(b));
+  const sum=entries.reduce((s,[,n])=>s+n,0);
+  let offset=0;
+  return <section className="cms-panel"><h2>الحسابات حسب الدور</h2>
+    <div className="wm-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="51" fill="none" stroke="#edf1ef" strokeWidth="13"/>
+        {entries.map(([role,n],i)=>{
+          const start=offset, length=sum?100*n/sum:0;
+          offset+=length;
+          return n>0&&<circle key={role} cx="60" cy="60" r="51" pathLength="100" fill="none"
+            stroke={roleColors[i%roleColors.length]} strokeWidth="13" transform="rotate(-90 60 60)"
+            strokeDasharray={length+' '+(100-length)} strokeDashoffset={-start}/>;
+        })}
+      </svg>
+      <div><strong>{users}</strong>إجمالي الحسابات</div>
+    </div>
+    <div className="wm-key">{entries.map(([role,n],i)=>
+      <Link key={role} to={'/admin/accounts?role='+encodeURIComponent(role)}>
+        <i style={{background:roleColors[i%roleColors.length]}}/>{labels[role]||role}<b>{n}</b>
+      </Link>)}</div>
+    <small>توزيع الأدوار يشمل كل أدوار الحساب الواحد.</small>
+  </section>;
+}
+
+function Activity({data,days,setDays}){
+  const [all,setAll]=useState(false);
+  const entries=[...data.series].reverse();
+  const rows=all?entries:entries.filter(d=>d.registrations||d.actions);
+  const total=key=>entries.reduce((s,d)=>s+d[key],0);
+  return <section className="cms-panel wm-daily">
+    <div className="cms-row"><h2>نشاط المنصة</h2>
+      <select aria-label="الفترة" value={days} onChange={e=>setDays(Number(e.target.value))}>
+        <option value="7">آخر 7 أيام</option><option value="30">آخر 30 يومًا</option>
+      </select>
+    </div>
+    <div className="wm-totals">
+      <div>حسابات جديدة<b>{total('registrations')}</b></div>
+      <div>عمليات مسجّلة<b>{total('actions')}</b></div>
+    </div>
+    <label><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> عرض الأيام بدون نشاط</label>
+    <div className="wm-days">
+      <table aria-label="النشاط اليومي من الأحدث إلى الأقدم">
+        <thead><tr><th>التاريخ</th><th>حسابات جديدة</th><th>عمليات مسجّلة</th></tr></thead>
+        <tbody>{rows.map(d=><tr key={d.day}>
+          <td><time dateTime={d.day} dir="ltr">{d.day.split('-').reverse().join('/')}</time></td>
+          <td>{d.registrations}</td><td>{d.actions}</td>
+        </tr>)}</tbody>
+      </table>
+      {!rows.length&&<p>لا يوجد نشاط خلال الفترة المحددة.</p>}
+    </div>
+    <p>شارك {data.learners} من الطلاب في الأنشطة خلال الفترة، وأكمل الطلاب {data.completed} محاولة.</p>
+  </section>;
+}
+
 export function Overview(){
   const [days,setDays]=useState(30);
   const {data,error}=useCmsData('/api/cms/overview?days='+days);
-  const [metric,setMetric]=useState('registrations');
   if (!data && error) return <><Feedback message={error}/><p>تعذّر عرض المؤشرات.</p></>;
   if (!data) return <p role="status">جاري تحميل المؤشرات…</p>;
-  const total=data.series.reduce((n,d)=>n+d[metric],0),max=Math.max(1,...data.series.map(d=>d[metric]));
   const stats=[['الحسابات',data.users,FiUsers,data.enabled+' حساب مفعّل','/admin/accounts'],
     ['طلاب مرتبطون بالأهل',data.links,FiHeart,'إدارة الروابط','/admin/accounts?role=student'],
     ['مواد بانتظار المراجعة',data.content.review||0,FiClipboard,'فتح قائمة المراجعة','/admin/mine?status=review'],
     ['مواد منشورة',data.content.published||0,FiCheckCircle,(data.content.draft||0)+' مسودة','/admin/mine?status=published']];
   const roles={student:'الطلاب',parent:'الأهل',teacher:'المعلّمون',content_editor:'فريق الإدخال',admin:'الإدارة',supervisor:'المشرفون'};
   return <>
-    <div className="cms-heading"><div><span className="cms-eyebrow">إدارة المنصة</span><h1>نظرة عامة</h1></div><Link className="wm-go" to="/admin/manage">إدارة المحتوى ←</Link></div>
+    <div className="cms-heading"><div><span className="cms-eyebrow">إدارة المنصة</span><h1>نظرة عامة</h1></div></div>
     <div className="wm-stats">{stats.map(([label,count,Icon,info,url])=><Link key={label} to={url}><Icon/>{label}<strong>{count}</strong><small>{info}</small></Link>)}</div>
-    <div className="wm-panels"><section className="cms-panel">
-      <div className="cms-row"><h2>نشاط المنصة</h2><select aria-label="الفترة" value={days} onChange={e=>setDays(+e.target.value)}>{[7,30].map(d=><option key={d} value={d}>{d===7?'آخر 7 أيام':'آخر 30 يومًا'}</option>)}</select></div>
-      <div className="wm-links">{[['registrations','حسابات جديدة'],['actions','عمليات مسجّلة']].map(([key,label])=><button key={key} aria-pressed={metric===key} onClick={()=>setMetric(key)}>{label}</button>)}<b>المجموع {total}</b></div>
-      <div className="wm-chart" dir="ltr">{data.series.map(d=><span key={d.day} tabIndex={0} aria-label={d.day+' · '+d[metric]} data-value={d.day.slice(5)+' · '+d[metric]} style={{height:100*d[metric]/max+'%'}}/>)}</div>
-      <div className="wm-axis" dir="ltr"><span>{data.series[0].day}</span><span>{data.series.at(-1).day}</span></div>
-      <p>شارك {data.learners} من الطلاب في الأنشطة خلال الفترة، وأكمل الطلاب {data.completed} محاولة.</p>
-    </section><section className="cms-panel"><h2>الحسابات حسب الدور</h2>
-      {Object.entries(data.roles).map(([r,n])=><Link className="wm-role" key={r} to={'/admin/accounts?role='+r}><span>{roles[r]||r}</span><b>{n}</b><progress value={n} max={data.users||1}/></Link>)}
-      <small>قد يظهر الحساب ضمن أكثر من دور.</small></section></div>
+    <div className="wm-panels">
+      <Activity data={data} days={days} setDays={setDays}/>
+      <Roles counts={data.roles} users={data.users} labels={roles}/>
+    </div>
     <section className="cms-panel"><h2>تخزين المرفقات</h2>
       <b dir="ltr">{(data.media_bytes/1048576).toFixed(2)} MB</b> · وجهة الملفات الجديدة {data.storage==='supabase'?'Supabase Storage':'قاعدة البيانات'}</section>
   </>;

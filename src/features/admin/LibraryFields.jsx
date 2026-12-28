@@ -1,17 +1,6 @@
 import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
 
 const levels = { year:'السنة الدراسية', book:'الفصل', unit:'الوحدة', lesson:'الدرس' };
-const hints = {
-  textbook:'أرفقي الكتاب الرسمي بصيغة PDF.',
-  past_exam:'أرفقي الامتحان ثم الحل كملف ثانٍ، أو اكتبي الحل أدناه.',
-  dictionary:'اكتبي المصطلح العربي في العنوان، والتعريف في التفاصيل.',
-  formula:'اكتبي القانون في التفاصيل وأضيفي مثالًا محلولًا.',
-  mistake:'اكتبي الخطأ الشائع في التفاصيل والتصحيح أدناه.',
-  solution:'أضيفي الحل في التفاصيل أو أرفقي ملفًا.',
-  audio:'أرفقي الشرح أو القصة بصيغة MP3. يمكنك إضافة تفريغ نصي في التفاصيل.',
-  map:'أرفقي صورة أو ملف HTML مستقلًا، أو أضيفي رابط الخريطة.',
-};
-
 export default function LibraryFields({ config, catalog, payload, change, bookLabel, busy }) {
   const { category, library: meta = {} } = payload;
   const data = meta || {};
@@ -29,7 +18,7 @@ export default function LibraryFields({ config, catalog, payload, change, bookLa
   return <fieldset disabled={busy}>
     <legend>{config.label}</legend>
     <div className="cms-grid two">
-      <label>{config.teacherLibrary ? "نطاق المادة" : "نوع المادة"}
+      <label>نطاق المادة
         <select value={category} onChange={e=>choose(e.target.value)}>
           <option value="">اختاري النوع</option>
           {Object.entries(levels).filter(([id])=>Object.values(config.scopes).includes(id)).map(([scope,label])=><optgroup key={scope} label={'على مستوى '+label}>
@@ -56,23 +45,9 @@ export default function LibraryFields({ config, catalog, payload, change, bookLa
           {unit?.lessons?.map(l=><option key={l.id} value={l.id}>{l.title}</option>)}
         </select>
       </label>}
-      {category==='solution' && <>
-        <label>رقم الصفحة<input type="number" min="1" max="9999" value={data.page ?? ''} onChange={e=>edit({page:Number(e.target.value)||null})}/></label>
-        <label>رقم السؤال والفرع<input maxLength={80} value={data.question || ''} onChange={e=>edit({question:e.target.value})}/></label>
-      </>}
-      {category==='past_exam' && <label>سنة الامتحان<input type="number" min="1900" max="2199" value={data.year ?? ''} onChange={e=>edit({year:Number(e.target.value)||null})}/></label>}
-      {category==='dictionary' && <>
-        <label>المصطلح بالإنجليزية<input dir="ltr" maxLength={180} value={data.english || ''} onChange={e=>edit({english:e.target.value})}/></label>
-        <label>الرمز الرياضي<input dir="ltr" maxLength={100} value={data.symbol || ''} onChange={e=>edit({symbol:e.target.value})}/></label>
-      </>}
     </div>
     {config.teacherLibrary && <p>متاح للمعلمين فقط بعد النشر. {level==='year' && 'اختاري كتاب أحد الفصلين لتحديد الصف والمسار.'}
       {config.label==='العروض التقديمية' && 'أرفقي ملف PPTX أو رابط العرض.'}</p>}
     {catalog.error && <Feedback message={catalog.error}/>}
-    {!config.teacherLibrary && level && <p>تظهر المادة في مكتبة {levels[level]}. {hints[category]}</p>}
-    {['formula','mistake','past_exam'].includes(category) && <label>
-      {{formula:'مثال تطبيقي',mistake:'التصحيح',past_exam:'نموذج الإجابة'}[category]}
-      <textarea rows={4} maxLength={15000} value={data.answer || ''} onChange={e=>edit({answer:e.target.value})}/>
-    </label>}
   </fieldset>;
 }

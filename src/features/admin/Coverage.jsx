@@ -13,6 +13,9 @@ const pct=(n,d)=>!d?'—':n===d?'100٪':Math.floor(n*1000/d)/10+'٪';
 const period=b=>({1:'الفصل الأول',2:'الفصل الثاني'}[b.semester]||b.period_label||'كتاب كامل');
 const bookName=b=>['الصف '+b.grade,period(b),b.classification_label,b.title].filter(Boolean).join(' · ');
 
+function owner(c){
+  return c.team ?? (c.done ? 'published' : null);
+}
 function makeRows(books,records){
   const map=new Map(records.map(c=>[keyOf(c.lesson,c.kind),c]));
   return books.flatMap(b=>b.units.flatMap(u=>u.lessons.map(l=>{
@@ -40,7 +43,7 @@ function Stats({rows,axis,teams}){
         unit:[u.id,bookName(b)+' / '+u.title],
         lesson:[l.id,bookName(b)+' / '+u.title+' / '+l.title],
         kind:[c.kind,labels[c.kind]],
-        team:[c.team,teams.find(t=>t.id===c.team)?.name||'غير مسند']
+        team:[owner(c),teams.find(t=>t.id===c.team)?.name||(c.done?'مسند دون فريق محدد':'غير مسند')]
       }[axis];
       const g=group(key,label);
       g.d++;if(c.done)g.n++;
@@ -64,7 +67,7 @@ function Cell({c,row,boards,main,selecting,checked,toggle,inspect}){
   const valid=team?.active&&team.team_type==='students'&&team.modules.includes(c.kind);
   const target=valid?team:main;
   const title=labels[c.kind]+' · '+row.l.title;
-  const name=team?team.name+(valid?'':' (راجعي الصلاحية)'):'غير مسند';
+  const name=team?'مسند · '+team.name+(valid?'':' (راجعي الصلاحية)'):c.done?'مسند':'غير مسند';
   const link='/admin/content/new?'+new URLSearchParams({module:c.kind,workspace:target.id,
     audience:'students',lesson:c.lesson});
   const mark=<span className={c.done?'cov-live':'cov-gap'}>{c.done?'✓':'+'}</span>;
@@ -102,7 +105,7 @@ function MapView({me,books,records,reload}){
   const term=grade.filter(r=>!f.term||period(r.b)===f.term);
   const cols=kinds.filter(k=>!f.kind||k===f.kind);
   const scope=term.filter(r=>(!f.unit||r.u.id===f.unit)&&r.l.title.includes((f.search||'').trim()))
-    .map(r=>({...r,scope:r.cells.filter(c=>cols.includes(c.kind)&&(!f.team||String(c.team)===f.team))}))
+    .map(r=>({...r,scope:r.cells.filter(c=>cols.includes(c.kind)&&(!f.team||String(owner(c))===f.team))}))
     .filter(r=>r.scope.length);
   const slots=scope.flatMap(r=>r.scope),complete=slots.filter(c=>c.done).length;
   const matches=c=>!f.gap||!c.done;
@@ -134,7 +137,7 @@ function MapView({me,books,records,reload}){
       {filters('term',grade.map(r=>[period(r.b),period(r.b)]))}
       {filters('unit',term.map(r=>[r.u.id,bookName(r.b)+' / '+r.u.title]))}
       {filters('kind',Object.entries(labels))}
-      {filters('team',[['null','غير مسند'],...teams.map(t=>[t.id,t.name])])}
+      {filters('team',[['null','غير مسند'],['published','مسند دون فريق محدد'],...teams.map(t=>[t.id,t.name])])}
       <label>بحث في الدروس<input type="search" value={f.search||''} onChange={e=>filter('search',e.target.value)}/></label>
     </div>
     <section className="cov-summary">
@@ -164,7 +167,7 @@ function MapView({me,books,records,reload}){
       {!allowed.length&&<Link to="/admin/workspaces">لا توجد لوحة طلاب نشطة لكل الأنواع المختارة. إدارة اللوحات</Link>}
     </fieldset>}
     {msg&&<p role="alert">{msg}</p>}
-    <p>✓ منشور · ＋ إضافة الناقص في لوحة الفريق أو في لوحتي إن لم تتوفر صلاحية الفريق. الشرطة تعني خارج التصفية.</p>
+    <p>✓ مسند ومنشور · ＋ إضافة الناقص في لوحة الفريق أو في لوحتي إن لم تتوفر صلاحية الفريق. الشرطة تعني خارج التصفية.</p>
     {detail&&<aside className="cov-tools" ref={el=>{if(el)el.scrollIntoView({block:"nearest"})}}><b>{detail.title}</b>
       {detail.c.published.map(x=><Link key={x.id} to={'/admin/content/'+x.id}>المادة #{x.id} · {boards.find(t=>t.id===x.board)?.name}</Link>)}
       {!!detail.c.games&&<Link to="/admin/teacher-games">ألعاب معلّمين ({detail.c.games})</Link>}

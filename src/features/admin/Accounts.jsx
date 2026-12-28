@@ -43,7 +43,7 @@ function AccountEditor({row,close,done,find}){
   }
   return <section className="cms-panel wm-edit">
     <div className="wm-line"><h2>{label(row)}</h2><button disabled={busy} onClick={close}>إغلاق</button></div>
-    <p>رقم الحساب {row.id} · تاريخ الإنشاء {new Date(row.created).toLocaleDateString('ar')}</p>
+    <p>رقم الحساب {row.id} · تاريخ الإنشاء {new Date(row.created).toLocaleDateString('ar-MA-u-nu-latn')}</p>
     {row.roles.some(r=>['admin','supervisor'].includes(r))?<p>حساب إدارة محمي</p>:<form onSubmit={submit} className="cms-editor">
       <label>الاسم الكامل<input name="name" required minLength={2} maxLength={150} defaultValue={row.name}/></label>
       <label>البريد الإلكتروني<input dir="ltr" name="email" type="email" maxLength={255} defaultValue={row.email||''}/></label>

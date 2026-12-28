@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiBookOpen, FiX, FiArrowRight } from 'react-icons/fi';
-import { apiRequest, getToken, safeExternalUrl } from '../../../shared/api/client.js';
+import { apiRequest, safeExternalUrl } from '../../../shared/api/client.js';
 import PrivateMedia from '../../../shared/media/PrivateMedia.jsx';
-import './library.css';
+import '../../student/presentation/library.css';
 
 const scopeNames = { year:'السنة الدراسية', lesson:'الدرس', unit:'الوحدة', book:'الفصل' };
 const number = n => Number(n).toLocaleString('ar-EG',{useGrouping:false});
@@ -30,13 +30,13 @@ function Resource({item,endpoint,token}) {
       <p dir="auto">{item.meta.answer}</p></details>}
   </article>;
 }
-function LibraryDialog({state,close,teacher,token}) {
+function LibraryDialog({state,close,token}) {
   const dialog=useRef(null), content=useRef(null), back=useRef(null), last=useRef(null);
   const [items,setItems]=useState(null), [error,setError]=useState(''), [retry,reload]=useState(0);
   const [query,search]=useState(''), [type,filter]=useState(''), [active,select]=useState(null);
   const {semester,unit,lesson}=state;
-  const endpoint=teacher?'/api/platform/teachers/materials':'/api/learning/library';
-  const title=teacher?'محتوى المعلم':'مكتبة الطالب';
+  const endpoint='/api/platform/teachers/materials';
+  const title='محتوى المعلم';
   useEffect(()=>{
     const el=dialog.current;
     el.showModal();
@@ -70,7 +70,7 @@ function LibraryDialog({state,close,teacher,token}) {
           !items ? <p role="status">جارٍ تحميل المكتبة…</p> :
           !items.length ? <p role="status">لم تُنشر مواد إضافية هنا بعد.</p> : <>
           <div className="wl-search">
-            <input type="search" aria-label="البحث في المكتبة" placeholder={teacher?'ابحث في عناوين المواد ومحتواها':'ابحث عن موضوع، مصطلح أو رقم صفحة'} value={query} onChange={e=>search(e.target.value)}/>
+            <input type="search" aria-label="البحث في المكتبة" placeholder={'ابحث في عناوين المواد ومحتواها'} value={query} onChange={e=>search(e.target.value)}/>
             <select aria-label="نوع المادة" value={type} onChange={e=>filter(e.target.value)}>
               <option value="">كل الأنواع</option>
               {[...new Map(items.map(item=>[item.category,item.label]))].map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -92,13 +92,13 @@ function LibraryDialog({state,close,teacher,token}) {
     </div>
   </dialog>, document.body);
 }
-export default function CurriculumLibrary({state,inline=false,teacher=false,token=getToken()}) {
+export default function CurriculumLibrary({state,inline=false,token}) {
   const [open,setOpen]=useState(false);
   if(!state?.semester)return null;
   return <>
     <button type="button" aria-haspopup="dialog" className={'wl-open '+(inline?'wl-inline':'wl-hive')} onClick={()=>setOpen(true)}>
-      <FiBookOpen/> {teacher?'محتوى المعلم':'مكتبة '+(state.lesson?'الدرس':state.unit?'الوحدة':'الفصل')}
+      <FiBookOpen/> محتوى المعلم
     </button>
-    {open && <LibraryDialog teacher={teacher} token={token} key={[state.semester,state.unit,state.lesson].join('/')} state={state} close={()=>setOpen(false)}/>}
+    {open && <LibraryDialog token={token} key={[state.semester,state.unit,state.lesson].join('/')} state={state} close={()=>setOpen(false)}/>}
   </>;
 }

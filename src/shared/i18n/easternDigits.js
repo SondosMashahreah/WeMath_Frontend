@@ -25,17 +25,24 @@ const ATTRIBUTES = ['aria-label', 'aria-description', 'title', 'placeholder', 'a
 function excluded(element) {
   return !element || Boolean(element.closest(EXCLUDE));
 }
+// Dialogs may be portalled outside .cms-root. Use the route as well.
+function display(value, element) {
+  const admin = /(?:^|\/)admin(?:\/|$)/.test(location.pathname) || element.closest('.cms-root');
+  return admin ? westernDigits(value) : easternDisplay(value);
+}
 function convertText(node) {
-  if (!node.nodeValue || !/[0-9]/.test(node.nodeValue)) return;
+  if (!node.nodeValue || !/[0-9٠-٩۰-۹]/.test(node.nodeValue)) return;
   if (excluded(node.parentElement)) return;
-  const converted = easternDisplay(node.nodeValue);
+  const converted = display(node.nodeValue, node.parentElement);
   if (converted !== node.nodeValue) node.nodeValue = converted;
 }
 function convertAttributes(element) {
   if (excluded(element)) return;
   for (const attr of ATTRIBUTES) {
     const value = element.getAttribute(attr);
-    if (value && /[0-9]/.test(value)) element.setAttribute(attr, easternDisplay(value));
+    if (!value || !/[0-9٠-٩۰-۹]/.test(value)) continue;
+    const formatted = display(value, element);
+    if (formatted !== value) element.setAttribute(attr, formatted);
   }
 }
 function convertTree(root) {

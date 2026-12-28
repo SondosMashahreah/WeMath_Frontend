@@ -17,9 +17,9 @@
 .cov progress{width:100%;height:10px;accent-color:#21725e}
 .cov :is(aside,fieldset){border:1px solid #e9ceb4;padding:14px;background:#fff6eb;border-radius:12px}
 .cov .cov-table{overflow:auto;max-height:68vh;border:1px solid #dce4df;border-radius:16px;background:white}
-.cov .cov-table table{border-spacing:0;border-collapse:separate;width:100%;min-width:640px;table-layout:auto}
-.cov .cov-table :is(th,td){padding:12px 7px;text-align:center;vertical-align:middle;border-bottom:1px solid #e2e9e5;min-width:82px;max-width:155px;overflow-wrap:anywhere}
-.cov .cov-table th:first-child{position:sticky;right:0;min-width:180px;max-width:255px;text-align:right;background:white;padding-right:15px;z-index:1}
+.cov .cov-table table{border-spacing:0;border-collapse:separate;width:100%;min-width:720px;table-layout:fixed}
+.cov .cov-table :is(th,td){padding:12px 7px;text-align:center;vertical-align:middle;border-bottom:1px solid #e2e9e5;min-width:82px;white-space:normal;overflow-wrap:anywhere}
+.cov .cov-table th:first-child{position:sticky;right:0;width:30%;overflow-wrap:anywhere;white-space:normal;text-align:right;background:white;padding-right:15px;z-index:1}
 .cov .cov-table thead th,.cov .cov-table thead th:first-child{position:sticky;top:0;background:#eef4ef;z-index:2}
 .cov .cov-table thead th:first-child{z-index:3}
 .cov .cov-table tr:hover td{background:#f8fbf9}
@@ -29,4 +29,4 @@
 .cov .cov-table :is(.cov-live,.cov-gap){display:inline-grid;place-items:center;border-radius:50%;width:34px;height:34px;color:white;background:#167656;font:bold 20px Arial}
 .cov .cov-table .cov-gap{background:#bf3e39}
 .cov .cov-table :is(button,a):hover span{box-shadow:0 0 0 4px #e4eae6}
-@media(max-width:600px){.cov .cov-table th:first-child{min-width:115px;max-width:125px;font-size:14px}.cov .cov-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cov .cov-table th:first-child{width:155px;font-size:14px}.cov .cov-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}

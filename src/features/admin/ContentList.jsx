@@ -1,6 +1,6 @@
 import { Feedback, ask } from '../../shared/feedback/ActionDialog.jsx';
 import { SectionLinks } from './Dashboard.jsx';
-const symbols = {student_library:'▥',parent_guide:'▤',parent_quiz:'✓',assistant:'✦',quiz:'▤', plan:'▣',class_activity:'✎',worksheet:'▧', film:'▷', activity:'✧', game:'◇', story_video:'▻', workshops:'◷', competitions:'♜', initiatives:'✦'};
+const symbols = {parent_guide:'▤',parent_quiz:'✓',assistant:'✦',quiz:'▤', plan:'▣',class_activity:'✎',worksheet:'▧', film:'▷', activity:'✧', game:'◇', story_video:'▻', workshops:'◷', competitions:'♜', initiatives:'✦'};
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { cmsRequest, download } from './api.js';

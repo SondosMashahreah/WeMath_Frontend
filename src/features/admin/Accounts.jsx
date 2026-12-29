@@ -1,3 +1,4 @@
+import IssueRecovery from './IssueRecovery.jsx';
 import { Feedback, ask } from '../../shared/feedback/ActionDialog.jsx';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -49,6 +50,8 @@ function AccountEditor({row,close,done,find}){
       <label>البريد الإلكتروني<input dir="ltr" name="email" type="email" maxLength={255} defaultValue={row.email||''}/></label>
       <label className="cms-inline-check"><input type="checkbox" name="active" defaultChecked={row.active}/> حساب مفعّل</label>
       <button className="cms-primary" disabled={busy}>حفظ بيانات الحساب</button></form>}
+    {row.active && row.roles.length > 0 && row.roles.every(role => ['student','teacher','parent'].includes(role)) &&
+      <IssueRecovery key={row.id+':'+row.version} row={row}/>}
     {failure&&<Feedback message={failure} clear={setFailure} tone="error"/>}
     {row.roles.includes('parent')&&<><h3>الأبناء المرتبطون</h3>{row.family.filter(l=>l.relation==='child').map(c=><button key={c.id} onClick={()=>find(c.username)}>{label(c)} ←</button>)}</>}
     {error&&<Feedback message={error}/>}

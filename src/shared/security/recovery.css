@@ -1,0 +1,7 @@
+.wm-recovery { margin-block:1rem; text-align:start; color:#204b40; direction:rtl; }
+.wm-recovery summary { cursor:pointer; font-weight:700; padding:.5rem 0; }
+.wm-recovery form, .wm-recovery div { display:grid; gap:.85rem; padding:1rem; background:#fcf7ef; border:1px solid #e3d9ca; border-radius:1rem; }
+.wm-recovery p { margin:0; line-height:1.7; }
+.wm-recovery input[type=password] { display:block; width:100%; box-sizing:border-box; margin-top:.35rem; background:white; border:1px solid #98afa6; border-radius:.6rem; padding:.7rem; }
+.wm-recovery code { display:block; user-select:all; overflow-wrap:anywhere; font-size:1rem; color:#123d33; }
+.wm-recovery [role=alert] { color:#8a291d; }

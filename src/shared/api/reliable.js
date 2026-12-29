@@ -3,6 +3,9 @@ export const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL?.trim() || defau
 
 // Clients supply their own identity. Public requests never inherit a session.
 export function requestApi(path, {method, signal, keepalive = false, body, token}) {
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) {
+    throw new Error('مسار الطلب غير صالح.');
+  }
   const headers = {};
   if (token) headers.Authorization = 'Bearer ' + token;
   const init = {method, signal, keepalive, headers};
@@ -23,7 +26,8 @@ export async function requestJSON(url, init) {
     init.signal?.addEventListener('abort', cancel, {once:true});
     const timer = setTimeout(cancel, url.includes('/api/ai/') ? 135000 : 90000);
     try {
-      const response = await fetch(url, {...init, signal:controller.signal});
+      const response = await fetch(url, {...init, signal:controller.signal, credentials:'omit',
+        redirect:'error', referrerPolicy:'no-referrer', cache:'no-store'});
       if (read && !attempt && [502,503,504].includes(response.status)) {
         await response.body?.cancel().catch(()=>{});
         await new Promise(resolve=>setTimeout(resolve,1200));

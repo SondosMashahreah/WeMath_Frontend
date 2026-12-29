@@ -1,3 +1,4 @@
+import RecoverAccess from '../../../shared/security/RecoverAccess.jsx';
 import { useEffect, useRef, useState } from "react";
 import { teacherAccess } from "../infrastructure/client.js";
 import PlatformDialog from "./PlatformDialog.jsx";
@@ -24,5 +25,6 @@ export default function TeacherAuth({ mode = "login", onModeChange, onComplete, 
       <button className="student-primary-button" disabled={busy}>{busy ? "جاري المتابعة…" : mode === "login" ? "دخول" : "إنشاء حساب"}</button>
       <button className="student-secondary-button" type="button" disabled={busy} onClick={() => { onModeChange(mode === "login" ? "register" : "login"); setError(""); }}>{mode === "login" ? "إنشاء حساب معلّم" : "لدي حساب — تسجيل الدخول"}</button>
     </form>
+    {mode === 'login' && <RecoverAccess/>}
   </PlatformDialog>;
 }

@@ -1,3 +1,4 @@
+import RecoverAccess from '../../../shared/security/RecoverAccess.jsx';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
 import { accessFields, accessPayload, validateAccess } from "../../student/domain/accessValidation.js";
@@ -19,7 +20,7 @@ export default function AccountForm({ mode, role = "student", initialValues = {}
     finally { if (mounted.current) setPending(false); }
   }
   const update = (name, value) => { setValues(previous => ({ ...previous, [name]: value })); setErrors(previous => ({ ...previous, [name]: undefined })); };
-  return <form ref={form} onSubmit={submit} noValidate className={`student-access-form ${["register", "profile", "edit"].includes(mode) ? "is-register" : ""}`} aria-busy={pending}>
+  return <><form ref={form} onSubmit={submit} noValidate className={`student-access-form ${["register", "profile", "edit"].includes(mode) ? "is-register" : ""}`} aria-busy={pending}>
     <fieldset disabled={pending} className="account-fieldset"><div className="student-fields">{fields.map(field => <div className="student-field" key={field.name}>
       <label htmlFor={`account-${field.name}`}>{field.label}{!field.required && <span className="optional-label"> · اختياري</span>}</label>
       <div className="student-input-wrap">
@@ -38,5 +39,5 @@ export default function AccountForm({ mode, role = "student", initialValues = {}
     {mode === "edit" && <label className="account-checkbox"><input name="is_active" type="checkbox" checked={values.is_active !== false} onChange={event => update("is_active", event.target.checked)} /> السماح للطفل بالدخول</label>}
     {failure && <p className="form-failure" role="alert">{failure}</p>}
     <button type="submit" className="student-primary-button">{pending ? "جاري الحفظ…" : submitLabel || (mode === "login" ? "دخول" : "حفظ ومتابعة")}</button></fieldset>
-  </form>;
+  </form>{mode === 'login' && <RecoverAccess/>}</>;
 }

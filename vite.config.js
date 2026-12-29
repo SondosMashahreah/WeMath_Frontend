@@ -1,7 +1,15 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
-export default defineConfig({
+export default defineConfig(({command, mode}) => {
+  const base = loadEnv(mode, process.cwd(), 'VITE_API_BASE_URL').VITE_API_BASE_URL?.trim();
+  if (command === 'build' && base) {
+    const url = new URL(base);
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+      throw new Error('Set VITE_API_BASE_URL to an HTTPS API URL without credentials.');
+    }
+  }
+  return {
   plugins: [react()],
   build: {
     rolldownOptions: {
@@ -16,4 +24,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });

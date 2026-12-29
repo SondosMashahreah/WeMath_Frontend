@@ -1,5 +1,5 @@
-import {requestJSON,failure} from './reliable.js';
-export const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8100").replace(/\/$/, "");
+import {requestApi,failure} from './reliable.js';
+export {API_BASE_URL} from './reliable.js';
 const SESSION_KEY = "wemath.session.v1";
 let memoryToken = null;
 export function getToken() {
@@ -12,10 +12,7 @@ export function setToken(token) {
 }
 export async function apiRequest(path, { method = "GET", body, signal, keepalive = false, token = getToken(), auth = true } = {}) {
   const started = globalThis.performance?.now?.() ?? Date.now();
-  const {response,data} = await requestJSON(`${API_BASE_URL}${path}`, { method, signal, keepalive,
-      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(auth && token ? { Authorization: `Bearer ${token}` } : {}) },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    });
+  const {response,data} = await requestApi(path, {method, signal, body, keepalive, token: auth ? token : null});
   const elapsed = (globalThis.performance?.now?.() ?? Date.now()) - started;
   if (import.meta.env?.DEV && (/^\/api\/(auth|parents)/.test(path))) {
     const serverTiming = response.headers.get("Server-Timing") || "";

@@ -13,7 +13,7 @@ import ExamBuilder from './ExamBuilder.jsx';
 import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { cmsRequest } from './api.js';
+import { loadMaterial, saveDraft, setStatus } from './materials/materialsApi.js';
 import { useCmsData } from './useCmsData.js';
 import { STATUS } from './constants.js';
 const initial = { game: null, media: [], summary: '', body: '', source_url: '', lesson_id: '', category: '', event_date: '', organizer: '', audience: '', location: '', registration_start: '', registration_end: '', attachments: [], questions: [], results: '', examples: [] };
@@ -36,7 +36,7 @@ export default function ContentEditor({ me }) {
   const catalog = useCmsData('/api/curriculum/catalog');
   useEffect(() => {
     const controller = new AbortController();
-    if (id) cmsRequest(`/api/cms/content/${id}`, { signal: controller.signal }).then(setForm).catch(e => { if (!controller.signal.aborted) setError(e.message); });
+    if (id) loadMaterial(id,controller.signal).then(setForm).catch(e => { if (!controller.signal.aborted) setError(e.message); });
     return () => controller.abort();
   }, [id, params]);
   useEffect(() => { const warn = e => { if (dirty || uploadBusy) { e.preventDefault(); e.returnValue = ''; } }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, [dirty, uploadBusy]);
@@ -80,8 +80,7 @@ export default function ContentEditor({ me }) {
     if (!auto && !leaving && !await ask('هل تريدين حفظ التعديلات كمسودة؟', 'حفظ المسودة')) return;
     setBusy(true); setError('');
     try {
-      const { title, workspace_id, module, payload, version } = form;
-      const saved = await cmsRequest(id ? `/api/cms/content/${id}` : '/api/cms/content', { method: id ? 'PUT' : 'POST', body: { title, workspace_id, module, payload: module === 'plan' && payload.preparation ? {...payload,body:''} : module === 'class_activity' ? {...payload, lesson_audience:'teachers'} : payload, ...(version ? { version } : {}) } });
+      const saved = await saveDraft(id,form);
       try{localStorage.removeItem(draftKey)}catch{/* storage unavailable */}
       setBackup(null);
       flushSync(() => { setForm(saved); setDirty(false); setBusy(false); }); if(!auto)notify('تم حفظ المسودة بنجاح.');
@@ -93,7 +92,7 @@ export default function ContentEditor({ me }) {
     const action = {review:'إرسال للمراجعة', published:'نشر على المنصة', archived:'نقل للسلة وسحب من المنصة', draft:'استعادة كمسودة'}[status];
     if (busy || dirty || uploadBusy || !await ask(action + ' «' + form.title + '»؟', action)) return;
     setBusy(true); setError('');
-    try { setForm(await cmsRequest(`/api/cms/content/${id}/status`, { method: 'POST', body: { status, version: form.version } })); setNotice(({published:'تم نشر المادة على المنصة.', archived:'تم نقل المادة للسلة وسحبها من المنصة.', review:'تم إرسال المادة للمراجعة.', draft:'تمت استعادة المادة كمسودة.'})[status]); }
+    try { setForm(await setStatus(id,status,form.version)); setNotice(({published:'تم نشر المادة على المنصة.', archived:'تم نقل المادة للسلة وسحبها من المنصة.', review:'تم إرسال المادة للمراجعة.', draft:'تمت استعادة المادة كمسودة.'})[status]); }
     catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   if (!form) return <div className="cms-panel">{error ? <><Feedback message={error}/><Link to="/admin">العودة إلى لوحة الإدارة</Link></> : 'جاري فتح النموذج…'}</div>;

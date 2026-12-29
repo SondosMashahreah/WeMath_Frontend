@@ -1,3 +1,18 @@
+const defaultOrigin = import.meta.env?.PROD ? globalThis.location?.origin || '' : 'http://127.0.0.1:8100';
+export const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL?.trim() || defaultOrigin).replace(/\/$/, '');
+
+// Clients supply their own identity. Public requests never inherit a session.
+export function requestApi(path, {method, signal, keepalive = false, body, token}) {
+  const headers = {};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const init = {method, signal, keepalive, headers};
+  if (body !== undefined && body !== null) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  return requestJSON(API_BASE_URL + path, init);
+}
+
 // Only repeat safe reads. Never replay progress, account changes or chat messages.
 export async function requestJSON(url, init) {
   const read = (init.method || 'GET') === 'GET';

@@ -143,7 +143,7 @@ function Desk({lesson,state,activity,onVideoPlay}) {
           hasNext={!!next} onNext={()=>next&&open(next.activity,next)}/> :
           <div className="ld-empty" role="status"><ActiveIcon/>
             <h2>{requested?'هذه المادة غير متاحة حاليًا':'المحتوى المعتمد قادم'}</h2>
-            <p>{demo?.text || 'اختر موردًا آخر من الخلايا أو ارجع إلى دروس الوحدة.'}</p>
+            <p>{demo ? 'لم تُنشر مادة لهذا القسم بعد.' : 'اختر موردًا آخر من الخلايا أو ارجع إلى دروس الوحدة.'}</p>
             <Link to={studentPath(state)}>العودة إلى موارد الدرس</Link>
           </div>}
       </section>

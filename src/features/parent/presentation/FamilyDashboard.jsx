@@ -1,3 +1,4 @@
+import {completionPercent, latestGrades, periodAverage} from '../domain/metrics.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useRemote } from '../../../shared/api/useRemote.js';
@@ -15,13 +16,14 @@ function FetchState({result}) {
 }
 
 function percentage(row){
- return row.published?n(Math.round(100*row.completed/row.published))+'٪':'لا مواد منشورة';
+ const percent = completionPercent(row);
+ return percent !== null ? n(percent)+'٪':'لا مواد منشورة';
 }
 function Trend({rows}){
- const values=rows.filter(r=>r.max_score>0&&!r.ungraded).slice(0,12).reverse();
+ const values=latestGrades(rows);
  if(!values.length)return null;
  const points=values.map((r,i)=>[values.length===1?170:36+i*286/(values.length-1),Math.round(100*r.score/r.max_score)]);
- const date=r=>new Date(r.recorded_at).toLocaleDateString('ar-PS');
+ const date=r=>new Date(r.recorded_at).toLocaleDateString('ar-PS',{timeZone:'Asia/Jerusalem'});
  return <figure style={{margin:'1rem 0'}}><figcaption>تطوّر العلامات · آخر {n(values.length)} نتائج مكتملة التصحيح</figcaption>
  <svg viewBox="0 0 354 156" width="100%" style={{maxHeight:265}} dir="ltr" role="img" aria-label="العلامات بالنسبة المئوية من الأقدم إلى الأحدث">
  {[0,50,100].map(y=><g key={y}><text x="1" y={121-y} fontSize="10">{n(y)}٪</text><path stroke="#ddd5ca" d={'M30 '+(118-y)+'h308'}/></g>)}
@@ -30,7 +32,7 @@ function Trend({rows}){
  <text x="30" y="145" fontSize="10">{date(values[0])}</text><text x="338" y="145" textAnchor="end" fontSize="10">{date(values.at(-1))}</text></svg></figure>
 }
 function Metrics({data}) {
-  const pct = data.published ? Math.round(data.completed*100/data.published) : null;
+  const pct = completionPercent(data);
   return <div className="fd-metrics">
     <div><b>{pct===null?'—':n(pct)+'٪'}</b>من المواد المنشورة</div>
     <div><b>{n(data.completed)} / {n(data.published)}</b>مواد مكتملة</div>
@@ -56,11 +58,8 @@ function Comparison({periods,rows=[]}) {
   const {current, previous} = periods[days];
   const date = iso => n(iso.split('-').reverse().join('/'));
   const average=period=>{
-    const scores=rows.filter(r=>{
-      const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'}).format(new Date(r.recorded_at));
-      return r.max_score>0&&!r.ungraded&&day>=period.start&&day<=period.end;
-    });
-    return scores.length?n(Math.round(scores.reduce((sum,r)=>sum+100*r.score/r.max_score,0)/scores.length))+'٪':'لا نتائج مكتملة';
+    const value = periodAverage(rows, period);
+    return value === null ? 'لا نتائج مكتملة' : n(value)+'٪';
   };
   return <section className="fd-box">
     <h2>تغيّر النشاط بمرور الوقت</h2>

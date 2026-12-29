@@ -1,13 +1,9 @@
-import {requestJSON,failure} from '../../shared/api/reliable.js';
-import { API_BASE_URL } from '../../shared/api/client.js';
+import {requestApi,failure} from '../../shared/api/reliable.js';
 const KEY = 'wemath.cms.session.v1';
 export const getAdminToken = () => { try { return globalThis.sessionStorage?.getItem(KEY) || null; } catch { return null; } };
 export const setAdminToken = value => value ? sessionStorage.setItem(KEY, value) : sessionStorage.removeItem(KEY);
 export async function cmsRequest(path, { method = 'GET', body, token = getAdminToken(), signal } = {}) {
-  const {response,data} = await requestJSON(`${API_BASE_URL}${path}`, { method, signal,
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
+  const {response,data} = await requestApi(path, {method, signal, body, token});
   if (response.status === 204) return null;
   if (!response.ok) {
     if (response.status === 401 && token === getAdminToken()) { setAdminToken(null); window.dispatchEvent(new Event('cms-expired')); }

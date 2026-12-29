@@ -1,3 +1,4 @@
+import PanelState from '../../shared/ux/PanelState.jsx';
 import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import BeeExperience from "../../components/BeeExperience.jsx";
@@ -7,11 +8,13 @@ import "../../features/student/presentation/student.css";
 import "../../features/platform/platform.css";
 export default function AppLayout() {
   const { pathname } = useLocation(), navigate = useNavigate();
+  const [visitedHome,rememberHome] = useState(false);
   const [skipIntro] = useState(() => pathname !== "/");
   const access = /^\/(student|parent|teachers)\/(login|register|access)$/.test(pathname), atHome = pathname === "/";
+  useEffect(()=>{if(atHome || access)rememberHome(true);},[atHome,access]);
   useEffect(() => { document.title = `WE MATH${atHome ? "" : " · " + ({ student: "الطالب", parent: "الأهل", teachers: "المعلّم", workshops: "الورشات", competitions: "المسابقات", initiatives: "المبادرات", assistant: "Algo" }[pathname.split("/")[1]] || "المنصة")}`; }, [pathname, atHome]);
   return <div className="student-experience-root" style={{ "--background": BEE_THEME.background, "--ink": BEE_THEME.ink, "--icon": BEE_THEME.icon, "--student-cream": BEE_THEME.cream }}>
-<BeeExperience
+{(visitedHome || atHome || access) && <BeeExperience
   active={atHome || access}
   modalOpen={access}
   skipIntro={skipIntro}
@@ -31,7 +34,7 @@ export default function AppLayout() {
       } : undefined);
     }
   }}
-/>
-    <Suspense fallback={<p role="status" dir="rtl">جارٍ فتح الصفحة…</p>}><Outlet /></Suspense>
+/>}
+    <Suspense fallback={<PanelState fullscreen title="جارٍ فتح الصفحة…"/>}><Outlet /></Suspense>
   </div>;
 }

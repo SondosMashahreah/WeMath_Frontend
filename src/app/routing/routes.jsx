@@ -1,3 +1,4 @@
+import PanelState from '../../shared/ux/PanelState.jsx';
 const MaterialFeed = lazy(() => import('../../features/platform/presentation/MaterialFeed.jsx'));
 const Studio = lazy(() => import('../../features/studio/Studio.jsx'));
 import { Suspense, lazy } from "react";
@@ -36,7 +37,7 @@ const documentRoutes = kind => [
   { path: ":documentId", element: <TeacherDocumentPage kind={kind} /> },
   { path: ":documentId/edit", element: <TeacherDocumentEditorPage kind={kind} /> },
 ];
-export const routes = [{ path: "/admin/*", element: <Suspense fallback={<p dir="rtl">جاري تحميل لوحة الإدارة…</p>}><AdminApp /></Suspense>, errorElement: <RouteErrorPage /> }, {
+export const routes = [{ path: "/admin/*", element: <Suspense fallback={<PanelState fullscreen title="جاري تحميل لوحة الإدارة…"/>}><AdminApp /></Suspense>, errorElement: <RouteErrorPage /> }, {
   path: "/", element: <AppLayout />, errorElement: <RouteErrorPage />,
   children: [
     { index: true, element: null },

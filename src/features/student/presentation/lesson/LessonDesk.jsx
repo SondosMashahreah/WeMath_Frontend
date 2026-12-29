@@ -1,3 +1,4 @@
+import PanelState from '../../../../shared/ux/PanelState.jsx';
 import { useCallback, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FiPieChart, FiRotateCcw, FiHome, FiBookOpen, FiBarChart2, FiAward, FiBell, FiUser, FiLayers, FiCheckSquare,
@@ -157,6 +158,6 @@ export default function LessonDesk({profile,state,title,...props}){
   return <main dir="rtl" className="lesson-desk">
     <Header name={name} state={state} title={data?.title||title}/>
     {error?<div className="ld-empty" role="alert">{error.message}<button onClick={reload}>إعادة المحاولة</button></div>:
-      data?<Desk lesson={data} state={state} {...props}/>:<p role="status">جارٍ تحميل الدرس…</p>}
+      data?<Desk lesson={data} state={state} {...props}/>:<PanelState title="جارٍ تحميل الدرس…"/>}
   </main>;
 }

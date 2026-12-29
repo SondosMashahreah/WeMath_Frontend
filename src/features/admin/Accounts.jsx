@@ -1,3 +1,4 @@
+import PanelState from '../../shared/ux/PanelState.jsx';
 import IssueRecovery from './IssueRecovery.jsx';
 import { Feedback, ask } from '../../shared/feedback/ActionDialog.jsx';
 import { useState } from 'react';
@@ -78,10 +79,12 @@ export default function Accounts(){
       <select aria-label="الدور" value={params.get('role')||''} onChange={e=>update('role',e.target.value)}><option value="">جميع الأدوار</option>{(data?.roles||Object.keys(roles)).map(r=><option key={r} value={r}>{roles[r]||r}</option>)}</select>
       <select aria-label="حالة الحساب" value={params.get('active')||''} onChange={e=>update('active',e.target.value)}><option value="">كل الحالات</option><option value="true">مفعّل</option><option value="false">موقوف</option></select>
     </div>
-    {loading&&<p>جاري التحميل…</p>}{error&&<Feedback message={error}/>}
-    <div className="cms-table-wrap"><table><thead><tr><th>الحساب</th><th>الدور</th><th>العائلة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>
+    {loading&&<PanelState title="جاري التحميل…"/>}{error&&<PanelState kind="error" title={error} retry={()=>refresh(v=>v+1)}/>}
+    {data && !data.items.length && <PanelState kind="empty" title="لا توجد حسابات مطابقة">
+      {params.size>0 && <button type="button" onClick={()=>setParams({})}>إزالة الفلاتر</button>}</PanelState>}
+    {!!data?.items.length && <div className="cms-table-wrap" tabIndex={0} role="region" aria-label="الحسابات"><table><thead><tr><th>الحساب</th><th>الدور</th><th>العائلة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>
     {data?.items.map(u=><tr key={u.id}><td>{u.name}<small dir="ltr">@{u.username}</small></td><td>{u.roles.map(r=>roles[r]||r).join('، ')}</td>
       <td>{u.family.map(f=><div key={f.id}>{f.relation==='parent'?'ولي الأمر':'الطالب'} · {f.name}</div>)}{!u.family.length&&'—'}</td>
       <td>{u.active?'مفعّل':'موقوف'}</td><td><button onClick={()=>{setNotice('');select(u);}}>إدارة</button></td></tr>)}
-    </tbody></table></div>{data&&<Pager offset={Number(params.get('offset'))||0} total={data.total} setOffset={n=>update('offset',n)}/>}</section>}</>;
+    </tbody></table></div>}{data&&<Pager offset={Number(params.get('offset'))||0} total={data.total} setOffset={n=>update('offset',n)}/>}</section>}</>;
 }

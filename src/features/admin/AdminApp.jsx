@@ -1,5 +1,7 @@
+import CompactMenu from './CompactMenu.jsx';
+import PanelState from '../../shared/ux/PanelState.jsx';
 import Coverage from "./Coverage.jsx";
-import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
+import { Feedback, ask } from '../../shared/feedback/ActionDialog.jsx';
 import Accounts from './Accounts.jsx';
 import { Overview, ContentHub, SideMenu } from './Dashboard.jsx';
 import TeacherHistory from './TeacherHistory.jsx';
@@ -45,11 +47,20 @@ export default function AdminApp() {
     try { const session = await cmsRequest('/api/auth/login', { method: 'POST', body, token: null }); const profile = await cmsRequest('/api/cms/me', { token: session.access_token }); setAdminToken(session.access_token); navigate("/admin",{replace:true}); setMe(profile); }
     catch (e) { setError(e.message); } finally { setBusy(false); }
   }
+  useEffect(()=>{
+    if (!me || location.hash) return;
+    const main=document.getElementById('cms-main');
+    main?.scrollTo(0,0);
+    document.querySelector('.cms-work')?.scrollTo(0,0);
+    window.scrollTo(0,0);
+    main?.focus({preventScroll:true});
+  },[location.pathname,me?.id]);
   async function logout() {
+    if (!await ask('هل تريدين إنهاء جلسة الإدارة؟','تسجيل الخروج')) return;
     const token = getAdminToken(); setAdminToken(null); setMe(null); setError('');
     try { await cmsRequest('/api/auth/logout', { method: 'POST', token, signal: AbortSignal.timeout(8000) }); } catch { /* The local dashboard session is already cleared. */ }
   }
-  if (loading) return <main className="cms-root cms-login" dir="rtl"><p>جاري تحميل لوحة الإدارة…</p></main>;
+  if (loading) return <main className="cms-root cms-login" dir="rtl"><PanelState title="جارٍ تحميل لوحة الإدارة…"/></main>;
   if (!me) return <main className="cms-root cms-login" dir="rtl"><div className="cms-login-art"><span className="cms-brand" dir="ltr">WE MATH<span>ADMIN</span></span><h1>المعرفة تبدأ<br />بمشاركة.</h1><p>مساحة واحدة لتنظيم محتوى المنصة،<br />وفريق كامل ليصنع أثرًا أكبر.</p><div className="cms-art-hex">W</div></div><form onSubmit={login} className="cms-login-form"><span className="cms-eyebrow">إدارة المنصة</span><h2>أهلًا بعودتك</h2><p>سجّلي الدخول بحساب الأدمن أو فريق إدخال البيانات.</p>{error && <Feedback message={error} clear={setError} tone="error"/>}<label>اسم المستخدم<input name="username" required autoComplete="username" dir="ltr" /></label><label>كلمة المرور<span className="cms-password-field">
       <input
         name="password"
@@ -73,6 +84,7 @@ export default function AdminApp() {
   const canUse = key => me.is_admin || me.workspaces.some(w => w.active && w.modules.includes(key));
 
   return <div className="cms-root cms-shell" dir="rtl">
+    <a className="wm-skip" href="#cms-main">تخطّي إلى المحتوى</a>
     <aside className="cms-sidebar">
       <Link className="cms-brand" dir="ltr" to="/admin">WE MATH<span>ADMIN</span></Link>
       <SideMenu me={me}/>
@@ -80,12 +92,13 @@ export default function AdminApp() {
     </aside>
     <div className="cms-work">
       <header className="cms-topbar">
+        <CompactMenu me={me}/>
         <Link to="/admin">إدارة المنصة</Link>
         <div className="cms-row"><span className="cms-avatar">{me.name?.slice(0, 1)}</span>
           <strong>{me.name}</strong><button className="cms-quiet" aria-label="تسجيل الخروج" onClick={logout}>تسجيل الخروج</button>
         </div>
       </header>
-      <main className="cms-main">
+      <main className="cms-main" tabIndex={-1} id="cms-main">
         {management&&<div className="wm-links"><NavLink to="/admin/team">فريق إدخال البيانات</NavLink><NavLink to="/admin/workspaces">اللوحات الفرعية</NavLink></div>}
         {me.is_admin && ['/admin/teacher-games','/admin/teacher-history','/admin/workshops','/admin/legacy','/admin/exam-bank'].includes(path)&&<div className="wm-links"><Link to="/admin/manage">→ إدارة المحتوى</Link></div>}
         <Routes>

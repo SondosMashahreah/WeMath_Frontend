@@ -1,3 +1,4 @@
+import PanelState from '../../shared/ux/PanelState.jsx';
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {cmsRequest} from './api.js';
@@ -174,7 +175,7 @@ function MapView({me,books,records,reload}){
       {detail.c.drafts.map(x=><Link key={x.id} to={'/admin/content/'+x.id}>{x.status==='draft'?'مسودة':'مراجعة'} #{x.id}</Link>)}
       <button onClick={()=>show(null)}>إغلاق</button></aside>}
     {!visible.length?<p>لا توجد دروس مطابقة.</p>:<>
-      <div className="cov-table" key={at}><table aria-label="اكتمال محتوى الدروس"><thead><tr>
+      <div className="cov-table" tabIndex={0} role="region" aria-label="جدول الاكتمال، استخدمي الأسهم للتمرير" key={at}><table aria-label="اكتمال محتوى الدروس"><thead><tr>
         <th>الدرس</th>{cols.map(k=><th key={k}>{labels[k]}</th>)}<th>الاكتمال</th>
       </tr></thead><tbody>
         {visible.slice(at*size,(at+1)*size).map(r=><tr key={r.l.id}>
@@ -222,6 +223,6 @@ function Report({me,rev,reload}){
   const catalog=useCmsData('/api/curriculum/catalog',rev),live=useCmsData(api,rev);
   const error=catalog.error||live.error;
   if(error)return <p role="alert">{error}</p>;
-  if(!catalog.data||!live.data)return 'جارٍ تجهيز الخريطة…';
+  if(!catalog.data||!live.data)return <PanelState title="جارٍ تجهيز الخريطة…"/>;
   return <MapView me={me} books={catalog.data.books} records={live.data} reload={reload}/>;
 }

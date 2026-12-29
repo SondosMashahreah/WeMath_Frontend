@@ -75,13 +75,13 @@ function RoleAlgoPanel({ role, contextPath, resourceKey, accountName }) {
             {label.suggestions.map(suggestion => <button key={suggestion} type="button" disabled={busy} onClick={() => { setMessage(suggestion); composer.current?.focus(); }}>{suggestion}</button>)}
           </div>}
           {turns.map((turn, index) => <article key={index} className="role-algo-turn">
-            <p className="role-algo-user"><strong>أنت</strong>{turn.message}</p>
+            <p className="role-algo-user" dir="auto"><strong>أنت</strong>{turn.message}</p>
             <div className="role-algo-answer"><strong>Algo</strong>{turn.studyPlan ? <StudyPlanCard plan={turn.studyPlan} role={role} contextPath={contextPath} onOpen={close} fallback={<AlgoAnswer text={turn.reply} />} /> : <AlgoAnswer text={turn.reply} />}<NavigationAction turn={turn} role={role} contextPath={contextPath} onOpen={close} /></div>
           </article>)}
           {busy && <p className="role-algo-wait">Algo يفكّر…</p>}
         </div>
         <form className="role-algo-compose" onSubmit={submit}>
-          <textarea ref={composer} aria-label="اكتب سؤالك" placeholder="اكتب سؤالك هنا" rows={2} maxLength={2000} required disabled={busy} value={message} onChange={event => setMessage(event.target.value)} />
+          <textarea dir="auto" ref={composer} aria-label="اكتب سؤالك" placeholder="اكتب سؤالك هنا" rows={2} maxLength={2000} required disabled={busy} value={message} onChange={event => setMessage(event.target.value)} />
           <button type="submit" disabled={busy || !message.trim()}>إرسال</button>
         </form>
         {error && <p className="role-algo-error" role="alert">{error}</p>}

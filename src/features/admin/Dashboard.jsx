@@ -1,4 +1,4 @@
-import { Feedback } from '../../shared/feedback/ActionDialog.jsx';
+import PanelState from '../../shared/ux/PanelState.jsx';
 import { useState, useId } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { FiActivity, FiBookOpen, FiCalendar, FiCheckCircle, FiFolder, FiGrid, FiHeart, FiLayers, FiMessageCircle, FiStar, FiUsers, FiAward, FiUserCheck, FiArrowLeft, FiClipboard } from 'react-icons/fi';
@@ -150,9 +150,10 @@ function Activity({data,days,setDays}){
 
 export function Overview(){
   const [days,setDays]=useState(30);
-  const {data,error}=useCmsData('/api/cms/overview?days='+days);
-  if (!data && error) return <><Feedback message={error}/><p>تعذّر عرض المؤشرات.</p></>;
-  if (!data) return <p role="status">جاري تحميل المؤشرات…</p>;
+  const [retry,refresh]=useState(0);
+  const {data,error}=useCmsData('/api/cms/overview?days='+days,retry);
+  if (!data && error) return <PanelState kind="error" title="تعذّر عرض المؤشرات" retry={()=>refresh(n=>n+1)}>{error}</PanelState>;
+  if (!data) return <PanelState title="جاري تحميل المؤشرات…"/>;
   const stats=[['الحسابات',data.users,FiUsers,data.enabled+' حساب مفعّل','/admin/accounts'],
     ['طلاب مرتبطون بالأهل',data.links,FiHeart,'إدارة الروابط','/admin/accounts?role=student'],
     ['مواد بانتظار المراجعة',data.content.review||0,FiClipboard,'فتح قائمة المراجعة','/admin/mine?status=review'],

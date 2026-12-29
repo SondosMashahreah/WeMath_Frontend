@@ -1,3 +1,4 @@
+import {ask} from '../../../shared/feedback/ActionDialog.jsx';
 import {PlanSheet} from "./Notebook.jsx";
 import MathText from "../../../shared/exams/MathText.jsx";
 import QuestionImage from "../../../shared/exams/QuestionImage.jsx";
@@ -10,6 +11,7 @@ export default function DocumentPreview({ document, onClose, onEdit, onArchived 
   useEffect(() => () => controller.current?.abort(), []);
   async function archive() {
     if (busy) return;
+    if (!document.archived && !await ask('سيُنقل الملف إلى الأرشيف. يمكنك استعادته لاحقًا.','نقل إلى الأرشيف')) return;
     const abort = new AbortController(); controller.current = abort; setBusy(true); setError("");
     try { await teacherRepository.archive(document.id, document.version, !document.archived, abort.signal); onArchived(); }
     catch (failure) { if (failure.name !== "AbortError") setError(failure.message); }

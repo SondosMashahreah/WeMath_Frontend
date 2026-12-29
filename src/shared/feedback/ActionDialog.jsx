@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import {useModal} from '../ux/useModal.js';
+import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './action-dialog.css';
@@ -8,11 +9,7 @@ const headings = { success: 'تم بنجاح', error: 'تعذّر إتمام ا�
 export default function ActionDialog({ title, message, tone = 'confirm', onDismiss, children }) {
   const ref = useRef(null);
   const id = useId();
-  useLayoutEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  useModal(ref);
   return createPortal(
     <dialog className="wm-action" dir="rtl" ref={ref} data-tone={tone}
       aria-labelledby={id} aria-describedby={id+'-text'}

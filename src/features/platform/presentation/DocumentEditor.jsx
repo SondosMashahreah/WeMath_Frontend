@@ -1,3 +1,5 @@
+import {useDraftGuard} from '../../../shared/ux/useDraftGuard.js';
+import {ask} from '../../../shared/feedback/ActionDialog.jsx';
 import Notebook,{asPlan} from "./Notebook.jsx";
 import ImageDrop from "../../../shared/exams/ImageDrop.jsx";
 import QuestionPreview from "../../../shared/exams/QuestionPreview.jsx";
@@ -12,8 +14,9 @@ import PlatformDialog from "./PlatformDialog.jsx";
 const emptyQuestion = () => ({ prompt: "", options: ["", "", ""], correct: 0, explanation: "" });
 
 function EditorForm({ catalog, kind, initial, onClose, onSaved }) {
-  const { draft, setDraft, content, setContent, version, clear, reset } = useDocumentDraft(kind, initial);
+  const { draft, setDraft, content, setContent, version, clear, reset, dirty } = useDocumentDraft(kind, initial);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const markSaved=useDraftGuard(dirty,busy);
   const controller = useRef(null);
   useEffect(() => () => controller.current?.abort(), []);
   const books = catalog.books.filter(book => book.grade === Number(draft.grade));
@@ -30,6 +33,7 @@ function EditorForm({ catalog, kind, initial, onClose, onSaved }) {
     const payload = { kind, title: draft.title, grade: Number(draft.grade), book_id: draft.book_id || null, lesson_id: draft.lesson_id || null, content:kind==="plan"?asPlan(content):content, ...(initial?.id ? { version } : {}) };
     try {
       const saved = await teacherRepository.save(initial, payload, abort.signal);
+      markSaved();
       clear();
       onSaved(saved);
     } catch (failure) { if (failure.name !== "AbortError") setError(failure.message); }
@@ -64,7 +68,7 @@ function EditorForm({ catalog, kind, initial, onClose, onSaved }) {
         <button className="student-secondary-button" type="button" onClick={() => setContent({ ...content, questions: [...content.questions, emptyQuestion()] })}>إضافة سؤال ({content.questions.length})</button>
       </>
       {error && <p role="alert">{error}</p>}<button className="student-primary-button" disabled={busy}>{busy ? "جاري الحفظ…" : "حفظ"}</button>
-      <button className="student-secondary-button" type="button" disabled={busy} onClick={reset}>تجاهل المسودة والبدء من جديد</button>
+      <button className="student-secondary-button" type="button" disabled={busy} onClick={async()=>{if(await ask('ستُحذف التغييرات التي لم تحفظها.','تجاهل التغييرات'))reset();}}>تجاهل المسودة والبدء من جديد</button>
     </form>
   </PlatformDialog>;
 }

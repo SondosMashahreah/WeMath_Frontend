@@ -1,3 +1,4 @@
+import PanelState from '../../../shared/ux/PanelState.jsx';
 import {completionPercent, latestGrades, periodAverage} from '../domain/metrics.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -10,7 +11,7 @@ const incomplete = c => !c.grade || ([11,12].includes(Number(c.grade)) && !c.tra
 const grade = c => c.grade ? ['الصف '+n(c.grade),c.track].filter(Boolean).join(' · ') : 'الصف غير محدد';
 
 function FetchState({result}) {
-  if (result.loading) return <p role="status">جارٍ تحميل التقدّم…</p>;
+  if (result.loading) return <PanelState title="جارٍ تحميل التقدّم…"/>;
   if (result.error) return <div role="alert"><p>{result.error.message}</p><button onClick={result.reload}>إعادة المحاولة</button></div>;
   return null;
 }

@@ -1,3 +1,4 @@
+import PanelState from '../../../../shared/ux/PanelState.jsx';
 import Insights from '../../../insights/Insights.jsx';
 import Tasks from '../../../studio/Tasks.jsx';
 import { Header } from '../lesson/LessonDesk.jsx';
@@ -36,7 +37,7 @@ export default function StudentDashboard({profile,panel}){
   <div className="student-dashboard sd-tab">
    {panel!=='notices'&&<History/>}
    {stats&&<><Insights key={profile.id} showNotices={panel==='notices'}/><Tasks/></>}
-   {loading&&<p role="status">جارٍ تحميل تقدمك…</p>}
+   {loading&&<PanelState title="جارٍ تحميل تقدمك…"/>}
    {error&&<section className="sd-error" role="alert"><h2>تعذّر تحميل سجل التعلّم</h2><p>{error.message}</p><button onClick={reload}>إعادة المحاولة</button><Link to="/student/curriculum">افتح المنهاج والكتب</Link></section>}
    {data&&<>
     {panel==='lessons'&&<section className="sd-section">

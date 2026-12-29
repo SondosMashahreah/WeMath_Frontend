@@ -1,3 +1,5 @@
+import {ask} from '../../shared/feedback/ActionDialog.jsx';
+import PanelState from '../../shared/ux/PanelState.jsx';
 import {teacherKinds,teacherPath} from "../platform/domain/teacherKinds.js";
 import Insights from '../insights/Insights.jsx';
 import { useState } from 'react';
@@ -38,7 +40,7 @@ function Roster({room,manage}) {
   return <section><h2>الطلاب والمجموعات</h2>
     <p>شارك هذا الرمز مع طلاب الشعبة. يرسل الطالب طلبه من «صفوفي وواجباتي» في لوحة الطالب.</p>
     <div className="st-row"><input aria-label="رمز الشعبة" readOnly dir="ltr" value={room.code} onFocus={e=>e.target.select()}/>
-      <button onClick={()=>window.confirm('تغيير الرمز يلغي الطلبات المعلّقة. متابعة؟')&&manage('rotate')}>تغيير الرمز</button></div>
+      <button onClick={async()=>await ask('تغيير الرمز يلغي الطلبات المعلّقة. متابعة؟')&&manage('rotate')}>تغيير الرمز</button></div>
     {!room.members.length&&<p>لا يوجد طلاب بعد.</p>}
     {room.members.map(m=><div key={m.id} className="st-row st-line">
       <strong>{m.name} <bdi>@{m.username}</bdi></strong>
@@ -46,7 +48,7 @@ function Roster({room,manage}) {
         <form className="st-row" onSubmit={e=>{e.preventDefault();manage('group',{learner:m.id,team:e.currentTarget.elements.team.value});}}>
           <input name="team" aria-label={'مجموعة '+m.name} maxLength={60} defaultValue={m.team} placeholder="اسم المجموعة"/><button>حفظ المجموعة</button>
         </form>}
-      <button onClick={()=>window.confirm('إزالة الطالب تحذف تسليماته من هذه الشعبة. متابعة؟')&&manage('remove',{learner:m.id})}>{m.approved?'إزالة':'رفض'}</button>
+      <button onClick={async()=>await ask('إزالة الطالب تحذف تسليماته من هذه الشعبة. متابعة؟')&&manage('remove',{learner:m.id})}>{m.approved?'إزالة':'رفض'}</button>
     </div>)}
   </section>;
 }
@@ -113,7 +115,7 @@ function Reports({room,run}) {
           <p>{task.goal} · {task.instructions}</p>
           {task.results.length>0&&<progress aria-label="التسليم" value={count} max={task.results.length}/>}
           {task.results.map(r=><div key={r.learner} className="st-row st-line"><strong>{r.name}</strong><Status task={r}/></div>)}
-          {!room.archived&&!task.cancelled&&<button onClick={()=>window.confirm('سيتوقف التسليم ويختفي الواجب من لوحتَي الطالب والأهل. متابعة؟')&&run('/cancel/'+task.id,{})}>إلغاء الواجب</button>}
+          {!room.archived&&!task.cancelled&&<button onClick={async()=>await ask('سيتوقف التسليم ويختفي الواجب من لوحتَي الطالب والأهل. متابعة؟')&&run('/cancel/'+task.id,{})}>إلغاء الواجب</button>}
         </details>;
       })}
     </section>
@@ -146,13 +148,13 @@ export default function Studio() {
     <header><span>WE MATH · استوديو المعلّم</span><h1>{roomId?data?.name:'أهلًا '+user.full_name}</h1>
       <Link to="/teachers/account">حسابي والخروج</Link><Link to={roomId?'/teachers':'/'}>{roomId?'جميع الشعب':'الرئيسية'} ←</Link></header>
     <nav aria-label="مواد المعلّم">{Object.entries(teacherKinds).map(([id,label])=><Link key={id} to={teacherPath(id)}>{label}</Link>)}</nav>
-    {error?<p role="alert">{error.message} <button onClick={retry}>إعادة المحاولة</button></p>:!data?<p>تحميل الاستوديو…</p>:null}
+    {error?<p role="alert">{error.message} <button onClick={retry}>إعادة المحاولة</button></p>:!data?<PanelState title="تحميل الاستوديو…"/>:null}
     {message&&<p className="st-message" role="status">{message}</p>}
     {!roomId&&<Insights teacher key={user.id}/>}
     {data&&<fieldset className="st-body" disabled={busy}>
       {!roomId?<Overview rooms={data.rooms} run={run}/>:<>
         <div className="st-row"><strong>الصف {data.grade} · {data.book} · {data.period} {data.track}</strong><button onClick={retry}>تحديث</button>
-          <button onClick={()=>window.confirm('يتغيّر رمز الشعبة وتُلغى الطلبات المعلّقة. الأرشفة توقف التسليم. متابعة؟')&&manage(data.archived?'restore':'archive')}>{data.archived?'استعادة الشعبة':'أرشفة الشعبة'}</button></div>
+          <button onClick={async()=>await ask('يتغيّر رمز الشعبة وتُلغى الطلبات المعلّقة. الأرشفة توقف التسليم. متابعة؟')&&manage(data.archived?'restore':'archive')}>{data.archived?'استعادة الشعبة':'أرشفة الشعبة'}</button></div>
         {!data.archived&&<><Roster room={data} manage={manage}/><Assign room={data} run={run} manage={manage}/></>}
         <Reports room={data} run={run}/>
       </>}

@@ -1,21 +1,22 @@
+import { lazy, Suspense } from 'react';
 import CompactMenu from './CompactMenu.jsx';
 import PanelState from '../../shared/ux/PanelState.jsx';
-import Coverage from "./Coverage.jsx";
+const Coverage = lazy(() => import('./Coverage.jsx'));
 import { Feedback, ask } from '../../shared/feedback/ActionDialog.jsx';
 import Accounts from './Accounts.jsx';
 import { Overview, ContentHub, SideMenu } from './Dashboard.jsx';
-import TeacherHistory from './TeacherHistory.jsx';
-import TeacherGamesReview from "./TeacherGamesReview.jsx";
-import WorkshopCalendarPage from "./WorkshopCalendarPage.jsx";
-import ExamBank from './ExamBank.jsx';
+const TeacherHistory = lazy(() => import('./TeacherHistory.jsx'));
+const TeacherGamesReview = lazy(() => import('./TeacherGamesReview.jsx'));
+const WorkshopCalendarPage = lazy(() => import('./WorkshopCalendarPage.jsx'));
+const ExamBank = lazy(() => import('./ExamBank.jsx'));
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { cmsRequest, getAdminToken, setAdminToken } from './api.js';
 import { useCmsData } from './useCmsData.js';
-import ContentList from './ContentList.jsx';
-import ContentEditor from './ContentEditor.jsx';
+const ContentList = lazy(() => import('./ContentList.jsx'));
+const ContentEditor = lazy(() => import('./ContentEditor.jsx'));
 import Team, { Pager } from './Team.jsx';
-import Legacy from './Legacy.jsx';
+const Legacy = lazy(() => import('./Legacy.jsx'));
 import './admin.css';
 import './dashboard.css';
 function AuditLog() {
@@ -101,6 +102,7 @@ export default function AdminApp() {
       <main className="cms-main" tabIndex={-1} id="cms-main">
         {management&&<div className="wm-links"><NavLink to="/admin/team">فريق إدخال البيانات</NavLink><NavLink to="/admin/workspaces">اللوحات الفرعية</NavLink></div>}
         {me.is_admin && ['/admin/teacher-games','/admin/teacher-history','/admin/workshops','/admin/legacy','/admin/exam-bank'].includes(path)&&<div className="wm-links"><Link to="/admin/manage">→ إدارة المحتوى</Link></div>}
+        <Suspense fallback={<PanelState title="جارٍ فتح القسم…"/>}>
         <Routes>
         {me.is_admin ? <>
           <Route index element={<Overview/>}/>
@@ -121,7 +123,7 @@ export default function AdminApp() {
         <Route path="content/new" element={<ContentRoute me={me}/>}/>
         <Route path="content/:id" element={<ContentRoute me={me}/>}/>
         <Route path="*" element={<Navigate to="/admin" replace/>}/>
-      </Routes></main>
+      </Routes></Suspense></main>
     </div>
   </div>;
 }

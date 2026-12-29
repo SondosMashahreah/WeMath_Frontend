@@ -1,3 +1,4 @@
+import { optimizedPhoto } from './optimizedPhoto.js';
 import { Feedback, ask, notify } from '../../shared/feedback/ActionDialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { API_BASE_URL } from '../../shared/api/client.js';
@@ -31,11 +32,12 @@ function FilePreview({ item }) {
   if (result.error) return <p role="alert">{result.error}</p>;
   if(item.kind==='audio') return <audio controls preload="metadata" src={result.url} aria-label="معاينة التسجيل"/>;
   if(item.kind==='document')return <a download={'document.'+(item.extension||'pdf')} href={result.url}>تنزيل المستند</a>;
-  return item.kind === 'video' ? <video src={result.url} controls preload="metadata" /> : <img src={result.url} alt={item.alt || 'معاينة الصورة'} />;
+  return item.kind === 'video' ? <video src={result.url} controls preload="metadata" /> : <img decoding="async" src={result.url} alt={item.alt || 'معاينة الصورة'} />;
 }
 export default function MediaEditor({ value = [], onChange, workspaceId, module, teacherLibrary, onBusy }) {
   const [busy, setBusy] = useState(false), [dragging, setDragging] = useState(false), [progress, setProgress] = useState(0), [error, setError] = useState(''), [localPreview, setLocalPreview] = useState(null);
   const [usage,setUsage]=useState(null), [detail,setDetail]=useState(''), [version,refresh]=useState(0);
+  const [webPhoto, setWebPhoto] = useState(false);
   const [removing,setRemoving]=useState(false);
   const guide=['competition_guide','workshop_guide'].includes(module);
   const photoOnly = ['workshops','competitions','assistant'].includes(module);
@@ -104,7 +106,10 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
     if (!mounted.current || uploading.current) return;
     uploading.current = true; setBusy(true); onBusy(true); const added = [];
     try {
-      for (const file of files) {
+      for (const original of files) {
+        const file = webPhoto && original.type === 'image/jpeg'
+          ? await optimizedPhoto(original) : original;
+        if (!mounted.current) return;
         setProgress(0); setLocalPreview(isHtml(file) ? {kind:'html', name:file.name} : { url: URL.createObjectURL(file), kind: documents.includes(file.type)?'document':file.type.startsWith('video/') ? 'video' : 'image', name: file.name });
         const saved = await upload(file);
         added.push({ asset_id: saved.asset_id, kind: saved.kind, ...(saved.kind==='document'?{extension:saved.extension}:{}), alt: '', caption: saved.kind==='document'?file.name:'' });
@@ -151,6 +156,10 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
           <button type="button" disabled={removing} onClick={()=>removePending(row.id)}>إلغاء الرفع المعلّق</button>
         </div>)}</>}
     </section>}
+    {types.includes('image/jpeg') && <label className="cms-inline-check">
+      <input type="checkbox" checked={webPhoto} disabled={busy} onChange={e=>setWebPhoto(e.target.checked)}/>
+      تخفيف صور JPEG الجديدة إلى WebP إذا صغر الحجم (حتى ٢٥٦٠ بكسل، قد تتأثر الجودة)
+    </label>}
     {!htmlOnly && <div className={`cms-media-drop ${dragging ? 'dragging' : ''}`} onDragOver={e => { e.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); select(Array.from(e.dataTransfer.files)); }}>
       <strong>{guide?'اسحبي الملفات هنا أو اختاريها من جهازك':photoOnly?'اسحبي الصورة هنا أو اختاريها من جهازك':videoOnly ? 'اسحبي الفيديو هنا أو اختاريه من جهازك' : module==='t_slides' ? 'اختاري عرض PowerPoint' :
         library || module==='plan' ? 'اختاري ملف المادة' : 'اسحبي صورة أو فيديو هنا أو اختاري من جهازك'}</strong>

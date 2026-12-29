@@ -1,7 +1,7 @@
 import PanelState from '../../shared/ux/PanelState.jsx';
 import IssueRecovery from './IssueRecovery.jsx';
 import { Feedback, ask } from '../../shared/feedback/ActionDialog.jsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { cmsRequest } from './api.js';
 import { useCmsData } from './useCmsData.js';
@@ -61,10 +61,23 @@ function AccountEditor({row,close,done,find}){
   </section>;
 }
 
+function AccountSearch({initial, commit}) {
+  const [draft, setDraft] = useState(initial);
+  const latest = useRef(commit);
+  useEffect(() => { setDraft(initial); }, [initial]);
+  useEffect(() => { latest.current = commit; }, [commit]);
+  useEffect(() => {
+    if (draft === initial) return;
+    const timer = setTimeout(() => latest.current(draft), 250);
+    return () => clearTimeout(timer);
+  }, [draft, initial]);
+  return <input aria-label="بحث الحسابات" placeholder="اسم، اسم مستخدم، بريد…" value={draft} maxLength={100} onChange={e=>setDraft(e.target.value)}/>;
+}
+
 export default function Accounts(){
   const [params,setParams]=useSearchParams();
   const [selected,select]=useState(null),[version,refresh]=useState(0),[notice,setNotice]=useState('');
-  const {data,error,loading}=useCmsData('/api/cms/accounts?'+params,version);
+  const {data,error,loading}=useCmsData('/api/cms/accounts?'+params,version,0);
   const update=(key,value)=>{
     const next=new URLSearchParams(params);
     if(key!=='offset')next.delete('offset');
@@ -75,7 +88,7 @@ export default function Accounts(){
     {notice&&<Feedback message={notice} clear={setNotice} tone="success"/>}
     {selected?<AccountEditor row={selected} close={()=>select(null)} find={q=>{select(null);setParams({q});}} done={()=>{select(null);refresh(version+1);setNotice('تم حفظ التغيير وتسجيل العملية.');}}/>:<section className="cms-panel">
     <div className="cms-filters">
-      <input aria-label="بحث الحسابات" placeholder="اسم، اسم مستخدم، بريد…" value={params.get('q')||''} maxLength={100} onChange={e=>update('q',e.target.value)}/>
+      <AccountSearch initial={params.get('q')||''} commit={value=>update('q',value)}/>
       <select aria-label="الدور" value={params.get('role')||''} onChange={e=>update('role',e.target.value)}><option value="">جميع الأدوار</option>{(data?.roles||Object.keys(roles)).map(r=><option key={r} value={r}>{roles[r]||r}</option>)}</select>
       <select aria-label="حالة الحساب" value={params.get('active')||''} onChange={e=>update('active',e.target.value)}><option value="">كل الحالات</option><option value="true">مفعّل</option><option value="false">موقوف</option></select>
     </div>

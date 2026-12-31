@@ -1,3 +1,5 @@
+import {API_BASE_URL} from '../api/reliable.js';
+import {policy, isolatedLesson, readLesson, lessonUrl} from './isolation.js';
 import { useEffect, useRef, useState } from 'react';
 
 import { useCheckpointStore } from '../activity/checkpoint.js';
@@ -45,7 +47,7 @@ function useOrbit(frame, src, preview) {
 
 // Keep the policy before any uploaded markup. Never grant allow-same-origin.
 const prefix = `<!doctype html><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>img,video{max-width:100%;object-fit:contain}html{scrollbar-width:thin}</style>
@@ -91,21 +93,21 @@ export default function HtmlPlayer({ src, token, title = 'محتوى تفاعل�
     setPage(null);
     setFit(true);
     setFullscreenError(false);
-    fetch(src, {
+    const timeout = setTimeout(()=>controller.abort(), 60000);
+    let active = true;
+    Promise.resolve().then(()=>fetch(lessonUrl(src,API_BASE_URL), {
+      cache:'no-store', referrerPolicy:'no-referrer',
       signal: controller.signal, credentials: 'omit', redirect: 'error',
       headers: token ? { Authorization: 'Bearer ' + token } : {},
-    }).then(response => {
-      if (!response.ok) throw new Error();
-      return response.text();
-    }).then(text => {
-      if (!controller.signal.aborted) setPage({ src, html: prefix + text });
+    })).then(readLesson).then(text => {
+      if (active) setPage({ src, token, html: isolatedLesson(prefix + text) });
     }).catch(() => {
-      if (!controller.signal.aborted) setPage({ src, error: true });
-    });
-    return () => controller.abort();
+      if (active) setPage({ src, token, error: true });
+    }).finally(()=>clearTimeout(timeout));
+    return () => { active=false; clearTimeout(timeout); controller.abort(); };
   }, [src, token, started, version]);
   if (!started) return <button type="button" onClick={() => setStarted(true)}>معاينة ملف HTML</button>;
-  if (page?.src !== src) return <p role="status">تحميل المحتوى التفاعلي…</p>;
+  if (!page || page.src !== src || page.token !== token) return <p role="status">تحميل المحتوى التفاعلي…</p>;
   if (page.error) return <p role="alert">تعذّر تحميل المحتوى. <button type="button" onClick={() => retry(v => v + 1)}>إعادة المحاولة</button></p>;
   return <div ref={container} className={'wm-player'+(preview?' wm-preview':'')}>
     <div className="wm-tools">
@@ -122,7 +124,7 @@ export default function HtmlPlayer({ src, token, title = 'محتوى تفاعل�
       {fullscreenError && <span role="status">تعذّر فتح ملء الشاشة في هذا المتصفح.</span>}
     </div>
     <iframe ref={frame} title={title} sandbox="allow-scripts" referrerPolicy="no-referrer"
-      allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'"
+      allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'; payment 'none'; usb 'none'; display-capture 'none'; fullscreen 'none'"
 
       srcDoc={page.html} />
   </div>;

@@ -28,3 +28,12 @@ dist-ssr
 
 # Local admin backups
 AdminApp.jsx.admin-backup
+
+# Local credentials and private backups
+.env
+.env.*
+*.dump
+*.dump.age
+*.age
+*.pem
+*.key

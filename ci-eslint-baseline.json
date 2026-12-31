@@ -1,0 +1,90 @@
+{
+  "src/app/layouts/AppLayout.jsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/app/routing/routes.jsx": {
+    "react-refresh/only-export-components": {
+      "count": 16
+    }
+  },
+  "src/components/BeeExperience.jsx": {
+    "react-hooks/refs": {
+      "count": 5
+    }
+  },
+  "src/features/admin/Accounts.jsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/CompactMenu.jsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/ContentEditor.jsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "src/features/admin/Dashboard.jsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "src/features/admin/materials/PrintSheet.jsx": {
+    "no-irregular-whitespace": {
+      "count": 2
+    }
+  },
+  "src/features/admin/videoUpload.js": {
+    "preserve-caught-error": {
+      "count": 2
+    }
+  },
+  "src/features/platform/domain/studyPlan.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/features/platform/presentation/Notebook.jsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/features/platform/presentation/pages/TeacherCurriculumPage.jsx": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/lib/beeConfig.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/shared/api/reliable.js": {
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "src/shared/exams/ExamInput.jsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/shared/feedback/ActionDialog.jsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "src/shared/media/HtmlPlayer.jsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  }
+}

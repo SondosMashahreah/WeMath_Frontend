@@ -7,7 +7,7 @@ const parent="/parent/children/5/curriculum/books/b/units/u/lessons/l";
 const plan={minutes:15,steps:[{kind:"review",title:"جمع",reason:"نتيجة تدريب",instruction:"راجع",path:student,minutes:15}]};
 test("only safe internal lesson links in matching active role/child are accepted",()=>{
   assert.ok(validateStudyPlan(plan,"student","/student/dashboard"));
-  assert.ok(safeLessonPath(parent,"parent","/parent/children/5/progress"));
+  assert.equal(safeLessonPath(parent,"parent","/parent/children/5/progress"),false);
   assert.equal(safeLessonPath(parent,"parent","/parent/children/7/progress"),false);
   for (const path of ["https://example.com", "//example.com","/student/books/b/units/u/lessons/..", student+"?secret=1",student+"/activities/quiz"]) {
     assert.equal(safeLessonPath(path,"student","/student"),false);

@@ -1,3 +1,5 @@
+import {readDrafts, forgetDraft, saveProblem} from './materials/draftRecovery.js';
+import {download} from './api.js';
 import MaterialTools from './MaterialTools.jsx';
 import {PlanFields} from '../platform/presentation/Notebook.jsx';
 import FamilyFields from './FamilyFields.jsx';
@@ -39,7 +41,7 @@ export default function ContentEditor({ me }) {
     if (id) loadMaterial(id,controller.signal).then(setForm).catch(e => { if (!controller.signal.aborted) setError(e.message); });
     return () => controller.abort();
   }, [id, params]);
-  useEffect(() => { const warn = e => { if (dirty || uploadBusy) { e.preventDefault(); e.returnValue = ''; } }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, [dirty, uploadBusy]);
+  useEffect(() => { const warn = e => { if (dirty || uploadBusy || busy) { e.preventDefault(); e.returnValue = ''; } }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, [dirty, uploadBusy, busy]);
   const manualTitle=useRef(false);
   const lessonId=form?.payload.lesson_id;
   const label=form?.module==='quiz'?'اختبار':me.modules[form?.module]?.label;
@@ -53,14 +55,38 @@ export default function ContentEditor({ me }) {
   const field = (name, value) => { setForm(old => ({ ...old, payload: { ...old.payload, [name]: value } })); setDirty(true); setNotice(''); };
   const attempted=useRef(null);
   const draftKey='wm.cms.local.'+me.id+'.'+(id||params.toString());
-  const [backup,setBackup]=useState(null);
+  const [slot]=useState(()=>draftKey+'::'+crypto.randomUUID());
+  const [createKey,setCreateKey]=useState(()=>crypto.randomUUID());
+  const [backups,setBackups]=useState([]);
+  const [storageError,setStorageError]=useState(false);
+  const [blocked,setBlocked]=useState('');
+  const [offline,setOffline]=useState(()=>!navigator.onLine);
+  const saving=useRef(false);
+  const restored=useRef(null);
+  function exportDraft(value) {
+    download('WeMath-draft.json', JSON.stringify({title:value.title,payload:value.payload},null,2),'application/json');
+  }
+  function dismiss(item) {
+    try { forgetDraft(localStorage,item); } catch { setStorageError(true); }
+    setBackups(items=>items.filter(other=>other.key!==item.key));
+  }
   useEffect(()=>{
-    try{setBackup(JSON.parse(localStorage.getItem(draftKey)))}catch{setBackup(null)}
+    try { setBackups(readDrafts(localStorage,draftKey)); } catch { setStorageError(true); }
+    const online=()=>{attempted.current=null;setOffline(false)};
+    const disconnected=()=>setOffline(true);
+    window.addEventListener('online',online);
+    window.addEventListener('offline',disconnected);
+    return ()=>{window.removeEventListener('online',online);window.removeEventListener('offline',disconnected)};
   },[draftKey]);
   useEffect(()=>{
     if(!form||!dirty||form.status==='archived')return;
-    try{localStorage.setItem(draftKey,JSON.stringify(form))}catch{/* native leave warning remains */}
-    if(busy||uploadBusy||form.status!=='draft'||form.title.trim().length<2||attempted.current===form||blocker.state==='blocked')return;
+    try {
+      localStorage.setItem(slot,JSON.stringify({form,createKey,stamp:Date.now()}));
+      setStorageError(false);
+    } catch { setStorageError(true); }
+  },[form,dirty,slot,createKey]);
+  useEffect(()=>{
+    if(!form||!dirty||offline||blocked||busy||uploadBusy||form.status!=='draft'||form.title.trim().length<2||attempted.current===form||blocker.state==='blocked')return;
     const timer=setInterval(()=>{
       if(document.querySelector('[role="dialog"],dialog[open]'))return;
       clearInterval(timer);
@@ -68,25 +94,27 @@ export default function ContentEditor({ me }) {
       void save(null,false,true);
     },2400);
     return ()=>clearInterval(timer);
-  },[form,dirty,busy,uploadBusy,blocker.state,draftKey]);
+  },[form,dirty,busy,uploadBusy,blocker.state,offline,blocked]);
   async function save(event, leaving = false, auto = false) {
     event?.preventDefault();
-    if (busy || uploadBusy) return;
+    if (busy || uploadBusy || saving.current || offline || blocked) return;
     if (leaving && !editor.current.checkValidity()) {
       flushSync(() => blocker.reset());
       editor.current.reportValidity();
       return;
     }
-    if (!auto && !leaving && !await ask('هل تريدين حفظ التعديلات كمسودة؟', 'حفظ المسودة')) return;
+    saving.current=true;
     setBusy(true); setError('');
     try {
-      const saved = await saveDraft(id,form);
-      try{localStorage.removeItem(draftKey)}catch{/* storage unavailable */}
-      setBackup(null);
+      const saved = await saveDraft(id,form,createKey);
+      if(!saved?.id || !saved.version) throw new Error('تعذّر تأكيد الحفظ. راجعي قائمة المواد.');
+      try { localStorage.removeItem(slot); } catch { setStorageError(true); }
+      if(restored.current) dismiss(restored.current);
+      restored.current=null;
       flushSync(() => { setForm(saved); setDirty(false); setBusy(false); }); if(!auto)notify('تم حفظ المسودة بنجاح.');
       if (leaving) { blocker.proceed(); return; }
       if (!id) navigate(`/admin/content/${saved.id}`, { replace: true, state });
-    } catch (e) { if (leaving) blocker.reset(); setError(e.message); } finally { setBusy(false); }
+    } catch (e) { if (leaving) blocker.reset(); setBlocked(saveProblem(e.status)); setError(e.message); } finally { saving.current=false; setBusy(false); }
   }
   async function transition(status) {
     const action = {review:'إرسال للمراجعة', published:'نشر على المنصة', archived:'نقل للسلة وسحب من المنصة', draft:'استعادة كمسودة'}[status];
@@ -109,16 +137,29 @@ export default function ContentEditor({ me }) {
       message={uploadBusy ? 'مغادرة الصفحة ستوقف الرفع الحالي.' : busy ? 'انتظري انتهاء الطلب قبل المغادرة.' : 'هل تريدين حفظ تعديلاتك قبل مغادرة الصفحة؟'}
       onDismiss={() => { blocker.reset(); }}>
       <button type="button" onClick={() => blocker.reset()}>{uploadBusy ? 'متابعة الرفع' : 'متابعة التحرير'}</button>
-      {!busy && !uploadBusy && dirty && <button type="button" data-primary="" onClick={() => save(null,true)}>حفظ ومغادرة</button>}
+      {!busy && !uploadBusy && !offline && !blocked && dirty && <button type="button" data-primary="" onClick={() => save(null,true)}>حفظ ومغادرة</button>}
       {!busy && <button type="button" data-danger="" onClick={() => blocker.proceed()}>{uploadBusy ? 'إيقاف الرفع والمغادرة' : 'مغادرة دون حفظ'}</button>}
     </ActionDialog>}
     {back&&<Link to={back}>→ العودة إلى القسم</Link>}
     <div className="cms-heading"><div><span className="cms-eyebrow">{workspace.name} / {config.label}</span><h1>{['workshops','competitions'].includes(form.module)?(id?'تعديل الحدث':'إضافة حدث'):form.module==='initiatives'?(id?'تعديل المنشور':'إضافة منشور'):id?'تحرير المادة':'إضافة مادة جديدة'}</h1><p>اختاري مكان عرض المادة، ثم أضيفي المحتوى واحفظي المسودة.</p></div><span className={`cms-badge ${form.status}`}>{STATUS[form.status]}</span></div>
     {params.get("lesson") && <div className="wm-links"><Link to="/admin/coverage">→ خريطة اكتمال المحتوى</Link><strong>{chosenBook && curriculumBookLabel(chosenBook)} · {chosenBook?.units.find(u => u.lessons.some(l => l.id === form.payload.lesson_id))?.title} · {chosenBook?.units.flatMap(u => u.lessons).find(l => l.id === form.payload.lesson_id)?.title}</strong></div>}
     {!back && form.module === 'workshops' && <p><Link to={`/admin/workshops?${new URLSearchParams({ workspace: form.workspace_id, category: form.payload.category || 'directorates', ...(form.payload.event_date ? { month: form.payload.event_date.slice(0, 7), day: form.payload.event_date, view: 'day' } : {}) })}`}>← العودة إلى تقويم الورشات</Link> · الموعد مطلوب لنشر الورشة؛ يمكن حفظ المسودة قبل تحديده.</p>}
-    {backup&&!dirty&&backup.version===form.version&&form.status!=='archived'&&<p>توجد مسودة محلية غير متزامنة.
-      <button onClick={()=>{manualTitle.current=true;patch({title:backup.title,payload:backup.payload});setBackup(null)}}>استعادة</button>
-      <button onClick={()=>{setBackup(null);localStorage.removeItem(draftKey)}}>تجاهل</button></p>}
+    {offline && <p role="status">انقطع الاتصال. سيعود الحفظ التلقائي للمسودات عند عودة الإنترنت. أبقي الصفحة مفتوحة.</p>}
+    {storageError && <p role="alert">تعذّر استخدام التخزين المحلي. احتفظي بنسخة قبل المغادرة.</p>}
+    {blocked && <p role="alert">{blocked} <a href={id ? '/admin/content/'+id : '/admin/manage'} target="_blank" rel="noopener noreferrer">مراجعة في تبويب جديد</a></p>}
+    {(dirty || blocked) && (offline || storageError || blocked || error) && <button type="button" onClick={()=>exportDraft(form)}>تنزيل نسخة نصية من التعديلات</button>}
+    {!dirty && backups.map(item=><section className="cms-panel" key={item.key}>
+      <p>مسودة محلية غير متزامنة · {item.form.title}</p>
+      {item.form.version===form.version && form.status!=='archived' ?
+        <button type="button" onClick={()=>{
+          restored.current=item;
+          if(!id && item.createKey)setCreateKey(item.createKey);
+          manualTitle.current=true;
+          patch({title:item.form.title,payload:item.form.payload});
+        }}>استعادة التعديلات</button> : <p>نسخة مختلفة عن الحالية. نزّليها للمقارنة.</p>}
+      <button type="button" onClick={()=>exportDraft(item.form)}>تنزيل النص</button>
+      <button type="button" onClick={async()=>{if(await ask('حذف النسخة المحلية؟','حذف'))dismiss(item)}}>تجاهل</button>
+    </section>)}
     <div inert={busy||undefined}><MaterialTools key={id||'new'} form={form} books={books} admin={me.is_admin} canPublish={canPublish}
       locked={dirty||busy||uploadBusy} field={field} restore={values=>{manualTitle.current=true;patch({...values,status:'draft'})}}/></div>
     <form ref={editor} inert={busy || undefined} className="cms-panel cms-editor wm-author" onSubmit={save}>
@@ -162,7 +203,7 @@ export default function ContentEditor({ me }) {
         <details className="wm-upload" open={['film','parent_video','t_slides','competition_guide','workshop_guide','assistant','initiatives','competitions','workshops'].includes(form.module)||undefined}>
           <summary>{fileGroup?'إرفاق الملفات':form.module==='assistant'?'صور توضيحية (اختياري)':['workshops','competitions'].includes(form.module)?'صورة الحدث':form.module==='initiatives'?'إضافة صورة أو فيديو':['film','parent_video'].includes(form.module)?'إضافة فيديو':form.module==='t_slides'?'رفع العرض التقديمي':form.module==='story_video'?'إضافة صورة أو فيديو للقصة':config.teacherLibrary||form.module==='plan'?'إضافة ملف للمعلّم':['game','parent_games'].includes(form.module)?'رفع لعبة HTML':'إضافة محتوى بصري أو تفاعلي'}</summary>
         <MediaEditor teacherLibrary={!!config.teacherLibrary} category={form.payload.category} value={form.payload.media || []} onChange={items => field('media', items)} workspaceId={form.workspace_id} module={form.module} onBusy={setUploadBusy} /></details>}
-      <div className="cms-actions"><button className="cms-primary" disabled={busy || uploadBusy || form.status === 'archived'}>{busy ? 'جاري الحفظ…' : 'حفظ المسودة'}</button>{id && <><button type="button" disabled={busy || uploadBusy || dirty || form.status === 'archived'} onClick={() => transition('review')}>إرسال للمراجعة</button>{canPublish && <><button type="button" disabled={busy || uploadBusy || dirty || form.status==='archived'} onClick={() => transition('published')}>نشر على المنصة</button><button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('archived')}>نقل للسلة وسحب من المنصة</button></>}{form.status === 'archived' && <button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('draft')}>استعادة كمسودة</button>}</>}</div>
+      <div className="cms-actions"><button className="cms-primary" disabled={busy || uploadBusy || offline || !!blocked || form.status === 'archived'}>{busy ? 'جاري الحفظ…' : 'حفظ المسودة'}</button>{id && <><button type="button" disabled={busy || uploadBusy || dirty || form.status === 'archived'} onClick={() => transition('review')}>إرسال للمراجعة</button>{canPublish && <><button type="button" disabled={busy || uploadBusy || dirty || form.status==='archived'} onClick={() => transition('published')}>نشر على المنصة</button><button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('archived')}>نقل للسلة وسحب من المنصة</button></>}{form.status === 'archived' && <button type="button" disabled={busy || uploadBusy || dirty} onClick={() => transition('draft')}>استعادة كمسودة</button>}</>}</div>
       <p className="cms-muted">{dirty ? 'تغييرات بانتظار الحفظ. تُحفظ المسودات تلقائيًا بعد التوقف عن الكتابة.' : 'أي تعديل على مادة منشورة يبقى مسودة؛ النسخة المنشورة لا تتغير حتى تعيدي نشرها أو تسحبيها بنقلها للسلة.'}</p>
     </form>
   </>;

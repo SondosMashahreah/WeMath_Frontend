@@ -7,7 +7,7 @@ export async function cmsRequest(path, { method = 'GET', body, token = getAdminT
   if (response.status === 204) return null;
   if (!response.ok) {
     if (response.status === 401 && token === getAdminToken()) { setAdminToken(null); window.dispatchEvent(new Event('cms-expired')); }
-    throw new Error(failure(response.status,data));
+    throw Object.assign(new Error(failure(response.status,data)), {status:response.status});
   }
   return data;
 }

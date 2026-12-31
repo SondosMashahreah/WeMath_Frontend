@@ -45,7 +45,7 @@ export default function AdminApp() {
   async function login(e) {
     e.preventDefault(); setBusy(true); setError('');
     const body = Object.fromEntries(new FormData(e.currentTarget));
-    try { const session = await cmsRequest('/api/auth/login', { method: 'POST', body, token: null }); const profile = await cmsRequest('/api/cms/me', { token: session.access_token }); setAdminToken(session.access_token); navigate("/admin",{replace:true}); setMe(profile); }
+    try { const session = await cmsRequest('/api/auth/login', { method: 'POST', body, token: null }); const profile = await cmsRequest('/api/cms/me', { token: session.access_token }); setAdminToken(session.access_token); if (!/^\/admin\/content\/(new|[0-9]+)$/.test(location.pathname)) navigate("/admin",{replace:true}); setMe(profile); }
     catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   useEffect(()=>{

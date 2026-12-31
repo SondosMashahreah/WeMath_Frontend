@@ -13,9 +13,9 @@ export function draftBody({title, workspace_id, module, payload, version}) {
   return {title, workspace_id, module, payload:fields, ...(version ? {version} : {})};
 }
 
-export function saveDraft(id, form) {
+export function saveDraft(id, form, createKey) {
   const body = draftBody(form);
-  return id ? cmsRequest(path(id), {method:'PUT', body}) : post(root, body);
+  return id ? cmsRequest(path(id), {method:'PUT', body}) : post(root, createKey ? {...body,create_key:createKey} : body);
 }
 
 export function copyToLesson(form, lessonId) {

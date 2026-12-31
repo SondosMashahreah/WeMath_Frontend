@@ -16,20 +16,21 @@ export function stash(row,store,stats,owner,request){
   if(!row||row.status==='completed')return true;
   const key=keyFor(row);
   const previous=read('localStorage',key);
-  if(previous?.version>row.version)return false;
+
   const draft=JSON.stringify({version:row.version,revision:row.content_revision,
     checkpoint:store.snapshot(),seconds:Math.floor(stats.seconds),interactions:stats.interactions,
     hints:stats.hints,owner,request,saved:Date.now()});
+  // Keep a per-tab copy even when another tab writes the shared fallback.
+  try{sessionStorage.setItem(key,draft)}catch{/* Shared fallback below. */}
+  if(previous?.version>row.version)return false;
   try{localStorage.setItem(key,draft);return true}
-  catch{
-    try{sessionStorage.setItem(key,draft)}catch{/* keep the in-memory edit */}
-    return false;
-  }
+  catch{return false}
 }
 export function restore(row){
   const key=keyFor(row);
-  const draft=['localStorage','sessionStorage'].map(s=>read(s,key)).filter(Boolean)
-    .sort((a,b)=>(b.saved||0)-(a.saved||0))[0];
+  const tab=read('sessionStorage',key);
+  const draft=tab && tab.revision===row.content_revision && Date.now()-tab.saved<=lifetime
+    ? tab : read('localStorage',key);
   if(!draft)return null;
   const acknowledged=draft.request&&draft.request===row.last_write_key&&draft.version+1===row.version;
   if(row.status==='completed'||(draft.saved&&Date.now()-draft.saved>lifetime)||

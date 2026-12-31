@@ -86,11 +86,14 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
       xhr.setRequestHeader('Authorization', `Bearer ${getAdminToken()}`); xhr.setRequestHeader('Content-Type', isHtml(file) ? 'application/octet-stream' : file.type);
       xhr.upload.onprogress = e => { if (e.lengthComputable && mounted.current) setProgress(Math.round(e.loaded / e.total * 100)); };
       xhr.onload = () => { let body; try { body = JSON.parse(xhr.responseText); } catch { reject(new Error('تعذر قراءة نتيجة الرفع')); return; } if (xhr.status >= 200 && xhr.status < 300) resolve(body); else reject(new Error(typeof body.detail === 'string' ? body.detail : 'تعذر الرفع؛ تحقق من الجلسة والملف')); };
+      xhr.timeout = 300000;
+      xhr.ontimeout = () => reject(new Error("انتهت مهلة الرفع. راجعي المرفقات قبل المحاولة مجددًا."));
       xhr.onerror = () => reject(new Error('انقطع الاتصال أثناء الرفع. حاول مجددًا.'));
       xhr.onabort = () => reject(new Error('تم إلغاء الرفع.'));
       xhr.send(file);
     });
   }
+  const [retryFiles,setRetryFiles]=useState([]);
   async function select(files) {
     if (uploading.current || removing || !files.length) return;
     setError(''); setDragging(false);
@@ -104,6 +107,7 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
       usage?.pending?.some(row => row.filename === file.name));
     if (pending && !await ask('يوجد رفع معلّق باسم «' + pending.name + '». عند تطابق الملف سيُستكمل الرفع من آخر جزء محفوظ.', 'متابعة الرفع')) return;
     if (!mounted.current || uploading.current) return;
+    setRetryFiles([]);
     uploading.current = true; setBusy(true); onBusy(true); const added = [];
     try {
       for (const original of files) {
@@ -118,7 +122,7 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
       notify('اكتمل الرفع. احفظي المسودة لتثبيت المرفقات.');
     } catch (e) { if (mounted.current) {
       if (/^(تم إلغاء الرفع|توقف الرفع)/.test(e.message)) notify(e.message, 'info');
-      else setError(e.message);
+      else { setRetryFiles(files.slice(added.length)); setError(e.message); }
     } }
     finally { active.current=null; uploading.current = false; if (mounted.current) { if (added.length) onChange([...value, ...added]); setBusy(false); onBusy(false); setLocalPreview(null); } }
   }
@@ -167,6 +171,10 @@ export default function MediaEditor({ value = [], onChange, workspaceId, module,
         (videoOnly ? '' : 'JPG · PNG · WebP حتى 8 MB · ') + 'MP4 · WebM ' + (usage?.enabled===false?'64 MB':'2 GB')}</small>
       <input ref={input} type="file" multiple accept={types.join(',')} disabled={busy} aria-label="اختيار من الجهاز"
         onChange={e => { select(Array.from(e.target.files)); e.target.value = ''; }} />
+    </div>}
+    {!busy && retryFiles.length>0 && <div className="cms-actions">
+      <button type="button" disabled={removing} onClick={()=>select(retryFiles)}>إعادة محاولة رفع الملفات المتبقية ({retryFiles.length})</button>
+      <button type="button" onClick={()=>setRetryFiles([])}>تجاهل الملفات المتبقية</button>
     </div>}
     {busy && <><progress max={100} value={progress} aria-label="تقدم الرفع" /><span role="status">جاري رفع {localPreview?.name} — {progress}% {detail}</span>
       {localPreview?.kind==='video'&&usage?.enabled!==false&&

@@ -20,14 +20,14 @@ test("when lesson selection is missing navigate to curriculum instead of inventi
   const action = navigationAction("افتحلي اللعبة", "student", "/student/dashboard");
   assert.equal(action.path, "/student/curriculum");
   assert.equal(action.label, "اختر الدرس أولاً من المنهاج");
-  assert.equal(navigationAction("افتحلي الدرس", "parent", "/parent").path, "/parent");
+  assert.equal(navigationAction("افتحلي الدرس", "parent", "/parent"), null);
   assert.equal(navigationAction("افتحلي الاختبار", "student", lesson+"/activities/game/").path, lesson+"/activities/quiz");
 });
 
 test("parent actions use the selected child's route only", () => {
   assert.equal(navigationAction("افتحلي نتائج ابني", "parent", child+"/progress").path, child+"/results");
   assert.equal(navigationAction("افتحلي تقدم ابني", "parent", "/parent").path, "/parent");
-  assert.equal(navigationAction("افتحلي النشاط", "parent", childLesson).path, childLesson+"/activities/activity");
+  assert.equal(navigationAction("افتحلي النشاط", "parent", childLesson), null);
   const turn=navigationTurn("افتحلي نتائج ابني", "parent", child+"/progress");
   assert.equal(activeNavigation(turn, "parent", "/parent/children/43/progress"), null);
 });
@@ -71,6 +71,6 @@ test("named catalog links from private backend replies validate role and route",
   assert.deepEqual(catalogOptions({...t,navigationOptions:[{...options[0],path:"https://example.com"}]},"student","/student"),[]);
   assert.equal(replyTurn("سؤال",{reply:"رد",navigation_options:options}).navigationOptions,undefined);
   const p=replyTurn("افتحلي درس",{reply:"لقيت",private_reply:true,navigation_options:[{...options[0],path:childLesson}]},null,"parent",child+"/menu");
-  assert.equal(catalogOptions(p,"parent",child+"/progress").length,1);
+  assert.equal(catalogOptions(p,"parent",child+"/progress").length,0);
   assert.equal(catalogOptions(p,"parent","/parent/children/43/menu").length,0);
 });

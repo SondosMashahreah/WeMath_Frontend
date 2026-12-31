@@ -53,6 +53,7 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
   const save=useCallback(()=>{
     const ctx=current.current;
     if(!ctx?.row||ctx.row.status==='completed'||!ctx.dirty)return Promise.resolve(true);
+    if(ctx.stopped)return Promise.resolve(false);
     if(ctx.flight)return ctx.flight;
     const {store,counters}=ctx;
     async function flush(){
@@ -85,8 +86,9 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
           if(store.version()===revision)break;
         }catch(e){
           if(e.status===422)ctx.pending=null;
+          if([401,403,404,409,410].includes(e.status))ctx.stopped=true;
           const stored=cache(ctx);
-          if(stored&&current.current===ctx)setError(e.status?e.message:'الاتصال منقطع. بقيت إجاباتك على هذا الجهاز.');
+          if((stored||ctx.stopped)&&current.current===ctx)setError(e.status?e.message:'الاتصال منقطع. بقيت إجاباتك على هذا الجهاز.');
           return false;
         }
       }
@@ -109,6 +111,7 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
     const unsubscribe=store.subscribe(schedule);
     if(ctx.dirty)schedule();
     const tick=setInterval(()=>{
+      if(ctx.stopped)return;
       if(ctx.row.until&&Date.now()>=ctx.row.until){ctx.dirty=true;sync();return}
       const s=ctx.counters;
       if(document.visibilityState==='visible'&&Date.now()-s.lastInput<30000){
@@ -116,12 +119,19 @@ export function useActivitySession({lessonId,activity,item,resourceKey,readOnly}
       }
     },1000);
     const periodic=setInterval(sync,10000);
+    const warn=event=>{
+      if(!ctx.dirty)return;
+      cache(ctx);
+      event.preventDefault();
+      event.returnValue='';
+    };
+    window.addEventListener('beforeunload',warn);
     const leave=()=>{ctx.counters.lastInput=0;cache(ctx);sync()};
     const hide=()=>{if(document.visibilityState==='hidden')leave()};
     document.addEventListener('visibilitychange',hide);
     window.addEventListener('online',sync);
     window.addEventListener('pagehide',leave);
-    return()=>{unsubscribe();clearTimeout(timer);clearTimeout(backup);clearInterval(tick);clearInterval(periodic);
+    return()=>{window.removeEventListener('beforeunload',warn);unsubscribe();clearTimeout(timer);clearTimeout(backup);clearInterval(tick);clearInterval(periodic);
       cache(ctx);document.removeEventListener('visibilitychange',hide);
       window.removeEventListener('online',sync);window.removeEventListener('pagehide',leave)};
   },[active,store,save,cache]);

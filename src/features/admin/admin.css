@@ -86,3 +86,6 @@
  .cms-root .cms-login-form {gap:12px;padding-block:22px}
  .cms-root .cms-login-art h1 {font-size:clamp(35px,6vh,48px)}
 }
+
+.cms-root :is(h1,h2,h3,p,td,th,button,a,bdi,[role="alert"]) { overflow-wrap: anywhere; }
+.cms-root :is(.cms-panel,.cms-actions,.cms-grid > *) { min-inline-size: 0; }

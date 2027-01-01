@@ -19,20 +19,7 @@ export function useWeMathAI(role = "visitor") {
     if (!value || pending.current) return false;
 
     const navigation = navigationTurn(value, role, contextPath || "");
-    if (navigation) {
-      setTurns(previous => [...previous, navigation].slice(-5));
-      setError("");
-      return navigation;
-    }
-
     const local = role !== "visitor" && ownNameReply(value, accountName);
-    if (local) {
-      const turn = { message: value, reply: local, localOnly: true };
-      setTurns(previous => [...previous, turn].slice(-5));
-      setError("");
-      return turn;
-    }
-
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -46,9 +33,17 @@ export function useWeMathAI(role = "visitor") {
     };
 
     try {
+      if (navigation || local) {
+        const check = role === "student" && await apiRequest("/api/ai/student/exam", { signal: controller.signal });
+        if (controller.signal.aborted) return false;
+        const turn = check?.exam_locked ? { message: value, reply: check.reply, localOnly: true }
+          : navigation || { message: value, reply: local, localOnly: true };
+        setTurns(previous => [...previous, turn].slice(-5));
+        return turn;
+      }
       const result = role === "teacher"
         ? await teacherRequest(endpoint, { ...options, teacher: true })
-        : await apiRequest(endpoint, { ...options, auth: role !== "visitor" });
+        : await apiRequest(endpoint, { ...options, auth: true });
       if (controller.signal.aborted) return false;
       if (typeof result?.reply !== "string" || !result.reply.trim()) {
         throw new Error("لم يصل رد صالح من Algo. حاول مرة أخرى.");

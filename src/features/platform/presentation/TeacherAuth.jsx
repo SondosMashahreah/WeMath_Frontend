@@ -22,6 +22,7 @@ export default function TeacherAuth({ mode = "login", onModeChange, onComplete, 
       <label>كلمة المرور<input name="password" type="password" dir="ltr" required minLength={8} maxLength={128} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
       {mode === "register" && <label>المدرسة (اختياري)<input name="school" maxLength={150} /></label>}
       {error && <p role="alert">{error}</p>}
+    {mode === "register" && <small>قبل التسجيل، اطّلع على <a href="/privacy" target="_blank" rel="noreferrer">سياسة الخصوصية</a> و<a href="/terms" target="_blank" rel="noreferrer">شروط الاستخدام</a>.</small>}
       <button className="student-primary-button" disabled={busy}>{busy ? "جاري المتابعة…" : mode === "login" ? "دخول" : "إنشاء حساب"}</button>
       <button className="student-secondary-button" type="button" disabled={busy} onClick={() => { onModeChange(mode === "login" ? "register" : "login"); setError(""); }}>{mode === "login" ? "إنشاء حساب معلّم" : "لدي حساب — تسجيل الدخول"}</button>
     </form>

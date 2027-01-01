@@ -37,7 +37,9 @@ const documentRoutes = kind => [
   { path: ":documentId", element: <TeacherDocumentPage kind={kind} /> },
   { path: ":documentId/edit", element: <TeacherDocumentEditorPage kind={kind} /> },
 ];
-export const routes = [{ path: "/admin/*", element: <Suspense fallback={<PanelState fullscreen title="جاري تحميل لوحة الإدارة…"/>}><AdminApp /></Suspense>, errorElement: <RouteErrorPage /> }, {
+export const routes = [
+  ...["/privacy","/terms"].map(path => ({path, lazy: async () => ({Component:(await import("../../features/privacy/PrivacyPage.jsx")).default}), errorElement:<RouteErrorPage/>})),
+  { path: "/admin/*", element: <Suspense fallback={<PanelState fullscreen title="جاري تحميل لوحة الإدارة…"/>}><AdminApp /></Suspense>, errorElement: <RouteErrorPage /> }, {
   path: "/", element: <AppLayout />, errorElement: <RouteErrorPage />,
   children: [
     { index: true, element: null },

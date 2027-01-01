@@ -28,7 +28,7 @@ export function useWeMathAI(role = "visitor") {
     const endpoint = agentEndpoint(role);
     const options = {
       method: "POST",
-      body: { message: value, history: conversationHistory(turns), ...(contextPath ? { context_path: contextPath } : {}), ...(resourceKey ? { resource_key: resourceKey } : {}) },
+      body: { message: value, history: conversationHistory(turns).slice(-6), ...(contextPath ? { context_path: contextPath } : {}), ...(resourceKey ? { resource_key: resourceKey } : {}) },
       signal: controller.signal,
     };
 
@@ -52,7 +52,9 @@ export function useWeMathAI(role = "visitor") {
       setTurns(previous => [...previous, turn].slice(-5));
       return turn;
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure.message);
+      if (!controller.signal.aborted) setError(failure.status === 429
+        ? "وصلت لحد الطلبات. انتظر قبل إعادة المحاولة، سؤالك محفوظ في مربع الكتابة."
+        : failure.message);
       return false;
     } finally {
       if (pending.current === controller) {

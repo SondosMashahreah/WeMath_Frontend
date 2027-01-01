@@ -32,7 +32,7 @@ function summary(page) {
   const links=children(page.path);
   if (page.path!=='/') links.unshift(pages.get('/'));
   return '<main><h1>'+escape(page.label)+'</h1><p>'+escape(page.description)+'</p>'+
-    '<nav aria-label="أقسام المنصة"><ul>'+links.map(item=>'<li><a href="'+item.path+'">'+escape(item.label)+'</a></li>').join('')+'</ul></nav></main>';
+    '<nav aria-label="أقسام المنصة"><ul>'+links.map(item=>'<li><a href="'+item.href+'">'+escape(item.label)+'</a></li>').join('')+'</ul></nav></main>';
 }
 
 export function emitSeo(dir, env) {
@@ -53,7 +53,7 @@ export function emitSeo(dir, env) {
   save('wm-shell.html',shell);
   for (const root of privateRoots) save(root+'/index.html',shell);
   for (const path of pages.keys()) save(path==='/'?'index.html':path.slice(1)+'/index.html',render(path));
-  const urls=origin?[...pages.keys()].map(path=>'  <url><loc>'+escape(origin+path)+'</loc></url>'):[];
+  const urls=origin?[...pages.values()].map(page=>'  <url><loc>'+escape(origin+page.href)+'</loc></url>'):[];
   save('sitemap.xml',['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',...urls,'</urlset>',''].join('\n'));
   // Crawlers must be able to see the noindex response on private routes.
   save('robots.txt','User-agent: *\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''));

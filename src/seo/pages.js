@@ -4,7 +4,9 @@ export const defaultOrigin = 'https://wemath.onrender.com';
 export const pages = new Map();
 
 function page(path, label, description, type='CollectionPage') {
-  pages.set(path, {path, label, title:label+' | WE MATH', description, type});
+  // Render serves directory indexes only for requests ending with a slash.
+  const href = path === '/' ? '/' : path + '/';
+  pages.set(path, {path, href, label, title:label+' | WE MATH', description, type});
 }
 page('/', 'تعلّم الرياضيات في فلسطين', 'استكشف الرياضيات مع WE MATH عبر الأنشطة التفاعلية والمسابقات والورشات والمبادرات التعليمية للطلاب والمعلمين في فلسطين.', 'WebPage');
 page('/workshops', 'ورشات الرياضيات', 'تصفّح تقويم ورشات الرياضيات للوزارة والمديريات والجامعات والمؤسسات، واطّلع على الورشات العالمية وأرشيف اللقاءات.');
@@ -50,7 +52,7 @@ export function metadata(pathname, origin) {
   if (!current) return result;
   result.names.description = current.description;
   if (!index) return result;
-  const url = origin + current.path;
+  const url = origin + current.href;
   result.canonical = url;
   result.properties = {
     'og:type':'website', 'og:locale':'ar_PS', 'og:site_name':'WE MATH',

@@ -1,3 +1,4 @@
+import { localCompetitions } from "../../../seo/pages.js";
 import MediaGallery from '../../../shared/media/MediaGallery.jsx';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, hiveItem } from '../domain/navigation.js';
@@ -13,15 +14,15 @@ import WorkshopCalendar from '../../../shared/calendar/WorkshopCalendar.jsx';
 import './competition-guide.css';
 
 const LOCAL = [
-  hiveItem('local-inclusive-math-tools', 'مسابقة إنتاج وسائل الرياضيات التعليمية لذوي الإعاقة', {
+  hiveItem('local-inclusive-math-tools', localCompetitions['local-inclusive-math-tools'], {
     kind: 'competition-logo', logo: '/competitions/inclusive-math-tools.png', frontLines: [],
     backLines: ['مسابقة إنتاج وسائل', 'الرياضيات التعليمية', 'لذوي الإعاقة'],
   }),
-  hiveItem('local-math-tools', 'مسابقة إنتاج وسائل الرياضيات التعليمية', {
+  hiveItem('local-math-tools', localCompetitions['local-math-tools'], {
     kind: 'competition-logo', logo: '/competitions/math-tools.png', frontLines: [],
     backLines: ['مسابقة إنتاج وسائل', 'الرياضيات التعليمية'],
   }),
-  hiveItem('local-super-pi', 'سوبر باي فلسطين', {
+  hiveItem('local-super-pi', localCompetitions['local-super-pi'], {
     kind: 'competition-logo', logo: '/competitions/super-pi-palestine.png', frontLines: [],
     backLines: ['سوبر باي فلسطين'],
   }),

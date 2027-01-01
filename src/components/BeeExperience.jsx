@@ -95,7 +95,7 @@ export default function BeeExperience({ active = true, modalOpen = false, skipIn
             onClick={() => engine.current?.muteIntro()}>كتم الصوت</button>
         )}
       </>}
-      <h1 className="sr-only">WE MATH</h1>
+      <h1 className="sr-only">WE MATH · تعلّم الرياضيات في فلسطين</h1>
       <p className="sr-only" role="status" aria-live="polite" dir="rtl">
         {finished ? "اضغطي على السداسي الكبير لإظهار جميع الأقسام." : "تعمل الافتتاحية الآن. يمكن تجاوزها بمفتاح Escape."}
       </p>

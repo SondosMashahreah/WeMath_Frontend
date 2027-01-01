@@ -12,7 +12,6 @@ export default function AppLayout() {
   const [skipIntro] = useState(() => pathname !== "/");
   const access = /^\/(student|parent|teachers)\/(login|register|access)$/.test(pathname), atHome = pathname === "/";
   useEffect(()=>{if(atHome || access)rememberHome(true);},[atHome,access]);
-  useEffect(() => { document.title = `WE MATH${atHome ? "" : " · " + ({ student: "الطالب", parent: "الأهل", teachers: "المعلّم", workshops: "الورشات", competitions: "المسابقات", initiatives: "المبادرات", assistant: "Algo" }[pathname.split("/")[1]] || "المنصة")}`; }, [pathname, atHome]);
   return <div className="student-experience-root" style={{ "--background": BEE_THEME.background, "--ink": BEE_THEME.ink, "--icon": BEE_THEME.icon, "--student-cream": BEE_THEME.cream }}>
 {(visitedHome || atHome || access) && <BeeExperience
   active={atHome || access}

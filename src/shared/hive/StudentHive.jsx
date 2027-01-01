@@ -37,7 +37,7 @@ function CellContent({ item, back = false }) {
   if (item.logo && !back) {
     return (
       <span className="student-cell-content student-competition-logo-face">
-        <img className="student-competition-logo" src={item.logo} alt="" draggable="false" />
+        <img className="student-competition-logo" src={item.logo} alt={item.label || ""} draggable="false" />
       </span>
     );
   }

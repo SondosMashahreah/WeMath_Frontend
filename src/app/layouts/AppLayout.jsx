@@ -1,3 +1,4 @@
+import { lookup } from "../../seo/pages.js";
 import PanelState from '../../shared/ux/PanelState.jsx';
 import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -7,7 +8,13 @@ import { HOME_PATHS } from "../../shared/routing/paths.js";
 import "../../features/student/presentation/student.css";
 import "../../features/platform/platform.css";
 export default function AppLayout() {
-  const { pathname } = useLocation(), navigate = useNavigate();
+  const { pathname, search, hash, state } = useLocation(), navigate = useNavigate();
+  const href = lookup(pathname)?.href;
+  useEffect(() => {
+    if (href && href !== pathname) {
+      navigate({ pathname: href, search, hash }, { replace: true, state });
+    }
+  }, [href, pathname, search, hash, state, navigate]);
   const [visitedHome,rememberHome] = useState(false);
   const [skipIntro] = useState(() => pathname !== "/");
   const access = /^\/(student|parent|teachers)\/(login|register|access)$/.test(pathname), atHome = pathname === "/";

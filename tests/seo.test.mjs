@@ -27,7 +27,9 @@ test('only public routes have distinct, linked static documents and schema',t=>{
   assert.ok(read('robots.txt').includes('Sitemap: '+origin+'/sitemap.xml'));
   const seen=new Set(),descriptions=new Set();
   for (const url of urls) {
-    const path=new URL(url).pathname;
+    const href=new URL(url).pathname;
+    assert.ok(href.endsWith('/'),href);
+    const path=href.slice(0,-1)||'/';
     assert.ok(/^\/(?:$|assistant|workshops|competitions|initiatives)/.test(path));
     assert.equal(new URL(url).origin,origin);
     const file=path==='/'?'index.html':path.slice(1)+'/index.html';
@@ -40,6 +42,7 @@ test('only public routes have distinct, linked static documents and schema',t=>{
     assert.equal(d.querySelector('main h1').textContent,pages.get(path).label);
     assert.equal(JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@graph'][1].url,url);
     assert.match(d.querySelector('[name=robots]').content,/^index,/);
+    for (const a of d.querySelectorAll('main nav a')) assert.ok(urls.includes(origin+a.getAttribute('href')));
     seen.add(d.title);
     descriptions.add(d.querySelector('[name=description]').content);
     dom.window.close();

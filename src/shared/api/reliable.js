@@ -1,3 +1,4 @@
+import {reportSignal} from './signals.js';
 const defaultOrigin = import.meta.env?.PROD ? globalThis.location?.origin || '' : 'http://127.0.0.1:8100';
 export const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL?.trim() || defaultOrigin).replace(/\/$/, '');
 
@@ -44,6 +45,7 @@ export async function requestJSON(url, init) {
       return {response, data};
     } catch (error) {
       if (init.signal?.aborted) throw new DOMException('Aborted','AbortError');
+      if (!(error instanceof SyntaxError)) reportSignal("network");
       const message = controller.signal.aborted ? 'تأخر الخادم في الرد. راجعي حالة الطلب قبل إعادة المحاولة.'
         : error instanceof SyntaxError ? 'وصل رد غير متوقع من الخادم. أعيدي المحاولة بعد قليل.'
         : 'تعذّر الاتصال بالمنصة. تحققي من الإنترنت وحاولي مجددًا.';
@@ -57,6 +59,7 @@ export async function requestJSON(url, init) {
 
 export function failure(status, data) {
   const detail = data?.detail;
+  if (status>=500 && /^[0-9a-f]{32}$/.test(data?.request_id || "")) return "تعذّر إتمام الطلب. رقم التتبع " + data.request_id;
   if (typeof detail==='string' && /[ء-ي]/.test(detail) && status!==500) return detail;
   return ({
     401:'انتهت الجلسة أو بيانات الدخول غير صحيحة. سجّلي الدخول مجددًا.',

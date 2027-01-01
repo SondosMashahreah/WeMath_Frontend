@@ -1,3 +1,4 @@
+import HealthPanel from "./HealthPanel.jsx";
 import PanelState from '../../shared/ux/PanelState.jsx';
 import { useState, useId } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
@@ -166,6 +167,7 @@ export function Overview(){
       <Activity data={data} days={days} setDays={setDays}/>
       <Roles counts={data.roles} users={data.users} labels={roles}/>
     </div>
+    <HealthPanel/>
     <section className="cms-panel"><h2>تخزين المرفقات</h2>
       <b dir="ltr">{(data.media_bytes/1048576).toFixed(2)} MB</b> · وجهة الملفات الجديدة {data.storage==='supabase'?'Supabase Storage':'قاعدة البيانات'}</section>
   </>;

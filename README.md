@@ -1,32 +1,27 @@
-# WE MATH Frontend
+# WE MATH | الواجهة
 
-React + Vite + Three.js. الواجهة تحتفظ بافتتاحية المنصة وخلاياها وألوانها وأحجامها، وتستخدم حسابات فعلية من باك FastAPI.
+منصة رياضيات عربية للطالب والمعلم والأهل وفريق المحتوى. الواجهة React وVite وReact Router وThree.js. يوفر [الباك](https://github.com/SondosMashahreah/WeMath_Backend) الحسابات والبيانات الفعلية. لا يتضمن هذا المستودع قاعدة بيانات.
 
-```bash
+## التشغيل الأول
+
+1. شغّل الباك على 127.0.0.1 بالمنفذ 8100 وفق README الخاص به. ضع المجلدين متجاورين. استخدم Node.js 24.15 أو أحدث من سلسلة 24 مع npm. راجع engines في package.json للبدائل.
+2. افتح PowerShell داخل WeMath_Frontend وشغّل الأوامر التالية.
+
+~~~powershell
+node --version
 npm ci
-npm run dev -- --port 5173
-```
+if (!(Test-Path .env.development.local)) { Copy-Item .env.example .env.development.local }
+npm run dev -- --host localhost --port 5173 --strictPort
+~~~
 
-الباك الافتراضي `http://127.0.0.1:8100`. يمكن تغييره بـ`VITE_API_BASE_URL` في `.env.local` ثم إعادة تشغيل Vite. يحتاج هذا الإصدار باتش الباك المقابل وترحيل قاعدة البيانات. لا توجد مكتبات تشغيل إضافية.
+3. افتح [المنصة المحلية](http://localhost:5173). جرّب تسجيل طالب تجريبي ثم افتح كتابًا ودرسًا. راقب طلبات /api في Network. عند تغيير متغيرات Vite أعد تشغيل خادم التطوير.
 
-- الطالب يسجل باسم المستخدم وكلمة المرور والصف، ثم يدخل إلى صفه مباشرة.
-- الكتاب/الفصل ← الوحدات ← الدروس ← خلايا الكتاب والتعلّم والفيديو والتدريب والاستكشاف والإنجاز.
-- الأهل ينشئون أو يربطون حتى خمسة أطفال ويتابعون تقدمهم ويعدلون بياناتهم وكلمات مرورهم وحالة الدخول، ويعاينون منهجهم.
-- WE STEAM يفتح `https://steam.ps/` في تبويب جديد.
-- الرجوع بالسداسي الكبير أو Escape. تسجيل الخروج من خلية «حسابي» في بداية المساحة.
+إذا ظهرت صفحة سليمة دون بيانات افحص [اتصال القاعدة](http://127.0.0.1:8100/api/db-health) وVITE_API_BASE_URL وFRONTEND_URL. لا تضف /api إلى العنوان الأساسي. عند خطأ CORS قارن الأصل كاملًا بما فيه المنفذ. لا تفتح index.html مباشرة من القرص.
 
-الكتب الكاملة تبقى كاملة؛ لا يُفترض فصلان لكل كتاب. الموارد الناقصة موسومة «محتوى تجريبي»، والفيديو غير المرفق يظهر كحالة فارغة. كلمات المرور لا تُحفظ في المتصفح؛ يُحفظ رمز الجلسة في sessionStorage للتبويب.
+## الأدلة
 
-## البنية
-
-قواعد الرحلة والتحقق في `features/student/domain`، ونموذج العرض في `application`، والـAPI في `features/*/infrastructure` و`shared/api`، والواجهات في `features/*/presentation`. الرسم يعيد استخدام المشهد والخامات والإسقاط الأصلي. لا يوجد شريط علوي أو تذييل جديد. معاينة الأهل لا تكتب تقدم الطفل.
-
-```bash
-npm run lint
-npm run test:student
-npm run test:geometry
-npm run test:bee
-npm run build
-```
-
-[دليل التحديث](docs/PLATFORM-UPDATE.md) هو المرجع الحالي. وثيقة STUDENT-UI-UX.md تصف المعاينة التاريخية السابقة فقط.
+- [دليل المستخدم](docs/USER_GUIDE.md) و[دليل الإدارة](https://github.com/SondosMashahreah/WeMath_Backend/blob/main/docs/ADMIN_GUIDE.md)
+- [بنية الواجهة](docs/FRONTEND_GUIDE.md) و[مرجع API](https://github.com/SondosMashahreah/WeMath_Backend/blob/main/docs/API.md)
+- [الاختبارات](docs/TESTING.md) و[النشر والرجوع](docs/DEPLOYMENT.md)
+- [الأمان](SECURITY.md) و[المساهمة](CONTRIBUTING.md) و[التغييرات](CHANGELOG.md)
+- [حالة الترخيص](LICENSE) و[جرد التبعيات](docs/THIRD_PARTY.md)

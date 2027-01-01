@@ -1,0 +1,13 @@
+.wm-health {margin-block:20px; overflow-wrap:anywhere}
+.wm-health-head,.wm-health-head h2,.wm-health-head button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wm-health-head{justify-content:space-between}
+.wm-health-head h2{margin:0}
+.wm-health-head button,.wm-health summary{min-height:44px;cursor:pointer}
+.wm-health-state{background:#e7f4ec;color:#164734;padding:12px 15px;border-radius:12px}
+.wm-health-state[data-alert=true]{color:#823908;background:#ffeed9;border-inline-start:4px solid #df762c}
+.wm-health dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+.wm-health dl div{padding:14px;background:#fcf8f1;border:1px solid #ebe1d3;border-radius:14px}
+.wm-health dt,.wm-health small{color:#654d3c;font-size:.9rem}
+.wm-health dd{margin:6px 0 0;font-weight:700;color:#153e35;font-size:1.45rem}
+.wm-health details{margin-top:15px}
+.wm-health code{display:block;user-select:all;font-size:.9rem}

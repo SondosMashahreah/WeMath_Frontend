@@ -9,7 +9,12 @@ import NavigationAction from "./NavigationAction.jsx";
 import "./algo-mascot.css";
 
 export default function WeMathAIChat() {
-  const student = useAccount().profile?.roles?.includes("student");
+  const { profile } = useAccount();
+  const student = Boolean(profile?.roles?.includes("student"));
+  return <ChatSession key={`${profile?.id ?? "visitor"}:${student}`} student={student} />;
+}
+
+function ChatSession({ student }) {
   const { turns, busy, error, send } = useWeMathAI(student ? "student" : "visitor");
   const { mood, react, poke } = useAlgoMood(busy);
   const [message, setMessage] = useState("");
@@ -107,6 +112,7 @@ export default function WeMathAIChat() {
 
             <form className="algo-ai-composer" onSubmit={submit}>
               <textarea
+                disabled={busy}
                 value={message}
                 onChange={event => setMessage(event.target.value)}
                 placeholder="اكتب سؤالك لـ Algo..."

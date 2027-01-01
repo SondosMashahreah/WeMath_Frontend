@@ -85,7 +85,7 @@ function RoleAlgoPanel({ role, contextPath, resourceKey, accountName }) {
           <button type="submit" disabled={busy || !message.trim()}>إرسال</button>
         </form>
         {error && <p className="role-algo-error" role="alert">{error}</p>}
-        <small className="role-algo-note">قد يخطئ Algo. لا تشارك معلومات شخصية أو كلمات مرور.</small>
+        <small className="role-algo-note">{role === "teacher" ? "مقترحات Algo مسودات. راجعها قبل النشر ولا ترسل بيانات الطلاب." : "قد يخطئ Algo. لا تشارك معلومات شخصية أو كلمات مرور."}</small>
       </section>}
       <div className="role-algo-launcher" data-open={open}>
         <AlgoMascot mascotRef={mascot} mood={mood} hasTurns={turns.length > 0}

@@ -14,6 +14,6 @@ export default function TeacherHomePage({ account = false }) {
     try { await logout(); } catch { /* Local session is cleared even if the server is unreachable. */ }
   }
   return <HivePage title="المعلّم" hint={`أهلًا ${user.full_name}`} items={Object.entries(teacherKinds).map(([id,title])=>hiveItem(id,title))} onSelect={id=>go(teacherPath(id))} onBack={() => go("/teachers")}>
-    {account && <PlatformDialog title="حساب المعلّم" subtitle={user.full_name} onClose={() => close("/teachers")}><p>اسم المستخدم: <bdi>{user.username}</bdi></p>{user.school && <p>{user.school}</p>}<button className="student-secondary-button" disabled={busy} onClick={signOut}>{busy ? "جاري الخروج…" : "تسجيل خروج المعلّم"}</button></PlatformDialog>}
+    {account && <PlatformDialog title="حساب المعلّم" subtitle={user.full_name} onClose={() => close("/teachers")}><p>اسم المستخدم: <bdi>{user.username}</bdi></p>{user.school && <p>{user.school}</p>}<a className="student-secondary-button" href="/privacy?portal=teacher">الخصوصية والبيانات</a><button className="student-secondary-button" disabled={busy} onClick={signOut}>{busy ? "جاري الخروج…" : "تسجيل خروج المعلّم"}</button></PlatformDialog>}
   </HivePage>;
 }

@@ -1,0 +1,21 @@
+.wm-policy{position:fixed;inset:0;overflow:auto;background:#faf4e9;color:#283e36;font:1rem/1.9 Tahoma,Arial,sans-serif;overflow-wrap:anywhere}
+.wm-policy>div{width:min(92%,800px);margin:auto;padding-block:18px 64px}
+.wm-policy nav,.wm-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.wm-policy nav a{color:#26483e;display:inline-flex;align-items:center;min-height:44px;font-weight:bold}
+.wm-policy nav a:first-child{margin-inline-end:auto;text-decoration:none;letter-spacing:.08em}
+.wm-policy header{padding:clamp(20px,5vw,40px);background:#183f35;color:#fff;border-radius:22px;border-inline-start:6px solid #ef9444}
+.wm-policy header a,.wm-policy header small{color:#ffdaac}
+.wm-policy h1{font-size:clamp(1.6rem,5vw,2.3rem);margin:4px 0;color:inherit}
+.wm-policy section,.wm-rights{background:#fffefb;padding:clamp(16px,3vw,28px);margin:16px 0;border:1px solid #e1d7c7;border-radius:18px;color:#44382d;overflow-wrap:anywhere}
+.wm-policy h2,.wm-rights h2{font-size:1.15rem;margin:0 0 8px;color:#194639}
+.wm-policy p{margin:0}
+.wm-rights h2 bdi{font-weight:normal;font-size:.95rem;color:#755232}
+.wm-rights article,.wm-rights form{padding-block:15px;border-top:1px solid #e2d6c5;margin-top:12px}
+.wm-rights label{display:block;padding:10px 0}
+.wm-rights input[type=password]{display:block;box-sizing:border-box;width:min(100%,340px);font:inherit;min-height:44px;border:1px solid #8b918a;border-radius:10px;padding:6px 12px}
+.wm-rights input[type=checkbox]{accent-color:#235546;width:20px;height:20px;vertical-align:middle}
+.wm-rights button{border:0;background:#204c40;color:white;cursor:pointer;border-radius:11px;min-height:44px;padding:9px 18px;font:inherit}
+.wm-rights button.wm-danger,.wm-rights form button[type=button]{background:#faeadd;color:#85351a}
+.wm-rights button:disabled{opacity:.6;cursor:wait}
+.wm-rights [role=alert]{color:#9b301f}
+.wm-policy :focus-visible,.wm-rights :focus-visible{outline:3px solid #bc600c;outline-offset:3px}

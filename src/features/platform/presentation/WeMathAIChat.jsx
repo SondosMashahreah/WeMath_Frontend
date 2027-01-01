@@ -1,3 +1,4 @@
+import {useAccount} from "../../account/application/accountContext.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useWeMathAI } from "../application/useWeMathAI.js";
@@ -8,7 +9,8 @@ import NavigationAction from "./NavigationAction.jsx";
 import "./algo-mascot.css";
 
 export default function WeMathAIChat() {
-  const { turns, busy, error, send } = useWeMathAI();
+  const student = useAccount().profile?.roles?.includes("student");
+  const { turns, busy, error, send } = useWeMathAI(student ? "student" : "visitor");
   const { mood, react, poke } = useAlgoMood(busy);
   const [message, setMessage] = useState("");
   const location = useLocation();
@@ -48,7 +50,7 @@ export default function WeMathAIChat() {
     event.preventDefault();
     const value = message.trim();
     if (!value || busy) return;
-    const turn = await send(value, location.pathname);
+    const turn = await send(value, student ? "/student" : location.pathname);
     if (turn) {
       setMessage("");
       react(turn.verdict);
@@ -97,7 +99,7 @@ export default function WeMathAIChat() {
               {turns.map((turn, index) => (
                 <article className="algo-ai-turn" key={index}>
                   <div className="platform-ai-message user"><strong>أنت</strong><p>{turn.message}</p></div>
-                  <div className="platform-ai-message assistant"><strong>Algo</strong><AlgoAnswer text={turn.reply} /><NavigationAction turn={turn} role="visitor" contextPath={location.pathname} /></div>
+                  <div className="platform-ai-message assistant"><strong>Algo</strong><AlgoAnswer text={turn.reply} /><NavigationAction turn={turn} role={student ? "student" : "visitor"} contextPath={student ? "/student" : location.pathname} /></div>
                 </article>
               ))}
               {busy && <p className="platform-ai-loading">Algo يفكّر شوي... ✨</p>}
@@ -118,7 +120,7 @@ export default function WeMathAIChat() {
               </button>
               {error && <p role="alert">{error}</p>}
             </form>
-            <p className="algo-ai-footnote">قد يخطئ Algo أحيانًا؛ راجع المعلومات المهمة دائمًا.</p>
+            <p className="algo-ai-footnote">قد يخطئ Algo. لا تشارك معلوماتك الشخصية أو كلمات المرور.</p>
           </section>
 
           <div className="algo-ai-mascot-stage">

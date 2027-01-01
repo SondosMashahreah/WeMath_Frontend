@@ -11,6 +11,7 @@ export default function AccountDialog({ profile, onClose, onLogout }) {
   }
   return <HexDialog wide={passwordOpen} title={profile.full_name} subtitle={`اسم المستخدم: ${profile.username}`} onClose={onClose}>
     {profile.grade && <p className="account-grade">الصف {profile.grade}{profile.track ? ` · ${profile.track}` : ""}</p>}
+    <a className="student-secondary-button" href="/privacy">الخصوصية والبيانات</a>
     {passwordOpen ? <>{passwordSaved ? <p role="status">تم تغيير كلمة المرور وتحديث جلستك الحالية.</p> : <AccountForm mode="changePassword" onSubmit={accountRepository.changePassword} onComplete={() => setPasswordSaved(true)} submitLabel="حفظ كلمة المرور الجديدة" />}<button className="student-secondary-button" type="button" onClick={() => { setPasswordOpen(false); setPasswordSaved(false); }}>رجوع للحساب</button></> : <div className="student-access-choices"><button className="student-secondary-button" type="button" onClick={() => setPasswordOpen(true)}>تغيير كلمة المرور</button><button className="student-primary-button" disabled={pending} onClick={logout}>{pending ? "جاري الخروج…" : "تسجيل الخروج"}</button></div>}
   </HexDialog>;
 }

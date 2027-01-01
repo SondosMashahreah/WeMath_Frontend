@@ -38,6 +38,7 @@ export default function AccountForm({ mode, role = "student", initialValues = {}
     </div>)}</div>
     {mode === "edit" && <label className="account-checkbox"><input name="is_active" type="checkbox" checked={values.is_active !== false} onChange={event => update("is_active", event.target.checked)} /> السماح للطفل بالدخول</label>}
     {failure && <p className="form-failure" role="alert">{failure}</p>}
+    {mode === "register" && <small>قبل التسجيل، اطّلع على <a href="/privacy" target="_blank" rel="noreferrer">سياسة الخصوصية</a> و<a href="/terms" target="_blank" rel="noreferrer">شروط الاستخدام</a>.</small>}
     <button type="submit" className="student-primary-button">{pending ? "جاري الحفظ…" : submitLabel || (mode === "login" ? "دخول" : "حفظ ومتابعة")}</button></fieldset>
   </form>{mode === 'login' && <RecoverAccess/>}</>;
 }

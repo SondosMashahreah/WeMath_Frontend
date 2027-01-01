@@ -1,3 +1,4 @@
+import { connectSeo } from "./seo/client.js";
 import { observeBrowser, reportSignal } from "./shared/api/signals.js";
 import { API_BASE_URL } from "./shared/api/reliable.js";
 import { installEasternDigits } from "./shared/i18n/easternDigits.js";
@@ -15,6 +16,9 @@ import "./styles/experience.css";
 if (import.meta.env.PROD) observeBrowser(API_BASE_URL);
 installEasternDigits();
 const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
+
+const unsubscribeSeo = connectSeo(router);
+if (import.meta.hot) import.meta.hot.dispose(unsubscribeSeo);
 
 createRoot(document.getElementById("root"), {onCaughtError:()=>reportSignal("render")}).render(
   <StrictMode>

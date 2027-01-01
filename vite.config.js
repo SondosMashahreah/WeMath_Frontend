@@ -1,3 +1,4 @@
+import { emitSeo } from "./ops/seo.mjs";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
@@ -10,7 +11,12 @@ export default defineConfig(({command, mode}) => {
     }
   }
   return {
-  plugins: [react()],
+  plugins: [react(), {
+    name: "wemath-public-pages",
+    apply: "build",
+    enforce: "post",
+    writeBundle({dir}) { emitSeo(dir, process.env); },
+  }],
   build: {
     rolldownOptions: {
       output: {

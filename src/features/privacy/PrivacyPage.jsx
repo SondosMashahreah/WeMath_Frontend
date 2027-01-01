@@ -89,7 +89,7 @@ export default function PrivacyPage(){
   const {pathname,search}=useLocation();
   const params=new URLSearchParams(search);
   const en=params.get('lang')==='en', teacher=params.get('portal')==='teacher';
-  const doc=pathname==='/terms'?'terms':'privacy';
+  const doc=pathname.replace(/\/$/, '')==='/terms'?'terms':'privacy';
   const [policy,setPolicy]=useState(null);
   const [failed,setFailed]=useState(false);
   const title=doc==='terms'?(en?'Terms of use':'شروط الاستخدام'):(en?'Privacy policy':'سياسة الخصوصية');
